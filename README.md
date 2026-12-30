@@ -67,6 +67,8 @@ The [core migration](supabase/migrations/20261230104435_core.sql) is applied to 
 
 The [booking migration](supabase/migrations/20261230105422_booking_transactions.sql) is applied to the same project. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the API process environment, then start the API on `127.0.0.1` as above. Keep the key server-side. The API reads environment variables directly.
 
+To enable Realtime, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local` and rebuild the frontend. Use the project's publishable key, which starts with `sb_publishable_`. Browser notifications contain no records and trigger a refetch through FastAPI. Snapshots refresh after reconnect and use five-second polling while the channel is unavailable.
+
 1. In `/docs`, call `POST /api/quotes` with a tier name, check-in and checkout dates in the current 30-day IST window, and a guest count. A three-guest Deluxe quote includes ₹800 per night in extra-person charges.
 2. Call `POST /api/bookings` with the same inputs, the quote's `versions` and `total`, and a new UUID as `request_key`. Retry with the same values if the response is lost. A stale quote or sold-out night returns 409.
 3. Call `POST /api/bookings/{id}/cancel` with the returned booking ID. Retrying cancellation returns the same status without releasing another room.
