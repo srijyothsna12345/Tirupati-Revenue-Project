@@ -29,7 +29,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 
 ### Current build status
 
-The repository contains the offline demo, Stitch exports under `design/`, synthetic history, a trained model with evaluation metrics, a forecast dry run and the read-only Phase 2 API. The applied core migration creates seven tables and seeds the four room tiers. The API still reads local fixtures. Transactional booking, cancellation, Realtime and the connected React app are pending. Treat the release gates below as acceptance criteria for the remaining work.
+The repository contains the offline demo, Stitch exports under `design/`, synthetic history, a trained model with evaluation metrics and a forecast dry run. The applied Supabase migrations seed four room tiers and support quotes, transactional booking, cancellation and inventory audit records. The forecast endpoints still read local fixtures. Booking-triggered repricing, Realtime and the connected React app are pending. The release gates below define how to verify the remaining work.
 
 ### Suggested repository
 

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 
+from backend.app.routes.bookings import router as bookings_router
 from backend.app.services.pricing import TIERS
 from backend.scripts.dry_run import forecast
 
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "fixtures" / "model"
 IST = ZoneInfo("Asia/Kolkata")
 app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
+app.include_router(bookings_router)
 
 
 @lru_cache(maxsize=1)

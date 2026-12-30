@@ -61,4 +61,14 @@ python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 Open http://127.0.0.1:8000/docs to explore health, pricing, tier-filtered overview, forecast export and sample history. The API loads the included model and calculates the horizon with the IST date. The projection assumes empty inventory. No Supabase credentials are required for these endpoints.
 
-The [core migration](supabase/migrations/20261230104435_core.sql) is applied to the AI Hotel Revenue Optimization Supabase project (`ebjmoyktukhjfariugnk`). It creates seven tables with row-level security and seeds four tiers with 50 rooms. The forecast API still uses local fixtures. Transactional booking, cancellation, Realtime and the React client remain pending.
+The [core migration](supabase/migrations/20261230104435_core.sql) is applied to the AI Hotel Revenue Optimization Supabase project (`ebjmoyktukhjfariugnk`). It creates seven tables with row-level security and seeds four tiers with 50 rooms. The forecast API still uses local fixtures.
+
+## Try connected bookings
+
+The [booking migration](supabase/migrations/20261230105422_booking_transactions.sql) is applied to the same project. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the API process environment, then start the API on `127.0.0.1` as above. Keep the key server-side. The API reads environment variables directly.
+
+1. In `/docs`, call `POST /api/quotes` with a tier name, check-in and checkout dates in the current 30-day IST window, and a guest count. A three-guest Deluxe quote includes ₹800 per night in extra-person charges.
+2. Call `POST /api/bookings` with the same inputs, the quote's `versions` and `total`, and a new UUID as `request_key`. Retry with the same values if the response is lost. A stale quote or sold-out night returns 409.
+3. Call `POST /api/bookings/{id}/cancel` with the returned booking ID. Retrying cancellation returns the same status without releasing another room.
+
+Quotes initialize missing stay dates at base rate. Confirmation and cancellation update inventory and append nightly audit records in Supabase. Live repricing, Realtime and the React client remain pending.
