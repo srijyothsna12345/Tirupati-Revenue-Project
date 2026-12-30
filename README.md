@@ -73,16 +73,36 @@ The [booking migration](supabase/migrations/20261230105422_booking_transactions.
 
 Quotes initialize missing stay dates at base rate. Confirmation and cancellation update inventory and append nightly audit records in Supabase.
 
-With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. The recommendation refreshes on the next request using current occupancy, pickup over the previous hour and the synthetic booking curve. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
+With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. Recommendations use net pickup over one hour, 24 hours and seven days, along with a synthetic baseline for the same tier, weekday and lead time. For stays at least 20 days away, an early-rush adjustment can raise the recommendation when both on-the-books rooms and pickup are ahead of pace. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
 
-Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automated rate publication, Realtime and the React client remain pending.
+### Publish or lock a nightly rate
+
+1. Read `GET /api/pricing` and select a tier and stay date. Copy the row's `version`, including `null` when the date has no saved row.
+2. In `POST /api/pricing/apply`, send `tier`, `stay_date`, `version` and the row's `recommended_rate`. The response includes the published rate, new row version and audit ID when a change is made.
+3. To lock or unlock a date, send `tier`, `stay_date`, `version` and a `locked` boolean to `PATCH /api/pricing/lock`. Refresh pricing after a 409 for a stale recommendation, row version or locked date.
+
+New quotes use the published rate. Existing bookings retain their nightly snapshots. Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automatic publication, Realtime and the React client remain pending.
+
+Run the publication API checks after installing backend dependencies with `python -m unittest discover -s backend/integration -p test_rate_publication.py -v`.
+
+## Run the connected React demo
+
+Start FastAPI on `127.0.0.1:8000` as above. From `frontend/`, install the pinned dependencies with `npm ci` and start `npm run dev`. Open the loopback URL printed by Vite and visit `/book` or `/admin`. For a production build served locally, use `npm run build` and `npm run preview`.
+
+Both screens use the same FastAPI origin. They refetch after changes and poll every five seconds across tabs. Guest data includes published rates and availability. Rate and booking writes require a connected backend and validate against Supabase when submitted. Configure the Supabase key in the FastAPI process only.
+
+The loopback demo uses typed JSON requests, a trusted host list, cross-origin write checks, and service-role-only database writes. Keep both servers on loopback. A public deployment requires guest and admin authentication and authorization.
+
+To run the API boundary checks, install `httpx==0.28.1` in the development environment and run `python -m unittest discover -s backend/integration -v`.
+
+The React screens compile the checked-in Stitch export under `design/`: Executive Overview at `/`, Admin Control Center at `/admin`, Check-In & Arrival Calendar at `/admin/check-in`, Guest Booking Simulator at `/book`, and AI Rate Explainability at `/admin/explainability`. The browser loads the design fonts and photos locally. Prototype scripts and inline event handlers are excluded from the build. The original chart supports pointer and keyboard inspection, and the drawer and guest gallery retain their original section and caption layouts. Live dates, rates, fees, and recommendations replace the screenshot's sample data.
+
+From `frontend/`, run `node --test tests/stitch-templates.test.js` to verify the Stitch chart, drawer, and gallery structure and confirm that prototype scripts and event handlers stay out of the compiled screens.
+
+The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
+
+Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing, bulk pricing, and historical CSV upload still need backend integration.
 
 ## Review changes
 
-Open a pull request from a topic branch into `main` for each development change. Run the unit tests above and, after installing the backend dependencies, run the connected pricing regression checks.
-
-~~~powershell
-python -m unittest discover -s backend/integration -v
-~~~
-
-The regression checks use the included model and a simulated inventory snapshot without Supabase credentials.
+Submit development changes from a topic branch in a pull request targeting `main`. Run the pricing unit tests, backend integration tests, and frontend Stitch template tests described above. The connected-pricing regression test uses the saved model and a simulated inventory snapshot without Supabase credentials.

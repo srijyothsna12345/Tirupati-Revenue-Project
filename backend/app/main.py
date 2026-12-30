@@ -1,13 +1,17 @@
 ﻿"""Local HTTP interface for the trained Tirupati forecast."""
 import csv
 import io
-from datetime import datetime, timedelta
+from dataclasses import asdict
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.services.pricing import TIERS
@@ -19,6 +23,44 @@ MODEL = ROOT / "fixtures" / "model"
 IST = ZoneInfo("Asia/Kolkata")
 app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
 app.include_router(bookings_router)
+
+
+@app.middleware("http")
+async def protect_demo_api(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.method in {"POST", "PATCH", "PUT", "DELETE"}:
+        origin = request.headers.get("origin")
+        authority = f"{request.url.scheme}://{request.headers.get('host')}"
+        if (origin is not None and origin != authority
+                or request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}):
+            return JSONResponse({"detail": "Cross-origin write rejected."}, status_code=403)
+        has_body = request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
+        media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if has_body and media_type != "application/json":
+            return JSONResponse({"detail": "Use application/json."}, status_code=415)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+
+class PricingRowRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tier: str = Field(min_length=1, max_length=40)
+    stay_date: date
+    version: int | None = Field(ge=1, strict=True)
+
+
+class ApplyPricingRequest(PricingRowRequest):
+    recommended_rate: int = Field(gt=0, strict=True)
+
+
+class LockPricingRequest(PricingRowRequest):
+    locked: bool = Field(strict=True)
 
 
 @lru_cache(maxsize=1)
@@ -50,11 +92,63 @@ def health():
 
 @app.get("/api/pricing")
 def pricing():
-    return current_forecast()
+    source = current_forecast()
+    return {**source, "room_tiers": {name: asdict(tier) for name, tier in TIERS.items()}}
+
+
+@app.get("/api/availability", tags=["Bookings"])
+def availability():
+    source = current_forecast()
+    return {
+        "as_of": source["as_of"],
+        "inventory_source": source["inventory_source"],
+        "room_tiers": {
+            name: {"included": tier.included, "maximum": tier.maximum, "fee": tier.fee}
+            for name, tier in TIERS.items()
+        },
+        "rows": [
+            {key: row[key] for key in ("tier", "date", "available", "live_rate")}
+            for row in source["rows"]
+        ],
+    }
+
+
+@app.post("/api/pricing/apply", tags=["Pricing"])
+def apply_price(request: ApplyPricingRequest):
+    if request.tier not in TIERS:
+        raise HTTPException(422, "Unknown room tier.")
+    source = current_forecast()
+    if source["inventory_source"] != "supabase":
+        raise HTTPException(503, "Configure Supabase to publish rates.")
+    stay_date = request.stay_date.isoformat()
+    row = next((item for item in source["rows"]
+                if item["tier"] == request.tier and item["date"] == stay_date), None)
+    if row is None:
+        raise HTTPException(422, "Select a date within the current IST pricing window.")
+    if row["locked"]:
+        raise HTTPException(409, "The selected date is locked.")
+    if (request.version, request.recommended_rate) != (row["version"], row["recommended_rate"]):
+        raise HTTPException(409, "The recommendation changed. Refresh pricing and try again.")
+    return supabase_rpc("update_published_price", {
+        "p_tier": request.tier, "p_stay_date": stay_date, "p_version": request.version,
+        "p_rate": row["recommended_rate"], "p_drivers": row["adjustments_inr"],
+    })
+
+
+@app.patch("/api/pricing/lock", tags=["Pricing"])
+def lock_price(request: LockPricingRequest):
+    return supabase_rpc("update_published_price", {
+        "p_tier": request.tier, "p_stay_date": request.stay_date.isoformat(),
+        "p_version": request.version, "p_locked": request.locked,
+    })
 
 
 @app.get("/api/overview")
-def overview(tier: str = "all"):
+def overview(
+    tier: str = "all",
+    competitor_delta: Annotated[int, Query(ge=-20, le=20)] = 0,
+    event_boost: Annotated[int, Query(ge=0, le=40)] = 0,
+):
     if tier != "all" and tier not in TIERS:
         raise HTTPException(422, "Unknown room tier.")
     source = current_forecast()
@@ -63,12 +157,16 @@ def overview(tier: str = "all"):
     booked = sum(row["booked_rooms"] for row in rows)
     contracted = sum(row["contracted_room_revenue"] for row in rows)
 
-    def project(rate_field):
+    def project(rate_field, *, scenario=False):
         room_nights = booked
         room_revenue = contracted
         for row in rows:
             rate = row[rate_field]
             demand = max(0, row["forecast_rooms"] - row["booked_rooms"])
+            if scenario:
+                tier_config = TIERS[row["tier"]]
+                rate = min(tier_config.ceiling, max(tier_config.floor, round(rate * (1 + competitor_delta / 200))))
+                demand *= 1 + event_boost / 100
             pickup = min(row["available"], demand * (rate / row["base_rate"]) ** -1.2)
             room_nights += pickup
             room_revenue += rate * pickup
@@ -76,6 +174,7 @@ def overview(tier: str = "all"):
 
     static_rooms, static_revenue = project("base_rate")
     occupied, revenue = project("recommended_rate")
+    _, scenario_revenue = project("recommended_rate", scenario=True)
     return {"as_of": source["as_of"], "timezone": source["timezone"],
             "tier": tier, "simulation": True, "elasticity": 1.2,
             "inventory_source": source["inventory_source"],
@@ -85,6 +184,9 @@ def overview(tier: str = "all"):
             "revpar": revenue / capacity if capacity else None, "adr": revenue / occupied if occupied else None,
             "occupancy": occupied / capacity if capacity else None,
             "static_occupancy": static_rooms / capacity if capacity else None,
+            "scenario": {"uplift": scenario_revenue - static_revenue,
+                         "uplift_pct": 100 * (scenario_revenue - static_revenue) / static_revenue if static_revenue else None,
+                         "revpar": scenario_revenue / capacity if capacity else None},
             "rows": rows}
 
 

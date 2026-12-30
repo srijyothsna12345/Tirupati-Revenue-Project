@@ -1,0 +1,620 @@
+import React, { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import templates from 'virtual:stitch-templates';
+import '@fontsource/red-hat-display/600.css';
+import '@fontsource/red-hat-display/700.css';
+import '@fontsource/commissioner/400.css';
+import '@fontsource/commissioner/600.css';
+import '@fontsource/source-code-pro/600.css';
+import 'material-symbols/outlined.css';
+import './style.css';
+
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+});
+const photos = {
+  Standard: '/images/image_1.png',
+  Deluxe: '/images/image_2.png',
+  'Executive Family': '/images/image_3.png',
+  'Temple-View Suite': '/images/image_4.png',
+};
+const tiers = Object.keys(photos);
+const names = { Standard: 'Standard Room', Deluxe: 'Deluxe Room' };
+const display = name => names[name] || name;
+const money = (value) => value == null ? '—' : rupees.format(value);
+const percent = (value) => value == null ? '—' : `${(value * 100).toFixed(1)}%`;
+const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const showDate = date => date ? dateLabel.format(new Date(date)) : '—';
+const nextDay = date => new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+const active = (className, enabled) => className.replace(/\b(?:bg-obsidian|text-on-obsidian|text-light-on-surface-variant)\b/g, '') +
+  (enabled ? ' bg-obsidian text-on-obsidian' : ' text-light-on-surface-variant');
+const statusClasses = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full bg-obsidian px-gutter-lg py-gutter-sm font-body text-body-sm text-on-obsidian shadow-lg';
+
+function Stitch({ page, slots = {} }) {
+  const template = templates[page];
+  const [help, setHelp] = useState(false);
+  useEffect(() => {
+    document.title = template.title;
+    document.body.className = template.body;
+  }, [template]);
+  function render(node, key) {
+    if (typeof node === 'string') return node;
+    const prop = node.props;
+    const marker = prop['data-ui'] || prop.id;
+    let slot = slots[marker];
+    if (marker === 'help-button') {
+      slot = { 'aria-expanded': help, onClick: () => setHelp(open => !open) };
+    } else if (marker === 'help-panel' && help) {
+      slot = { className: prop.className.replace('opacity-0 translate-y-2 pointer-events-none', '') };
+    }
+    if (typeof slot === 'function') return slot(prop, key, () => node.children.map(render));
+    if (slot?.children !== undefined) {
+      const { children, ...override } = slot;
+      return React.createElement(node.tag, { ...prop, ...override, key }, children);
+    }
+    const merged = { ...prop, ...slot, key };
+    if (node.tag === 'button' && !merged.onClick) merged.disabled = true;
+    if (node.tag === 'input' && merged.value !== undefined) delete merged.defaultValue;
+    if ((node.tag === 'input' || node.tag === 'img')) return React.createElement(node.tag, merged);
+    const children = node.children.map(render);
+    return React.createElement(node.tag, merged, children);
+  }
+  return template.nodes.map(render);
+}
+
+function notice(text) {
+  return text && <p role="status" className={statusClasses}>{text}</p>;
+}
+
+async function api(path, { method = 'GET', body, signal } = {}) {
+  const timeout = AbortSignal.timeout(15000);
+  const response = await fetch(path, {
+    method, signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    cache: 'no-store', credentials: 'same-origin',
+    ...(body === undefined ? {} : {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result === null) {
+    const message = typeof result?.detail === 'string' ? result.detail : 'The API could not complete the request.';
+    throw Object.assign(new Error(message), { status: response.status });
+  }
+  return result;
+}
+
+function useSnapshot(path, revision) {
+  const [state, setState] = useState({ data: null, error: '' });
+  useEffect(() => {
+    if (!path) return;
+    const controller = new AbortController();
+    let timer;
+    async function refresh() {
+      try {
+        const data = await api(path, { signal: controller.signal });
+        if (!controller.signal.aborted) setState({ path, data, error: '' });
+      } catch (error) {
+        if (!controller.signal.aborted) setState(previous => ({
+          path, data: previous.path === path ? previous.data : null, error: error.message,
+        }));
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
+      }
+    }
+    refresh();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [path, revision]);
+  return state.path === path ? state : { data: null, error: '' };
+}
+
+function Guest() {
+  const [revision, refresh] = useState(0);
+  const { data, error } = useSnapshot('/api/availability', revision);
+  const [tier, setTier] = useState('Deluxe');
+  const [first, setFirst] = useState('');
+  const [last, setLast] = useState('');
+  const [guests, setGuests] = useState(3);
+  const [season, setSeason] = useState('peak');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
+  const [pending, setPending] = useState(null);
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const rows = data?.rows || [];
+  const dates = [...new Set(rows.map(row => row.date))];
+  const checkIn = dates.includes(first) ? first : dates[0];
+  const latest = dates.length ? nextDay(dates.at(-1)) : undefined;
+  const checkOut = last > checkIn && last <= latest ? last : checkIn && (
+    nextDay(nextDay(checkIn)) <= latest ? nextDay(nextDay(checkIn)) : nextDay(checkIn)
+  );
+  const nights = rows.filter(row => row.tier === tier && row.date >= checkIn && row.date < checkOut);
+  const available = nights.length ? Math.min(...nights.map(row => row.available)) : 0;
+  const { included = 2, fee = 0, maximum = 6 } = data?.room_tiers?.[tier] || {};
+  const extraGuests = Math.max(0, guests - included);
+  const roomTotal = nights.reduce((sum, row) => sum + row.live_rate, 0);
+  const total = roomTotal + extraGuests * fee * nights.length;
+  const combinations = dates.slice(0, -1).map(day => ({
+    start: day, end: nextDay(nextDay(day)),
+    cost: rows.filter(row => row.tier === tier && (row.date === day || row.date === nextDay(day)))
+      .reduce((sum, row) => sum + row.live_rate, 0),
+  })).sort((a, b) => a.cost - b.cost);
+  const chooseSeason = (label, combination) => {
+    if (combination) { setFirst(combination.start); setLast(combination.end); }
+    setSeason(label);
+  };
+  async function book() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const input = { tier, check_in: checkIn, check_out: checkOut, guests };
+      const key = JSON.stringify(input);
+      let attempt = pending?.key === key ? pending : null;
+      if (!attempt) {
+        const quote = await api('/api/quotes', { method: 'POST', body: input });
+        if (quote.total !== total) throw new Error('The nightly rate changed. Review the updated Booking Summary.');
+        attempt = { key, body: { ...input, versions: quote.versions, total: quote.total, request_key: crypto.randomUUID() } };
+        setPending(attempt);
+      }
+      const result = await api('/api/bookings', { method: 'POST', body: attempt.body });
+      setConfirmation({ ...result, guestName: guestName.trim(), guestPhone: guestPhone.trim() });
+      setPending(null);
+    } catch (failure) {
+      if (failure.status === 409) setPending(null);
+      setMessage(failure.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  const scroll = direction => document.getElementById('room-gallery-strip')?.scrollBy({ top: direction * 180, behavior: 'smooth' });
+  const presets = [['peak', combinations.at(-1), 'Peak'], ['offpeak', combinations[0], 'Off-Peak']];
+  const slots = {
+    'guest-up': { onClick: () => setGuests(value => Math.min(maximum, value + 1)), disabled: busy || guests >= maximum },
+    'guest-down': { onClick: () => setGuests(value => Math.max(1, value - 1)), disabled: busy || guests <= 1 },
+    'guest-display': { children: `${guests} Guests${extraGuests ? ` (+${extraGuests} extra)` : ''}` },
+    'checkin-date': { min: dates[0], max: dates.at(-1), value: checkIn || '', onChange: event => setFirst(event.target.value), disabled: busy },
+    'checkout-date': { min: checkIn && nextDay(checkIn), max: latest, value: checkOut || '', onChange: event => setLast(event.target.value), disabled: busy },
+    'checkout-label': { children: `Check-Out (${nights.length} Nights)` },
+    'summary-room': { children: `${display(tier)} · ${nights.length} Nights` },
+    'summary-badge': { children: available <= 4 && available > 0 ? 'Limited Rooms' : season === 'offpeak' ? 'Off-Peak' : 'Peak Season' },
+    'summary-avg': { children: money(nights.length ? roomTotal / nights.length : null) },
+    'summary-nights': { children: nights.length },
+    'summary-nightly': { children: money(nights.length ? roomTotal : null) },
+    'summary-extra-label': { children: `Fixed Extra-Person Fee (${extraGuests} × ${money(fee)}/night)` },
+    'summary-extra': { children: money(extraGuests * fee * nights.length) },
+    'summary-total': { children: money(nights.length ? total : null) },
+    'breakdown-list': { children: nights.map(row => <div className="flex justify-between" key={row.date}><span>{showDate(row.date)}</span><span>{money(row.live_rate)}</span></div>) },
+    'guest-name': { maxLength: 60, value: guestName, disabled: busy, onChange: event => setGuestName(event.target.value) },
+    'guest-phone': { maxLength: 20, value: guestPhone, disabled: busy, onChange: event => setGuestPhone(event.target.value) },
+    'gallery-up': { onClick: () => scroll(-1) },
+    'gallery-down': { onClick: () => scroll(1) },
+    'help-step': { children: `1. Pick dates and adjust the guest count to see the fixed ${money(fee)}/night extra-person fee.` },
+    'help-step-3': { children: '4. Use Cancel Booking on the confirmation to restore availability.' },
+    'gallery-room-name': { children: `${display(tier)} · 4 photos (scroll)` },
+    'gallery-hero': { src: photos[tier], alt: display(tier) },
+    'gallery-hero-label': tier === 'Deluxe' ? {} : { children: display(tier) },
+    book: { onClick: book, disabled: busy || !!error || data?.inventory_source !== 'supabase' || available < 1 },
+    'booking-confirm': { hidden: !confirmation },
+    'confirm-id': { children: confirmation?.id || '' },
+    'confirm-guest': { children: confirmation?.status === 'cancelled' ? 'Booking cancelled · Inventory updated.' : <>
+      {confirmation?.guestName && `Booked by ${confirmation.guestName}${confirmation.guestPhone ? ` (${confirmation.guestPhone})` : ''} · `}
+      Inventory updated. <button className="underline" disabled={busy} onClick={async () => {
+        setBusy(true);
+        try {
+          const result = await api(`/api/bookings/${encodeURIComponent(confirmation.id)}/cancel`, { method: 'POST', body: {} });
+          setConfirmation(previous => ({ ...previous, status: result.status }));
+        } catch (failure) { setMessage(failure.message); }
+        finally { setBusy(false); refresh(value => value + 1); }
+      }}>Cancel Booking</button>
+    </> },
+  };
+  for (const [value, choice, label] of presets) {
+    slots[`season-${value}`] = (prop, key) => <button key={key} {...prop} className={active(prop.className, season === value)}
+      onClick={() => chooseSeason(value, choice)} disabled={busy || !choice}>{choice ? `${showDate(choice.start)} – ${showDate(choice.end)} (${label})` : label}</button>;
+  }
+  tiers.forEach((name, index) => {
+    const select = () => { setTier(name); setGuests(value => Math.min(value, data?.room_tiers?.[name]?.maximum || 6)); };
+    const row = rows.find(item => item.tier === name && item.date === checkIn);
+    slots[index ? `room-${index}` : 'room'] = (prop, key, children) => {
+      const base = prop.className.split(' ').filter(value =>
+        !['border', 'border-2', 'border-obsidian', 'border-light-surface-container-lowest/90', 'shadow-md', 'shadow-sm'].includes(value)).join(' ');
+      return <div {...prop} key={key} className={base + (tier === name ? ' border-2 border-obsidian shadow-md' : ' border border-light-surface-container-lowest/90 shadow-sm')}
+        aria-pressed={tier === name} onClick={() => { if (!busy) select(); }}
+        onKeyDown={event => { if (!busy && ['Enter', ' '].includes(event.key)) { event.preventDefault(); select(); } }}>
+        {children()}
+      </div>;
+    };
+    slots[`room-price-${index}`] = { children: <>{money(row?.live_rate)} <span className="font-body text-body-sm text-light-on-surface-variant">/ night</span></> };
+    slots[`room-stock-${index}`] = { children: row ? `${row.available} rooms left` : '—' };
+    slots[`room-description-${index}`] = (prop, key, children) => <p {...prop} key={key}>
+      {children().map(value => typeof value === 'string' && data?.room_tiers?.[name]
+        ? value.replace(/Up to \d+ guests/, `Up to ${data.room_tiers[name].maximum} guests`) : value)}
+    </p>;
+    slots[`room-tag-${index}`] = { children: row?.available === 0 ? 'Sold Out' : row && row.available <= 4 ? 'Limited Rooms' : season === 'offpeak' ? 'Off-Peak' : 'Peak Season' };
+  });
+  return <><Stitch page="guest" slots={slots} />{notice(error || message || (data?.inventory_source === 'offline' ? 'Offline forecast · Booking unavailable' : ''))}</>;
+}
+
+const cell = 'py-gutter-sm px-gutter-md font-mono text-mono-md text-right tabular-nums';
+const pill = 'px-gutter-md py-gutter-xs rounded-full bg-obsidian text-on-obsidian font-label text-label-sm';
+const operationCell = 'py-gutter-sm px-gutter-md font-body text-body-sm whitespace-nowrap';
+const pageSize = 25;
+const statusLabels = { confirmed: 'Confirmed', checked_in: 'Checked In', cancelled: 'Cancelled' };
+const auditLabels = {
+  booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
+  manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
+};
+const istTimestamp = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short',
+});
+const driverLabels = {
+  forecast: 'Forecast Occupancy', occupancy: 'On-the-Books Occupancy', spillover: 'Room Tier Spillover',
+  competitor: 'Competitor Rates', velocity: 'Booking Velocity', early_pickup: 'Early Booking Pickup',
+  damping: 'Conflict Override', late_shortfall: 'Late Booking Shortfall',
+  floor: 'Floor Guardrail Protection', bounds: 'Rate Guardrail Protection', rounding: 'Rate Rounding',
+};
+const signed = value => `${value > 0 ? '+' : ''}${percent(value)}`;
+const rateDelta = row => row ? row.recommended_rate / row.base_rate - 1 : 0;
+const rateBadge = row => row ? `${rateDelta(row) < 0 ? '↓' : '↑'} ${signed(rateDelta(row))}` : '—';
+function DriverBar({ name, value, base }) {
+  const share = base ? value / base : 0;
+  const color = share < 0 ? 'bg-discount' : 'bg-surge';
+  return <div className="flex flex-col gap-1">
+    <div className="flex justify-between font-body text-body-sm">
+      <span className="text-light-on-surface">{driverLabels[name] || name.replaceAll('_', ' ')}</span>
+      <span className={`font-mono tabular-nums ${share < 0 ? 'text-discount' : 'text-surge'}`}>{signed(share)}</span>
+    </div>
+    <div className="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+      <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(100, Math.abs(share) * 300)}%` }} />
+    </div>
+  </div>;
+}
+
+function useBookingActions(refresh) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function run(id, action) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await api(`/api/bookings/${encodeURIComponent(id)}/${action}`, { method: 'POST', body: {} });
+      setMessage(action === 'check-in' ? 'Checked in · Audit log updated.' : 'Booking cancelled · Inventory updated.');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  return { busy, message, run };
+}
+
+function BookingActions({ booking, businessDate, actions, error, cancelLabel = 'Cancel Booking' }) {
+  if (booking.status !== 'confirmed') return '—';
+  return <div className="inline-flex gap-gutter-xs">
+    <button className={pill} disabled={!!error || actions.busy || booking.check_in !== businessDate}
+      onClick={() => actions.run(booking.id, 'check-in')}>Check In</button>
+    <button className="px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm"
+      disabled={!!error || actions.busy} onClick={() => actions.run(booking.id, 'cancel')}>{cancelLabel}</button>
+  </div>;
+}
+
+function BookingStatus({ status }) {
+  const color = status === 'checked_in' ? 'bg-surge-container text-on-surge-container'
+    : status === 'cancelled' ? 'bg-discount-container text-on-discount-container'
+      : 'bg-light-surface-container text-light-on-surface';
+  return <span className={`rounded-full px-gutter-sm py-gutter-xs font-label text-label-sm ${color}`}>{statusLabels[status] || status}</span>;
+}
+
+function EmptyRow({ columns, children }) {
+  return <tr><td colSpan={columns} className="p-gutter-md font-body text-body-sm text-light-on-surface-variant">{children}</td></tr>;
+}
+
+function PageRow({ columns, offset, setOffset, next }) {
+  if (!offset && !next) return null;
+  return <tr><td colSpan={columns} className="p-gutter-md">
+    <div className="flex items-center gap-gutter-sm">
+      <button className={pill} disabled={!offset} onClick={() => setOffset(offset - pageSize)}>Previous</button>
+      <span className="font-mono text-mono-sm">Page {offset / pageSize + 1}</span>
+      <button className={pill} disabled={!next} onClick={() => setOffset(offset + pageSize)}>Next</button>
+    </div>
+  </td></tr>;
+}
+
+function Admin({ explain = false }) {
+  const [revision, refresh] = useState(0);
+  const { data, error } = useSnapshot('/api/pricing', revision);
+  const params = new URLSearchParams(window.location.search);
+  const [tier, setTier] = useState(tiers.includes(params.get('tier')) ? params.get('tier') : 'Deluxe');
+  const [tab, setTab] = useState('bookings');
+  const [bookingOffset, setBookingOffset] = useState(0);
+  const [auditOffset, setAuditOffset] = useState(0);
+  const roster = useSnapshot(!explain && tab === 'bookings'
+    ? `/api/bookings?limit=${pageSize}&offset=${bookingOffset}` : null, revision);
+  const audit = useSnapshot(!explain && tab === 'audit'
+    ? `/api/audit-logs?limit=${pageSize + 1}&offset=${auditOffset}` : null, revision);
+  const bookingActions = useBookingActions(refresh);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const rows = data?.rows.filter(row => row.tier === tier) || [];
+  const enabled = data?.inventory_source === 'supabase' && !error && !busy;
+  async function update(row, lock) {
+    setBusy(true);
+    try {
+      await api(lock ? '/api/pricing/lock' : '/api/pricing/apply', {
+        method: lock ? 'PATCH' : 'POST',
+        body: { tier, stay_date: row.date, version: row.version,
+          ...(lock ? { locked: !row.locked } : { recommended_rate: row.recommended_rate }) },
+      });
+      setMessage(lock ? (row.locked ? 'Rate unlocked' : 'Rate locked') : 'Rate published');
+    } catch (failure) {
+      setMessage(failure.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  const row = rows.find(item => item.date === params.get('date')) || rows[0];
+  useEffect(() => {
+    if (!explain) return;
+    const close = event => { if (event.key === 'Escape') window.location.assign('/admin'); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [explain]);
+  if (explain) {
+    const drivers = Object.entries(row?.adjustments_inr || {}).filter(([, value]) => value !== 0);
+    const upward = drivers.reduce((sum, [, value]) => sum + Math.max(value, 0), 0);
+    const downward = drivers.reduce((sum, [, value]) => sum + Math.min(value, 0), 0);
+    const total = upward - downward || 1;
+    const trough = rows.reduce((lowest, candidate) => rateDelta(candidate) < rateDelta(lowest) ? candidate : lowest, null);
+    const troughDrivers = Object.entries(trough?.adjustments_inr || {})
+      .filter(([, value]) => value !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const background = {};
+    for (let index = 0; index < 6; index++) {
+      const preview = rows[Math.floor(index / 2)];
+      background[index ? `drawer-background-value-${index}` : 'drawer-background-value'] = {
+        children: preview ? (index % 2
+          ? `${percent(preview.booked_rooms / preview.capacity)} Occ · ${money(preview.recommended_rate)}`
+          : `${showDate(preview.date)} · ${display(tier)}`) : '—',
+      };
+    }
+    return <><Stitch page="drawer" slots={{
+    ...background,
+    'drawer-title': { children: `${showDate(row?.date)} · ${display(tier)}` },
+    'drawer-rate': { children: <>Base {money(row?.base_rate)} → AI Suggested <span className="font-mono font-semibold text-light-on-surface tabular-nums">{money(row?.recommended_rate)}</span></> },
+    'drawer-delta': { children: rateBadge(row) },
+    'drawer-action': (prop, key) => <button key={key} className={prop.className} disabled={!enabled || !row}
+      onClick={() => update(row, true)}>{row?.locked ? 'Unlock Current Rate' : 'Lock Current Rate'}</button>,
+    'drawer-action-1': (prop, key) => <button key={key} className={prop.className}
+      disabled={!enabled || !row || row.locked || row.live_rate === row.recommended_rate}
+      onClick={() => update(row, false)}>Apply AI Rate ({money(row?.recommended_rate)})</button>,
+    'net-delta': { children: `Net Delta: ${row ? signed(rateDelta(row)) : '—'}` },
+    'pressure-bar': { style: { width: `${upward / total * 100}%` } },
+    'pressure-bar-1': { style: { width: `${-downward / total * 100}%` } },
+    'pressure-total': { children: `Upward Drivers: ${row ? signed(upward / row.base_rate) : '—'}` },
+    'pressure-total-1': { children: `Downward Drivers: ${row ? signed(downward / row.base_rate) : '—'}` },
+    conflict: { hidden: !row?.adjustments_inr.damping },
+    'peak-drivers': { children: drivers.map(([name, value]) => <DriverBar key={name} name={name} value={value} base={row.base_rate} />) },
+    'trough-delta': { children: rateBadge(trough) },
+    'trough-caption': { children: trough ? `${showDate(trough.date)} · ${display(tier)} (${money(trough.base_rate)} → ${money(trough.recommended_rate)})` : 'No lower-rate date in this forecast.' },
+    'trough-driver': (prop, key) => troughDrivers[0] && <DriverBar key={key} name={troughDrivers[0][0]} value={troughDrivers[0][1]} base={trough.base_rate} />,
+    'trough-driver-1': (prop, key) => troughDrivers[1] && <DriverBar key={key} name={troughDrivers[1][0]} value={troughDrivers[1][1]} base={trough.base_rate} />,
+    }} />{notice(error || message)}</>;
+  }
+  const slots = {
+    'tier-picker': { children: <label><span className="sr-only">Room tier</span><select value={tier} onChange={event => setTier(event.target.value)}>{tiers.map(name => <option key={name} value={name}>{display(name)}</option>)}</select> · Base {money(rows[0]?.base_rate)}</label> },
+    'guardrail-fee': { children: `Fixed Extra-Person Fee: ${money(data?.room_tiers?.[tier]?.fee)} / night (Flat)` },
+    'guardrail-rows': { children: Object.entries(data?.room_tiers || {}).map(([name, rule]) =>
+      <tr key={name}><th scope="row" className="py-gutter-sm px-gutter-sm text-left">{name}</th>
+        {[money(rule.base), money(rule.floor), money(rule.ceiling), `${rule.rooms} keys`, `${rule.included} / ${rule.maximum}`, `${rule.cancellation_pct}%`, `${money(rule.fee)} / night`]
+          .map((value, index) => <td key={index} className={cell}>{value}</td>)}
+      </tr>) },
+    'pricing-rows': { children: rows.map(row => <tr key={row.date} className="hover:bg-light-surface-container-low/80">
+      <td className="py-gutter-sm px-gutter-md font-body text-body-md"><a className="hover:underline" href={`/admin/explainability?${new URLSearchParams({ tier, date: row.date })}`}>{showDate(row.date)}</a></td>
+      <td className="py-gutter-sm px-gutter-md"><span className="rounded-full bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-sm whitespace-nowrap">{row.available === 0 ? 'Sold Out' : (row.adjustments_inr.early_pickup || row.adjustments_inr.velocity) ? 'Booking Rush' : 'Forecast'}</span></td>
+      <td className={cell}>{percent(row.booked_rooms / row.capacity)}</td>
+      <td className={cell}>{money(row.live_rate)}</td>
+      <td className={cell}>{money(row.recommended_rate)} <span className="rounded-full bg-surge-container px-gutter-sm py-gutter-xs">{percent(row.recommended_rate / row.live_rate - 1)}</span></td>
+      <td className={cell}><div className="inline-flex items-center gap-gutter-xs">
+        <button className={pill} disabled={!enabled || row.locked || row.live_rate === row.recommended_rate} onClick={() => update(row, false)}>Apply</button>
+        <button className="w-8 h-8 rounded-full border border-light-outline-variant/70 inline-flex items-center justify-center" aria-label={row.locked ? 'Unlock rate' : 'Lock rate'} disabled={!enabled} onClick={() => update(row, true)}><span className="material-symbols-outlined" aria-hidden="true">{row.locked ? 'lock' : 'lock_open'}</span></button>
+      </div></td>
+    </tr>) },
+    'sample-csv': { onClick: () => window.location.assign('/api/sample-csv') },
+    'tab-btn-bookings': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'bookings')} aria-selected={tab === 'bookings'} onClick={() => setTab('bookings')}>Live Bookings{roster.data ? ` (${roster.data.total})` : ''}</button>,
+    'tab-btn-audit': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'audit')} aria-selected={tab === 'audit'} onClick={() => setTab('audit')}>Immutable Audit Log</button>,
+    'panel-bookings': { hidden: tab !== 'bookings' },
+    'panel-audit': { hidden: tab !== 'audit' },
+    'booking-rows': { children: <>
+      {roster.data?.rows.map(booking => <tr key={booking.id}>
+        <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
+        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}>{display(booking.tier)}<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
+        <td className={operationCell}>{booking.guests}</td>
+        <td className={operationCell}>{money(booking.fee_total)}</td>
+        <td className={operationCell}>{money(booking.total_amount)}</td>
+        <td className={operationCell}><BookingStatus status={booking.status} /></td>
+        <td className={operationCell}><BookingActions booking={booking}
+          businessDate={roster.data.business_date} error={roster.error} actions={bookingActions} /></td>
+      </tr>)}
+      {!roster.data?.rows.length && <EmptyRow columns={8}>{roster.error || (roster.data ? 'No bookings to show.' : 'Loading bookings…')}</EmptyRow>}
+      <PageRow columns={8} offset={bookingOffset} setOffset={setBookingOffset}
+        next={bookingOffset + pageSize < (roster.data?.total || 0)} />
+    </> },
+    'audit-rows': { children: <>
+      {audit.data?.slice(0, pageSize).map(entry => <tr key={entry.id}>
+        <td className={operationCell}>{istTimestamp.format(new Date(entry.created_at))} IST</td>
+        <td className={operationCell}>{auditLabels[entry.trigger_event] || entry.trigger_event}<br />{display(entry.tier)}{entry.stay_date && ` · ${showDate(entry.stay_date)}`}</td>
+        <td className={operationCell}>{entry.old_rate == null || entry.new_rate == null ? '—' : `${money(entry.old_rate)} → ${money(entry.new_rate)}`}</td>
+        <td className={operationCell}>{entry.old_rate > 0 && entry.new_rate != null ? percent(entry.new_rate / entry.old_rate - 1) : '—'}</td>
+        <td className={operationCell}>{entry.mode === 'co_pilot' ? 'Co-Pilot' : entry.mode === 'auto_pilot' ? 'Auto-Pilot' : '—'}</td>
+        <td className="py-gutter-sm px-gutter-md font-body text-body-sm">{Object.entries(entry.driver_summary || {})
+          .map(([name, value]) => `${name.replaceAll('_', ' ')}: ${String(value)}`).join(' · ') || '—'}</td>
+      </tr>)}
+      {!audit.data?.length && <EmptyRow columns={6}>{audit.error || (audit.data ? 'No audit entries to show.' : 'Loading audit log…')}</EmptyRow>}
+      <PageRow columns={6} offset={auditOffset} setOffset={setAuditOffset} next={audit.data?.length > pageSize} />
+    </> },
+    'floating-toast': { hidden: true },
+  };
+  return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
+}
+
+function Overview() {
+  const [tier, setTier] = useState('all');
+  const [mode, setMode] = useState('dynamic');
+  const [competitor, setCompetitor] = useState(5);
+  const [event, setEvent] = useState(20);
+  const [hovered, setHovered] = useState(null);
+  const { data, error } = useSnapshot(`/api/overview?${new URLSearchParams({
+    tier, competitor_delta: competitor, event_boost: event,
+  })}`, 0);
+  const values = data ? Object.values(Object.groupBy(data.rows, row => row.date)).map(rows => ({
+    date: rows[0].date,
+    live: rows.reduce((sum, row) => sum + (mode === 'dynamic' ? row.recommended_rate : row.base_rate), 0) / rows.length,
+    base: rows.reduce((sum, row) => sum + row.base_rate, 0) / rows.length,
+    occupancy: rows.reduce((sum, row) => sum + row.forecast_rooms, 0) / rows.reduce((sum, row) => sum + row.capacity, 0),
+  })) : [];
+  const maxRate = Math.ceil(Math.max(1, ...values.map(row => Math.max(row.live, row.base))) / 1000) * 1000;
+  const step = 644 / Math.max(1, values.length - 1);
+  const x = index => 67 + step * index;
+  const y = rate => 245 - rate / maxRate * 215;
+  function curve(field) {
+    if (!values.length) return '';
+    return values.slice(1).reduce((path, row, index) => {
+      const midpoint = x(index) + step / 2;
+      return `${path} C ${midpoint} ${y(values[index][field])}, ${midpoint} ${y(row[field])}, ${x(index + 1)} ${y(row[field])}`;
+    }, `M ${x(0)} ${y(values[0][field])}`);
+  }
+  const dynamicCurve = curve('live');
+  const hoveredRow = hovered == null ? null : values[hovered];
+  const ranked = values.map((row, index) => ({ ...row, index })).sort((a, b) => a.live - b.live);
+  const callouts = [ranked.at(-1), ranked[0], ranked.at(-2)];
+  const capacity = data?.rows.reduce((sum, row) => sum + row.capacity, 0) || 0;
+  const keys = capacity / 30;
+  const staticRevpar = data && capacity ? data.static_revenue / capacity : null;
+  const staticAdr = data?.static_occupancy && capacity ? data.static_revenue / (data.static_occupancy * capacity) : null;
+  const relative = (value, baseline) => value == null || !baseline ? '—' : signed(value / baseline - 1);
+  const occDifference = data ? (data.occupancy - data.static_occupancy) * 100 : null;
+  const slots = {
+    'overview-subtitle': { children: `Tirupati Flagship · ${keys || '—'} Keys · 30-Day Dynamic Revenue Forecast` },
+    'engine-label': { children: `IST (Asia/Kolkata) · ${error ? 'Connection interrupted' : data?.inventory_source === 'supabase' ? 'Engine Live' : 'Offline forecast'}` },
+    'kpi-uplift': { children: mode === 'dynamic' && data?.uplift > 0 ? `+${money(data.uplift)}` : money(mode === 'dynamic' ? data?.uplift : 0) },
+    'kpi-revpar': { children: money(mode === 'dynamic' ? data?.revpar : staticRevpar) },
+    'kpi-adr': { children: money(mode === 'dynamic' ? data?.adr : staticAdr) },
+    'kpi-occ': { children: percent(mode === 'dynamic' ? data?.occupancy : data?.static_occupancy) },
+    'kpi-uplift-badge': { children: data?.uplift_pct == null ? '—' : signed(data.uplift_pct / 100) },
+    'kpi-revpar-badge': { children: relative(data?.revpar, staticRevpar) },
+    'kpi-adr-badge': { children: relative(data?.adr, staticAdr) },
+    'kpi-occ-badge': { children: occDifference == null ? '—' : `${occDifference > 0 ? '+' : ''}${occDifference.toFixed(1)} pts` },
+    'kpi-revpar-note': { children: `Static baseline: ${money(staticRevpar)} / key` },
+    'kpi-adr-note': { children: `Static baseline: ${money(staticAdr)}` },
+    'kpi-occ-note': { children: data ? `${Math.round((mode === 'dynamic' ? data.occupancy : data.static_occupancy) * keys)} of ${keys} keys avg booked / night` : '—' },
+    'chart-bars': { children: values.map((row, index) => <rect key={row.date}
+      x={x(index) - 7} y={245 - row.occupancy * 145} width="14" height={row.occupancy * 145} rx="3"
+      fill={row.occupancy < .45 ? '#B45309' : '#047857'}
+      fillOpacity={row.occupancy < .45 ? '.32' : row.occupancy > .80 ? '.55' : '.22'} />) },
+    'dynamic-curve': { d: dynamicCurve },
+    'chart-area': { d: dynamicCurve ? `${dynamicCurve} L ${x(values.length - 1)} 245 L ${x(0)} 245 Z` : '' },
+    'chart-baseline': { d: curve('base') },
+    'demand-svg': {
+      tabIndex: 0,
+      onPointerMove: change => {
+        if (!values.length) return;
+        const bounds = change.currentTarget.getBoundingClientRect();
+        const chartX = (change.clientX - bounds.left) / bounds.width * 760;
+        setHovered(Math.min(values.length - 1, Math.max(0, Math.round((chartX - 67) / step))));
+      },
+      onPointerLeave: () => setHovered(null),
+      onBlur: () => setHovered(null),
+      onKeyDown: event => {
+        if (!values.length || !['ArrowLeft', 'ArrowRight', 'Escape'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'Escape') { setHovered(null); return; }
+        const offset = event.key === 'ArrowRight' ? 1 : -1;
+        setHovered(current => current == null ? 0 : Math.min(values.length - 1, Math.max(0, current + offset)));
+      },
+    },
+    'chart-tooltip': { hidden: !hoveredRow },
+    'tt-date': { children: showDate(hoveredRow?.date) },
+    'tt-rate': { children: money(hoveredRow?.live) },
+    'tt-occ': { children: percent(hoveredRow?.occupancy) },
+    export: { onClick: () => window.location.assign('/api/export.csv') },
+    'slider-comp': { value: competitor, onChange: change => setCompetitor(Number(change.target.value)) },
+    'slider-event': { value: event, onChange: change => setEvent(Number(change.target.value)) },
+    'val-comp': { children: `${competitor >= 0 ? '+' : ''}${competitor}%` }, 'val-event': { children: `+${event}%` },
+    'sim-badge': { children: data?.scenario.uplift_pct == null ? '—' : percent(data.scenario.uplift_pct / 100) },
+    'sim-revenue': { children: money(data?.scenario.uplift) }, 'sim-revpar': { children: money(data?.scenario.revpar) },
+  };
+  [30, 90, 150, 210].forEach((plotY, index) => {
+    slots[index ? `chart-y-${index}` : 'chart-y'] = { children: values.length ? money(maxRate * (245 - plotY) / 215) : '—' };
+  });
+  [0, 5, 11, 17, 23, 29].forEach((dayIndex, index) => {
+    slots[index ? `chart-x-${index}` : 'chart-x'] = { children: showDate(values[dayIndex]?.date) };
+  });
+  callouts.forEach((row, index) => {
+    slots[index ? `chart-dot-${index}` : 'chart-dot'] = { cx: row && x(row.index), cy: row && y(row.live), hidden: !row };
+  });
+  ['all', ...tiers].forEach((name, index) => {
+    slots[index ? `tier-${index}` : 'tier'] = (prop, key) => <button {...prop} key={key} className={active(prop.className, tier === name)} aria-selected={tier === name} onClick={() => setTier(name)}>{name === 'all' ? 'All' : name}</button>;
+  });
+  for (const value of ['static', 'dynamic']) slots[`btn-mode-${value}`] = (prop, key) =>
+    <button {...prop} key={key} className={active(prop.className, mode === value)} onClick={() => setMode(value)}>{value === 'static' ? 'Static vs. Dynamic' : 'Dynamic AI'}</button>;
+  return <><Stitch page="overview" slots={slots} />{notice(error)}</>;
+}
+
+function Calendar() {
+  const { data, error } = useSnapshot('/api/availability', 0);
+  const [date, setDate] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [revision, refresh] = useState(0);
+  const selected = date === 'all' ? '' : date || data?.as_of;
+  const params = new URLSearchParams({ limit: pageSize, offset });
+  if (selected) params.set('check_in', selected);
+  const roster = useSnapshot(data ? `/api/bookings?${params}` : null, revision);
+  const actions = useBookingActions(refresh);
+  const select = value => { setDate(value); setOffset(0); };
+  const slots = {
+    'calendar-date-jump': { value: selected || '', onChange: event => select(event.target.value || 'all') },
+    'stat-date-label': { children: selected ? showDate(selected) : 'All Dates' },
+    'stat-event-tag': { children: roster.error ? 'Arrival roster unavailable' : 'Arrival roster · IST' },
+    'stat-arrivals': { children: roster.data?.arrivals ?? '—' },
+    'stat-pending': { children: roster.data?.confirmed ?? '—' },
+    'stat-checkedin': { children: roster.data?.checked_in ?? '—' },
+    'roster-heading': { children: `Arrivals & Check-In List · ${selected ? showDate(selected) : 'All Dates'}` },
+    'roster-count-pill': { children: roster.data ? `Showing ${roster.data.rows.length} of ${roster.data.total} bookings` : '—' },
+    'checkin-roster-body': { children: <>
+      {roster.data?.rows.map(booking => <tr key={booking.id}>
+        <td className={operationCell}>{showDate(booking.check_in)}</td>
+        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
+        <td className={operationCell}>{display(booking.tier)}<br />—</td>
+        <td className={operationCell}>{booking.guests} guests<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
+        <td className={operationCell}><BookingStatus status={booking.status} /></td>
+        <td className={operationCell}><BookingActions booking={booking} cancelLabel="Cancel"
+          businessDate={roster.data.business_date} error={roster.error} actions={actions} /></td>
+      </tr>)}
+      {!roster.data?.rows.length && <EmptyRow columns={7}>{roster.error || (roster.data ? 'No bookings for the selected dates.' : 'Loading arrivals…')}</EmptyRow>}
+      <PageRow columns={7} offset={offset} setOffset={setOffset} next={offset + pageSize < (roster.data?.total || 0)} />
+    </> },
+  };
+  for (let index = 0; index < 5; index++) {
+    const option = [...new Set(data?.rows.map(row => row.date))][index - 1];
+    slots[index ? `calendar-day-${index}` : 'calendar-day'] = (prop, key) => <button {...prop} key={key}
+      className={active(prop.className, index ? selected === option : date === 'all')} disabled={index > 0 && !option}
+      onClick={() => select(option || 'all')}>{index ? showDate(option) : 'All Dates'}</button>;
+  }
+  return <><Stitch page="calendar" slots={slots} />{notice(error || actions.message)}</>;
+}
+
+const page = window.location.pathname;
+createRoot(document.getElementById('root')).render(
+  page === '/book' ? <Guest /> :
+  page === '/admin/check-in' ? <Calendar /> :
+  page === '/admin/explainability' ? <Admin explain /> :
+  page === '/admin' ? <Admin /> : <Overview />,
+);
