@@ -1,0 +1,7 @@
+xgboost==2.1.4
+shap==0.46.0
+pandas>=2.2,<3
+numpy>=1.26,<2
+tzdata
+fastapi==0.115.12
+uvicorn==0.34.2

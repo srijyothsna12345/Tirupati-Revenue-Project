@@ -1,0 +1,298 @@
+﻿# MASTER_BUILD.md — AI-Based Hotel Revenue Optimization
+
+**Tirupati flagship · 50 rooms · 30-day planning horizon · Asia/Kolkata · INR**
+
+Build an interview-ready hotel revenue engine that forecasts demand, recommends nightly prices, explains each decision, and shows the projected difference from static pricing. Target a 2–3 day prototype. Keep the location profile configurable.
+
+## Architect upgrades & refinements
+
+- Preserve the existing offline demo as a working reference. Build the connected application alongside it.
+- Separate recommended, published and booked rates. A model update must never change an existing guest's bill.
+- Use transactional reservations and per-night price snapshots to prevent overselling and preserve multi-night totals.
+- Explain demand with TreeSHAP and explain price adjustments with a separate rupee ledger. Reconcile each independently.
+- Compare both strategies against the same demand assumptions. Report projected uplift separately from realized revenue.
+- Version datasets and models. Reject invalid imports without replacing the last working forecast.
+
+## 1. Scope and starting point
+
+The existing index.html uses browser storage, ridge regression, hash routes and 48 rooms. It is a separate demonstration. The following specification defines the target build. Its 50-room preset and CSV schema follow the architecture brief. Do not silently import the old browser state or reuse its example KPIs.
+
+| Layer | Target |
+|---|---|
+| API | Python 3.11+, FastAPI, Pydantic, pytest |
+| Persistence | Supabase Postgres, SQL migrations, Realtime |
+| Forecasting | XGBoost regression, SHAP TreeExplainer, pandas |
+| Interface | React, TypeScript, Vite, Tailwind CSS, Recharts |
+| Testing | pytest, API integration tests, Playwright |
+
+Keep this a private simulation using fictional guests. Exclude payment processing, production authentication, billing and external booking channels. Bind the API locally. Keep privileged Supabase credentials on the server. Require access controls before any public deployment.
+
+### Suggested repository
+
+~~~text
+backend/
+  app/
+    main.py
+    routes/
+    services/  # forecasting, pricing, reservations, reporting
+    schemas/
+  ml/          # generate_data.py, train.py, evaluate.py
+  scripts/     # seed_supabase.py, dry_run.py
+  tests/
+  requirements.txt
+frontend/
+  public/images/
+  src/
+    api/
+    components/
+    pages/
+    layouts/
+  tests/
+supabase/migrations/
+fixtures/
+.env.example
+README.md
+MASTER_BUILD.md
+~~~
+
+Create a reproducible dependency lock for both applications. Include setup commands, migration order and environment variable names in README.md. Never commit credentials or uploaded guest data.
+
+## 2. Time, inventory and guest charges
+
+Compute today and lead time using Asia/Kolkata on the server. Store instants as timestamptz and local stay dates as DATE. Send ISO dates and an explicit IST business date to the client. Refresh the horizon at IST midnight. Forecast today through today + 29 inclusive. Checkout may be today + 30. A stay occupies [check_in, check_out).
+
+| Tier | Base ₹ | Floor ₹ | Ceiling ₹ | Rooms | Included / max guests | Extra ₹ per person per night | Cancellation estimate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Standard | 2,800 | 1,950 | 5,600 | 20 | 2 / 3 | 600 | 8% |
+| Deluxe | 4,200 | 2,950 | 8,400 | 16 | 2 / 3 | 800 | 7% |
+| Executive Family | 6,400 | 4,500 | 12,800 | 10 | 4 / 6 | 1,000 | 6% |
+| Temple-View Suite | 9,500 | 6,800 | 19,000 | 4 | 2 / 4 | 1,500 | 5% |
+
+Validate positive inventory, floor ≤ base ≤ ceiling ≤ 2 × base, included guests ≤ maximum, nonnegative fees and cancellation estimates of 5–10%. Reject inventory reductions below committed rooms on any affected date. Require explicit resolution of locked prices outside revised bounds.
+
+~~~text
+available = inventory - confirmed_and_checked_in_rooms
+effective_occ = booked_rooms × (1 - cancellation_estimate) / inventory
+extra_fee = max(0, guests - included_guests) × extra_person_fee × nights
+stay_total = sum(snapshot_nightly_room_rates) + extra_fee
+~~~
+
+The buffer influences pricing only. Never offer more rooms than physically available. Reject invalid stays, excessive guest counts or any sold-out night. Price each night independently in integer rupees. Display the flat fee separately throughout the flow.
+
+**Fixture:** Three guests in Deluxe at ₹4,200 and ₹4,600 pay ₹8,800 for the room and ₹1,600 in extra fees, totaling ₹10,400. A later price change leaves this total unchanged.
+
+## 3. Demand data and model
+
+### Tirupati profile
+
+Generate 24 months of seeded daily data for every tier. Keep calendar inputs in a dated configuration file. Mark synthetic dates and proxies clearly. Do not imply a live TTD or transport connection.
+
+- Model Friday–Sunday pilgrim peaks, April–June school holiday weekends, quieter mid-January and February weekdays, and monsoon dips.
+- Include Brahmotsavam, Vaikunta Ekadashi, Ratha Saptami, Sankranti, Ugadi, Dussehra and Diwali. Model long weekends around Republic Day, Independence Day and Gandhi Jayanti.
+- Include darshan_release_window for the simulated ₹300 Special Entry Darshan release about three months ahead, muhurtham_flag, school_exam_trough, weather_disruption_index in [0,1] and transport_arrival_proxy in [0.8,1.4].
+- Generate booking snapshots by lead time, rate offers, competitor prices, cancellations and net pickup. Store the data seed and business date.
+
+### Forecast contract
+
+1. Predict final occupied rooms per tier and stay date at a reference rate. Treat observed occupied rooms as a capacity-limited proxy for demand. Keep uncapped synthetic demand separate for evaluation.
+2. Use only features available at prediction time. Include calendar, tier, lead time, current pickup, booking pace, rate relative to base and market signals where available. Never supply realized final occupancy as an input to its own prediction.
+3. Split chronologically by stay date. Reserve the final 30 days for evaluation and the preceding 30 for validation. Keep every snapshot of a stay date in the same fold.
+4. Compare XGBoost against a same-weekday seasonal baseline. Report MAE in rooms and WAPE by tier and horizon. Return unavailable for zero denominators. Report weak results honestly.
+5. Persist the model, feature order, training range, seed, dataset hash, validation scores and version. Build TreeExplainer against that exact model. Verify expected value plus SHAP contributions reproduces raw prediction within tolerance.
+6. Produce 120 unique forecast rows. Clamp sellable occupancy to capacity. Show the observed bookings separately. Flag missing inputs and stale forecasts.
+
+XGBoost supports interactions between lead time, calendar, pickup and market conditions. Prophet is a useful time-series comparison. Choose the model on measured performance and explanation quality.
+
+### Import contract
+
+Download a valid sample from the UI. Accept UTF-8 CSV with exactly these headers and occupancy measured as a percentage from 0 to 100.
+
+~~~csv
+date,room_type,occupancy,price
+2025-01-01,Standard,75,2800
+2025-01-01,Deluxe,62.5,4200
+2025-01-01,Executive Family,60,6400
+2025-01-01,Temple-View Suite,50,9500
+~~~
+
+Require historical ISO dates, known tier names, unique date/tier pairs and finite positive nightly room prices. Return row-level errors for missing values, duplicates and invalid ranges. The sample endpoint should provide the full training history. The four rows above illustrate syntax only.
+
+Use a reduced calendar-and-price model for daily uploads lacking booking snapshots. Do not invent historical velocity. Keep live pickup in the pricing rules. Require sufficient coverage for the chosen validation split, with at least 90 distinct days per tier for this prototype. Preview coverage, gaps and evaluation metrics before promotion. Failed training leaves the active version unchanged.
+
+The offline demo uses date,room_type,rooms_sold,event_pct. Converting old data requires its original capacity and a separate source of nightly prices. Never interpret event_pct as price.
+
+## 4. Pricing engine
+
+Implement recalculate_prices(snapshot, model_version, policy_version). Keep the calculation deterministic and separate from publishing. The following initial coefficients are tunable simulation assumptions.
+
+### Decision order
+
+1. Calculate effective occupancy, forecast occupancy and lead days. Learn expected on-books occupancy from historical snapshots by tier and lead time. Use the same cancellation adjustment on both sides.
+2. Compute pace_gap = effective_occ - expected_occ_at_lead. A gap of -0.20 means 20 percentage points behind pace.
+3. Compute velocity_ratio = net_rooms_booked_last_hour / max(normal_rooms_per_hour, 0.25). Compare the same tier and comparable lead times. Recalculate on cancellation and when the rolling hour expires.
+4. Use a smooth occupancy contribution of 0.40 × (effective_occ ^ 1.8 - 0.60 ^ 1.8). Add a forecast contribution of 0.30 × (forecast_occ - 0.65). Apply calendar signals once through the forecast.
+5. At effective occupancy ≥ 90%, add 5–12% pressure to the next higher tier, scaling linearly up to 100% occupancy. Never move a confirmed reservation automatically.
+6. Limit competitor pull to ±15% of base. Start with half the relative difference between median competitor and base. With no current competitor data, apply zero and flag the missing signal.
+7. At velocity_ratio ≥ 2 with at least two net new bookings, add 10% of base even at 15–20% occupancy. Reassess after the window. Avoid repeatedly compounding identical signals.
+8. When pace_gap < -0.20, retain only 25% of positive calendar pressure. Estimate calendar uplift by comparing forecasts with and without event features. Log the removed amount as Reality-Check Damping. Keep genuine rush pressure separate.
+9. During days 0–7, apply a late adjustment of min(0, pace_gap) × (8 - lead_days) / 8 × 0.50. At 20+ days avoid discounts caused solely by low bookings. Hold base when no other signal justifies a change.
+10. Sum adjustments against base and clamp to floor and ceiling. Round once, then clamp again. Ignore automatic changes under ₹50 and limit each automatic move to ±15% of the currently published rate. Hard bounds always win. Require explicit manual approval for larger changes within bounds.
+11. In Co-Pilot, update recommendations only. In Auto-Pilot, publish eligible unlocked rates. Locked dates still show the latest recommendation. Sync All skips locks and reports the affected count. Prevent duplicate processing of the same event.
+
+Record every adjustment, clamp, rounding difference and lock decision. The drawer must reconcile base plus signed rupee adjustments to recommendation, then show the published rate separately. SHAP values explain predicted rooms and must not be presented as rupees.
+
+### Revenue comparison
+
+Use the same inventory, existing contracted revenue, demand snapshot and forecast date in both strategies. Compare base rates with AI recommendations on remaining inventory only. Show published-rate projections separately when rates differ.
+
+~~~text
+remaining_demand = max(0, predicted_final_rooms_at_base - booked_rooms)
+pickup(q) = min(available, remaining_demand × (q / base_rate) ^ (-elasticity))
+projected_rooms(q) = booked_rooms + pickup(q)
+room_revenue(q) = contracted_room_revenue + q × pickup(q)
+RevPAR = total_room_revenue / available_room_nights_including_sold
+ADR = total_room_revenue / occupied_room_nights
+occupancy = occupied_room_nights / total_sellable_room_nights
+uplift = dynamic_room_revenue - static_room_revenue
+uplift_pct = uplift / static_room_revenue × 100
+~~~
+
+Use a configurable illustrative elasticity of 1.2 until calibrated. Exclude extra-person fees from room KPIs. Aggregate totals before division. Show unavailable for undefined ratios. Display negative uplift when it occurs. Never guarantee improved occupancy and revenue simultaneously.
+
+## 5. Database and transaction design
+
+Use UUID primary keys, foreign keys, check constraints and timestamps. Create the following migrations.
+
+| Table | Essential columns and constraints |
+|---|---|
+| room_tiers | unique name, rates, inventory, included/max guests, flat fee, cancellation estimate |
+| daily_prices | unique stay_date + room_tier_id, booked_rooms, forecast_rooms, live_rate, suggested_rate, locked, drivers_json, version, model_version |
+| bookings | tier, check_in, check_out, guests, fee_total, total_amount, status, rush flag, unique request key |
+| booking_nights | unique booking_id + stay_date, tier, booked_rate, fee_snapshot |
+| local_events | title, type, start_date, end_date, demand_boost_pct, source |
+| competitor_rates | unique competitor + tier + stay_date, rate, observed_at |
+| audit_logs | timestamp, correlation_id, trigger, tier, stay_date, old/new rates, mode, driver_summary, prior_action_id |
+| model_runs | dataset hash, feature schema, metrics, artifact location, active version |
+| settings | business timezone, mode, policy version, demo seed and generation |
+
+For booking, lock all affected daily rows in stable date/tier order within one Postgres transaction. Validate the quote version and availability, insert the reservation and nightly snapshots, update counts and append audit entries. Return 409 for stale quotes or insufficient inventory. Retry requests with the same idempotency key return the original result.
+
+Cancel confirmed stays once, release each night once and recalculate affected tiers including spillover. Check-in changes status without decrementing inventory again. Reject invalid state transitions. Recompute from committed snapshots and reject stale writes using row versions.
+
+Enable Realtime for daily_prices, bookings and audit_logs with restricted read policies. Expose only sanitized change notifications to the UI. Refetch after reconnect. Deny client writes to database tables. Prohibit audit updates and deletes for application roles. Undo creates a compensating entry only if the rate version still matches. Reset creates a new demo generation and preserves prior audit records.
+
+## 6. FastAPI contract
+
+Use /api as the prefix below. Document payloads and example responses in OpenAPI. Return structured validation errors, request IDs, IST business date and version metadata where relevant.
+
+| Method and path | Contract |
+|---|---|
+| GET /overview?tier=all | KPIs, curve, model status and assumptions |
+| GET /pricing | 30 × 4 matrix with availability, rates, locks and explanations |
+| POST /pricing/apply | Apply a versioned tier/date recommendation or approved override |
+| POST /pricing/sync-all | Publish eligible pending rows and return skipped reasons |
+| PATCH /pricing/lock | Set lock state for one date and tier |
+| PATCH /admin/mode | Set co_pilot or auto_pilot |
+| PATCH /tiers/{id} | Validate guardrails and recalculate |
+| POST /quotes | Return nightly rates, flat fees, total and quote version |
+| GET /bookings | Filter by arrival date, tier and status |
+| POST /bookings | Confirm a quote using an idempotency key |
+| POST /bookings/{id}/cancel | Release inventory and recompute |
+| POST /bookings/{id}/check-in | Validate arrival date and record check-in |
+| POST /events and DELETE /events/{id} | Add or remove a dated demand signal |
+| PUT /competitors | Upsert dated competitor rates |
+| POST /upload-csv and GET /sample-csv | Validate multipart history and download template |
+| POST /model-runs/{id}/activate | Promote a validated model and refresh predictions |
+| POST /what-if | Preview competitor_delta_pct and event_boost_pct without writes |
+| GET /export.csv | Export selected tier, dates, scenario inputs and projections |
+| POST /admin/flash-rush | Add simulated bookings to the selected tier/date |
+| POST /admin/reset-demo | Restore deterministic synthetic state after confirmation |
+| GET /audit-logs and POST /audit-logs/{id}/undo | Paginate history and safely reverse eligible changes |
+
+Flash rush adds ceil(25% × confirmed bookings), capped by availability. For a zero-booking fixture, add one if available. Report actual additions. Seed a separate low-occupancy fixture with enough bookings to trigger the velocity threshold. A cancellation prompts recalculation. A lower rate depends on remaining pressure, locks and thresholds.
+
+## 7. Screens and visual handoff
+
+Use code.html and screen.png in the supplied Stitch archive as visual references. Preserve the soft gradient background, glass panels, restrained typography, pill controls, dark active states and green indicators. Reuse the seven supplied guest images locally. Replace every placeholder with API data.
+
+| Stitch folder | Route or component | Required behavior |
+|---|---|---|
+| executive_overview | / | Four KPI cards, tier filters, static/dynamic toggle, CSV export, 30-day rate lines and occupancy bars |
+| admin_control_center_admin | /admin | Editable rates, automation controls, configuration, bookings and history |
+| check_in_calendar_admin_check_in | /admin/check-in | Date jump, arrival counts, pending and checked-in lists, check-in and cancellation |
+| explainability_slide_over_drawer | RateDrawer | Signed drivers, SHAP factors, net adjustment, damping, caps and locks |
+| guest_booking_simulator_book | /book | Separate guest layout, room cards, gallery, quote and simulation |
+
+### Executive overview
+
+Display projected uplift, RevPAR, ADR and occupancy. Use a solid recommended-rate line, dashed base-rate line and occupancy bars with separate labeled axes. Offer competitor change from −20% to +20% and event boost from 0% to 40%. Preview changes without modifying published rates, inventory or audit history. Export the displayed scenario. Provide a reset control.
+
+### Admin control center
+
+Provide Co-Pilot / Auto-Pilot, Sync All to AI Recommended with pending count, Simulate Flash Rush (+25% Bookings) and Reset Demo Data. Show date, demand tag, occupancy, live rate, suggestion, delta, Apply and Lock. Open the drawer from each row.
+
+Include tier guardrails, event injector, competitor editor, CSV dropzone, Download Sample CSV, Live Bookings and Immutable Audit Log tabs. Show a bottom toast with tier, date, old/new rates, trigger and eligible Undo. Display Engine Live only after successful health and data checks. Show stale or disconnected status otherwise.
+
+### Guest booking and arrivals
+
+Keep /book free of admin navigation, competitor data and model details. Add a small Admin Portal link and reciprocal Guest View link. Show date and guest pickers, remaining availability, each nightly rate, separate flat fees and total. Use Peak Season, Limited Rooms and calculated Off-Peak Savings labels where applicable. Simulate Booking returns a confirmation ID. No payment is collected.
+
+Support keyboard navigation, visible focus, accessible chart alternatives, drawer Escape/close behavior, mobile layouts and loading, empty, stale, error and sold-out states.
+
+## 8. Build phases and release gates
+
+### Phase 1 — Forecasting and pricing
+
+- [ ] Generate deterministic history and train the model. Save metrics and SHAP artifacts.
+- [ ] Implement pricing, projections and the contribution ledger as pure functions.
+- [ ] Test floors, ceilings, flat fees, velocity, damping, spillover, cancellation buffers, rounding, locks and IST boundaries.
+
+**Gate:** pytest passes. A dry run emits 120 unique rows with reconciled explanations and no impossible inventory counts.
+
+### Phase 2 — API and persistence
+
+- [ ] Apply migrations and seed demo data idempotently. Configure Realtime and audit protections.
+- [ ] Implement the API contract, import validation and model promotion.
+- [ ] Race two requests for the final room. Verify exactly one succeeds. Retry both booking and cancellation safely.
+
+**Gate:** Demonstrate quote → booking → reprice → audit → cancellation in /docs. Confirm inventory restoration and a rate decrease on a controlled unlocked fixture.
+
+### Phase 3 — Connected interface
+
+- [ ] Build React routes from Stitch and wire all controls to FastAPI.
+- [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.
+- [ ] Compare each screen with its reference at desktop and mobile widths. Check scenario isolation and CSV totals.
+
+**Gate:** Complete a multi-night booking, inspect the explanation, cancel, then check in a different arrival. Verify totals and status across both tabs.
+
+### Phase 4 — Integration and presentation
+
+- [ ] Test cold start from a clean checkout using only README instructions.
+- [ ] Test reset, rush, Undo conflicts, malformed CSV, failed training and reconnect.
+- [ ] Deliver source, migrations, sample CSV, model reproduction steps, test results and a one-page README with formulas and demo script.
+
+**Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
+
+## 9. One-minute interview walkthrough
+
+| Time | Action |
+|---|---|
+| 0–10 seconds | Open the overview. Identify the 30-day horizon, IST date and projected RevPAR difference versus fixed pricing. |
+| 10–30 seconds | In Auto-Pilot, select the prepared rush fixture. Simulate bookings and open the drawer. Show the velocity contribution and publication cap. |
+| 30–50 seconds | Book Deluxe for three guests. Point out the flat fee. Return to admin, cancel the booking and show inventory returning and the recalculated recommendation. |
+| 50–60 seconds | Open the weak-pace event fixture. Explain how damping reduces event pressure and the floor protects the minimum rate. |
+
+## 10. Acceptance fixtures
+
+| Case | Expected result |
+|---|---|
+| 18:29 UTC followed by 18:30 UTC | IST advances to the next business day exactly once |
+| 20 Standard bookings at 8% cancellation estimate | 92% effective occupancy, zero physical availability, Deluxe spillover |
+| 15% effective occupancy and three bookings/hour versus one normal | Rush contributes positive pressure despite low occupancy |
+| Event uplift with pace gap −0.25 | Retain one quarter of positive event pressure |
+| Automatic ₹4,200 → ₹5,050 request | Publish at most ₹4,830 without manual approval |
+| ₹4,200 → ₹4,235 suggestion | Hold ₹4,200 unless a hard bound requires correction |
+| Locked rate and bulk sync | Live rate unchanged, suggestion visible, skipped count incremented |
+| One sold-out night in a three-night stay | Reject the whole stay with no partial inventory change |
+| Invalid CSV or failed retraining | Active model and current published rates unchanged |
+| Scenario preview in a second tab | Guest quote and persisted state unchanged |

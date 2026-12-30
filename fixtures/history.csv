@@ -1,0 +1,2921 @@
+date,room_type,occupancy,price
+2024-12-30,Standard,60.0,2800
+2024-12-30,Deluxe,56.25,4200
+2024-12-30,Executive Family,50.0,6400
+2024-12-30,Temple-View Suite,50.0,9500
+2024-12-31,Standard,60.0,2800
+2024-12-31,Deluxe,50.0,4200
+2024-12-31,Executive Family,60.0,6400
+2024-12-31,Temple-View Suite,50.0,9500
+2025-01-01,Standard,60.0,2800
+2025-01-01,Deluxe,56.25,4200
+2025-01-01,Executive Family,60.0,6400
+2025-01-01,Temple-View Suite,50.0,9500
+2025-01-02,Standard,65.0,2800
+2025-01-02,Deluxe,56.25,4200
+2025-01-02,Executive Family,50.0,6400
+2025-01-02,Temple-View Suite,50.0,9500
+2025-01-03,Standard,85.0,3136
+2025-01-03,Deluxe,87.5,4704
+2025-01-03,Executive Family,80.0,7168
+2025-01-03,Temple-View Suite,75.0,10640
+2025-01-04,Standard,85.0,3136
+2025-01-04,Deluxe,68.75,4704
+2025-01-04,Executive Family,70.0,7168
+2025-01-04,Temple-View Suite,75.0,10640
+2025-01-05,Standard,90.0,3136
+2025-01-05,Deluxe,75.0,4704
+2025-01-05,Executive Family,80.0,7168
+2025-01-05,Temple-View Suite,75.0,10640
+2025-01-06,Standard,65.0,2800
+2025-01-06,Deluxe,50.0,4200
+2025-01-06,Executive Family,60.0,6400
+2025-01-06,Temple-View Suite,50.0,9500
+2025-01-07,Standard,45.0,2800
+2025-01-07,Deluxe,56.25,4200
+2025-01-07,Executive Family,50.0,6400
+2025-01-07,Temple-View Suite,50.0,9500
+2025-01-08,Standard,65.0,2800
+2025-01-08,Deluxe,50.0,4200
+2025-01-08,Executive Family,60.0,6400
+2025-01-08,Temple-View Suite,50.0,9500
+2025-01-09,Standard,60.0,2800
+2025-01-09,Deluxe,56.25,4200
+2025-01-09,Executive Family,60.0,6400
+2025-01-09,Temple-View Suite,50.0,9500
+2025-01-10,Standard,85.0,3136
+2025-01-10,Deluxe,81.25,4704
+2025-01-10,Executive Family,80.0,7168
+2025-01-10,Temple-View Suite,75.0,10640
+2025-01-11,Standard,80.0,3136
+2025-01-11,Deluxe,75.0,4704
+2025-01-11,Executive Family,70.0,7168
+2025-01-11,Temple-View Suite,75.0,10640
+2025-01-12,Standard,80.0,3136
+2025-01-12,Deluxe,93.75,4704
+2025-01-12,Executive Family,70.0,7168
+2025-01-12,Temple-View Suite,75.0,10640
+2025-01-13,Standard,65.0,2800
+2025-01-13,Deluxe,68.75,4200
+2025-01-13,Executive Family,60.0,6400
+2025-01-13,Temple-View Suite,50.0,9500
+2025-01-14,Standard,70.0,2800
+2025-01-14,Deluxe,56.25,4200
+2025-01-14,Executive Family,50.0,6400
+2025-01-14,Temple-View Suite,50.0,9500
+2025-01-15,Standard,70.0,2800
+2025-01-15,Deluxe,50.0,4200
+2025-01-15,Executive Family,60.0,6400
+2025-01-15,Temple-View Suite,50.0,9500
+2025-01-16,Standard,60.0,2800
+2025-01-16,Deluxe,62.5,4200
+2025-01-16,Executive Family,60.0,6400
+2025-01-16,Temple-View Suite,75.0,9500
+2025-01-17,Standard,85.0,3136
+2025-01-17,Deluxe,75.0,4704
+2025-01-17,Executive Family,70.0,7168
+2025-01-17,Temple-View Suite,75.0,10640
+2025-01-18,Standard,90.0,3136
+2025-01-18,Deluxe,75.0,4704
+2025-01-18,Executive Family,70.0,7168
+2025-01-18,Temple-View Suite,75.0,10640
+2025-01-19,Standard,75.0,3136
+2025-01-19,Deluxe,75.0,4704
+2025-01-19,Executive Family,60.0,7168
+2025-01-19,Temple-View Suite,75.0,10640
+2025-01-20,Standard,60.0,2800
+2025-01-20,Deluxe,62.5,4200
+2025-01-20,Executive Family,60.0,6400
+2025-01-20,Temple-View Suite,50.0,9500
+2025-01-21,Standard,65.0,2800
+2025-01-21,Deluxe,62.5,4200
+2025-01-21,Executive Family,60.0,6400
+2025-01-21,Temple-View Suite,50.0,9500
+2025-01-22,Standard,65.0,2800
+2025-01-22,Deluxe,50.0,4200
+2025-01-22,Executive Family,60.0,6400
+2025-01-22,Temple-View Suite,50.0,9500
+2025-01-23,Standard,70.0,2800
+2025-01-23,Deluxe,56.25,4200
+2025-01-23,Executive Family,70.0,6400
+2025-01-23,Temple-View Suite,50.0,9500
+2025-01-24,Standard,95.0,3136
+2025-01-24,Deluxe,81.25,4704
+2025-01-24,Executive Family,70.0,7168
+2025-01-24,Temple-View Suite,75.0,10640
+2025-01-25,Standard,80.0,3136
+2025-01-25,Deluxe,87.5,4704
+2025-01-25,Executive Family,80.0,7168
+2025-01-25,Temple-View Suite,75.0,10640
+2025-01-26,Standard,85.0,3752
+2025-01-26,Deluxe,100.0,5628
+2025-01-26,Executive Family,100.0,8576
+2025-01-26,Temple-View Suite,100.0,12730
+2025-01-27,Standard,60.0,2800
+2025-01-27,Deluxe,56.25,4200
+2025-01-27,Executive Family,70.0,6400
+2025-01-27,Temple-View Suite,50.0,9500
+2025-01-28,Standard,60.0,2800
+2025-01-28,Deluxe,68.75,4200
+2025-01-28,Executive Family,50.0,6400
+2025-01-28,Temple-View Suite,50.0,9500
+2025-01-29,Standard,65.0,2800
+2025-01-29,Deluxe,50.0,4200
+2025-01-29,Executive Family,60.0,6400
+2025-01-29,Temple-View Suite,50.0,9500
+2025-01-30,Standard,70.0,2800
+2025-01-30,Deluxe,56.25,4200
+2025-01-30,Executive Family,70.0,6400
+2025-01-30,Temple-View Suite,50.0,9500
+2025-01-31,Standard,90.0,3136
+2025-01-31,Deluxe,68.75,4704
+2025-01-31,Executive Family,70.0,7168
+2025-01-31,Temple-View Suite,75.0,10640
+2025-02-01,Standard,95.0,3136
+2025-02-01,Deluxe,68.75,4704
+2025-02-01,Executive Family,80.0,7168
+2025-02-01,Temple-View Suite,75.0,10640
+2025-02-02,Standard,95.0,3136
+2025-02-02,Deluxe,81.25,4704
+2025-02-02,Executive Family,80.0,7168
+2025-02-02,Temple-View Suite,75.0,10640
+2025-02-03,Standard,55.0,2800
+2025-02-03,Deluxe,62.5,4200
+2025-02-03,Executive Family,50.0,6400
+2025-02-03,Temple-View Suite,75.0,9500
+2025-02-04,Standard,60.0,2800
+2025-02-04,Deluxe,62.5,4200
+2025-02-04,Executive Family,40.0,6400
+2025-02-04,Temple-View Suite,50.0,9500
+2025-02-05,Standard,65.0,2800
+2025-02-05,Deluxe,62.5,4200
+2025-02-05,Executive Family,70.0,6400
+2025-02-05,Temple-View Suite,50.0,9500
+2025-02-06,Standard,55.0,2800
+2025-02-06,Deluxe,62.5,4200
+2025-02-06,Executive Family,60.0,6400
+2025-02-06,Temple-View Suite,50.0,9500
+2025-02-07,Standard,75.0,3136
+2025-02-07,Deluxe,87.5,4704
+2025-02-07,Executive Family,80.0,7168
+2025-02-07,Temple-View Suite,75.0,10640
+2025-02-08,Standard,90.0,3136
+2025-02-08,Deluxe,81.25,4704
+2025-02-08,Executive Family,80.0,7168
+2025-02-08,Temple-View Suite,75.0,10640
+2025-02-09,Standard,85.0,3136
+2025-02-09,Deluxe,75.0,4704
+2025-02-09,Executive Family,80.0,7168
+2025-02-09,Temple-View Suite,75.0,10640
+2025-02-10,Standard,65.0,2800
+2025-02-10,Deluxe,62.5,4200
+2025-02-10,Executive Family,60.0,6400
+2025-02-10,Temple-View Suite,50.0,9500
+2025-02-11,Standard,50.0,2800
+2025-02-11,Deluxe,62.5,4200
+2025-02-11,Executive Family,60.0,6400
+2025-02-11,Temple-View Suite,50.0,9500
+2025-02-12,Standard,70.0,2800
+2025-02-12,Deluxe,62.5,4200
+2025-02-12,Executive Family,50.0,6400
+2025-02-12,Temple-View Suite,50.0,9500
+2025-02-13,Standard,60.0,2800
+2025-02-13,Deluxe,50.0,4200
+2025-02-13,Executive Family,60.0,6400
+2025-02-13,Temple-View Suite,50.0,9500
+2025-02-14,Standard,75.0,3136
+2025-02-14,Deluxe,81.25,4704
+2025-02-14,Executive Family,80.0,7168
+2025-02-14,Temple-View Suite,75.0,10640
+2025-02-15,Standard,85.0,3136
+2025-02-15,Deluxe,87.5,4704
+2025-02-15,Executive Family,70.0,7168
+2025-02-15,Temple-View Suite,75.0,10640
+2025-02-16,Standard,80.0,3136
+2025-02-16,Deluxe,93.75,4704
+2025-02-16,Executive Family,60.0,7168
+2025-02-16,Temple-View Suite,75.0,10640
+2025-02-17,Standard,60.0,2800
+2025-02-17,Deluxe,56.25,4200
+2025-02-17,Executive Family,70.0,6400
+2025-02-17,Temple-View Suite,50.0,9500
+2025-02-18,Standard,80.0,2800
+2025-02-18,Deluxe,56.25,4200
+2025-02-18,Executive Family,60.0,6400
+2025-02-18,Temple-View Suite,50.0,9500
+2025-02-19,Standard,55.0,2800
+2025-02-19,Deluxe,56.25,4200
+2025-02-19,Executive Family,50.0,6400
+2025-02-19,Temple-View Suite,50.0,9500
+2025-02-20,Standard,45.0,2800
+2025-02-20,Deluxe,75.0,4200
+2025-02-20,Executive Family,50.0,6400
+2025-02-20,Temple-View Suite,75.0,9500
+2025-02-21,Standard,75.0,3136
+2025-02-21,Deluxe,81.25,4704
+2025-02-21,Executive Family,100.0,7168
+2025-02-21,Temple-View Suite,75.0,10640
+2025-02-22,Standard,70.0,3136
+2025-02-22,Deluxe,75.0,4704
+2025-02-22,Executive Family,80.0,7168
+2025-02-22,Temple-View Suite,75.0,10640
+2025-02-23,Standard,90.0,3136
+2025-02-23,Deluxe,75.0,4704
+2025-02-23,Executive Family,60.0,7168
+2025-02-23,Temple-View Suite,75.0,10640
+2025-02-24,Standard,70.0,2800
+2025-02-24,Deluxe,62.5,4200
+2025-02-24,Executive Family,40.0,6400
+2025-02-24,Temple-View Suite,50.0,9500
+2025-02-25,Standard,70.0,2800
+2025-02-25,Deluxe,75.0,4200
+2025-02-25,Executive Family,60.0,6400
+2025-02-25,Temple-View Suite,50.0,9500
+2025-02-26,Standard,55.0,2800
+2025-02-26,Deluxe,50.0,4200
+2025-02-26,Executive Family,60.0,6400
+2025-02-26,Temple-View Suite,50.0,9500
+2025-02-27,Standard,65.0,2800
+2025-02-27,Deluxe,56.25,4200
+2025-02-27,Executive Family,50.0,6400
+2025-02-27,Temple-View Suite,50.0,9500
+2025-02-28,Standard,75.0,3136
+2025-02-28,Deluxe,81.25,4704
+2025-02-28,Executive Family,60.0,7168
+2025-02-28,Temple-View Suite,75.0,10640
+2025-03-01,Standard,85.0,3136
+2025-03-01,Deluxe,87.5,4704
+2025-03-01,Executive Family,80.0,7168
+2025-03-01,Temple-View Suite,75.0,10640
+2025-03-02,Standard,80.0,3136
+2025-03-02,Deluxe,75.0,4704
+2025-03-02,Executive Family,70.0,7168
+2025-03-02,Temple-View Suite,75.0,10640
+2025-03-03,Standard,70.0,2800
+2025-03-03,Deluxe,62.5,4200
+2025-03-03,Executive Family,80.0,6400
+2025-03-03,Temple-View Suite,50.0,9500
+2025-03-04,Standard,65.0,2800
+2025-03-04,Deluxe,62.5,4200
+2025-03-04,Executive Family,50.0,6400
+2025-03-04,Temple-View Suite,75.0,9500
+2025-03-05,Standard,75.0,2800
+2025-03-05,Deluxe,50.0,4200
+2025-03-05,Executive Family,50.0,6400
+2025-03-05,Temple-View Suite,50.0,9500
+2025-03-06,Standard,65.0,2800
+2025-03-06,Deluxe,50.0,4200
+2025-03-06,Executive Family,40.0,6400
+2025-03-06,Temple-View Suite,50.0,9500
+2025-03-07,Standard,80.0,3136
+2025-03-07,Deluxe,75.0,4704
+2025-03-07,Executive Family,80.0,7168
+2025-03-07,Temple-View Suite,75.0,10640
+2025-03-08,Standard,75.0,3136
+2025-03-08,Deluxe,62.5,4704
+2025-03-08,Executive Family,80.0,7168
+2025-03-08,Temple-View Suite,75.0,10640
+2025-03-09,Standard,90.0,3136
+2025-03-09,Deluxe,81.25,4704
+2025-03-09,Executive Family,70.0,7168
+2025-03-09,Temple-View Suite,75.0,10640
+2025-03-10,Standard,60.0,2800
+2025-03-10,Deluxe,56.25,4200
+2025-03-10,Executive Family,50.0,6400
+2025-03-10,Temple-View Suite,50.0,9500
+2025-03-11,Standard,45.0,2800
+2025-03-11,Deluxe,62.5,4200
+2025-03-11,Executive Family,60.0,6400
+2025-03-11,Temple-View Suite,50.0,9500
+2025-03-12,Standard,55.0,2800
+2025-03-12,Deluxe,62.5,4200
+2025-03-12,Executive Family,70.0,6400
+2025-03-12,Temple-View Suite,50.0,9500
+2025-03-13,Standard,60.0,2800
+2025-03-13,Deluxe,56.25,4200
+2025-03-13,Executive Family,50.0,6400
+2025-03-13,Temple-View Suite,50.0,9500
+2025-03-14,Standard,80.0,3136
+2025-03-14,Deluxe,81.25,4704
+2025-03-14,Executive Family,90.0,7168
+2025-03-14,Temple-View Suite,75.0,10640
+2025-03-15,Standard,90.0,3136
+2025-03-15,Deluxe,75.0,4704
+2025-03-15,Executive Family,80.0,7168
+2025-03-15,Temple-View Suite,75.0,10640
+2025-03-16,Standard,85.0,3136
+2025-03-16,Deluxe,81.25,4704
+2025-03-16,Executive Family,70.0,7168
+2025-03-16,Temple-View Suite,75.0,10640
+2025-03-17,Standard,65.0,2800
+2025-03-17,Deluxe,43.75,4200
+2025-03-17,Executive Family,60.0,6400
+2025-03-17,Temple-View Suite,50.0,9500
+2025-03-18,Standard,60.0,2800
+2025-03-18,Deluxe,62.5,4200
+2025-03-18,Executive Family,60.0,6400
+2025-03-18,Temple-View Suite,25.0,9500
+2025-03-19,Standard,55.0,2800
+2025-03-19,Deluxe,62.5,4200
+2025-03-19,Executive Family,60.0,6400
+2025-03-19,Temple-View Suite,75.0,9500
+2025-03-20,Standard,75.0,2800
+2025-03-20,Deluxe,43.75,4200
+2025-03-20,Executive Family,60.0,6400
+2025-03-20,Temple-View Suite,50.0,9500
+2025-03-21,Standard,95.0,3136
+2025-03-21,Deluxe,81.25,4704
+2025-03-21,Executive Family,70.0,7168
+2025-03-21,Temple-View Suite,75.0,10640
+2025-03-22,Standard,85.0,3136
+2025-03-22,Deluxe,62.5,4704
+2025-03-22,Executive Family,80.0,7168
+2025-03-22,Temple-View Suite,75.0,10640
+2025-03-23,Standard,85.0,3136
+2025-03-23,Deluxe,75.0,4704
+2025-03-23,Executive Family,80.0,7168
+2025-03-23,Temple-View Suite,50.0,10640
+2025-03-24,Standard,65.0,2800
+2025-03-24,Deluxe,68.75,4200
+2025-03-24,Executive Family,50.0,6400
+2025-03-24,Temple-View Suite,50.0,9500
+2025-03-25,Standard,65.0,2800
+2025-03-25,Deluxe,56.25,4200
+2025-03-25,Executive Family,60.0,6400
+2025-03-25,Temple-View Suite,50.0,9500
+2025-03-26,Standard,55.0,2800
+2025-03-26,Deluxe,68.75,4200
+2025-03-26,Executive Family,60.0,6400
+2025-03-26,Temple-View Suite,50.0,9500
+2025-03-27,Standard,60.0,2800
+2025-03-27,Deluxe,50.0,4200
+2025-03-27,Executive Family,60.0,6400
+2025-03-27,Temple-View Suite,50.0,9500
+2025-03-28,Standard,85.0,3136
+2025-03-28,Deluxe,75.0,4704
+2025-03-28,Executive Family,80.0,7168
+2025-03-28,Temple-View Suite,75.0,10640
+2025-03-29,Standard,85.0,3136
+2025-03-29,Deluxe,75.0,4704
+2025-03-29,Executive Family,80.0,7168
+2025-03-29,Temple-View Suite,75.0,10640
+2025-03-30,Standard,80.0,3136
+2025-03-30,Deluxe,75.0,4704
+2025-03-30,Executive Family,70.0,7168
+2025-03-30,Temple-View Suite,75.0,10640
+2025-03-31,Standard,55.0,2800
+2025-03-31,Deluxe,62.5,4200
+2025-03-31,Executive Family,50.0,6400
+2025-03-31,Temple-View Suite,50.0,9500
+2025-04-01,Standard,80.0,2800
+2025-04-01,Deluxe,56.25,4200
+2025-04-01,Executive Family,40.0,6400
+2025-04-01,Temple-View Suite,50.0,9500
+2025-04-02,Standard,60.0,2800
+2025-04-02,Deluxe,50.0,4200
+2025-04-02,Executive Family,50.0,6400
+2025-04-02,Temple-View Suite,50.0,9500
+2025-04-03,Standard,60.0,2800
+2025-04-03,Deluxe,50.0,4200
+2025-04-03,Executive Family,50.0,6400
+2025-04-03,Temple-View Suite,75.0,9500
+2025-04-04,Standard,90.0,3136
+2025-04-04,Deluxe,81.25,4704
+2025-04-04,Executive Family,80.0,7168
+2025-04-04,Temple-View Suite,75.0,10640
+2025-04-05,Standard,85.0,3136
+2025-04-05,Deluxe,87.5,4704
+2025-04-05,Executive Family,90.0,7168
+2025-04-05,Temple-View Suite,75.0,10640
+2025-04-06,Standard,100.0,3136
+2025-04-06,Deluxe,81.25,4704
+2025-04-06,Executive Family,90.0,7168
+2025-04-06,Temple-View Suite,75.0,10640
+2025-04-07,Standard,60.0,2800
+2025-04-07,Deluxe,68.75,4200
+2025-04-07,Executive Family,60.0,6400
+2025-04-07,Temple-View Suite,50.0,9500
+2025-04-08,Standard,55.0,2800
+2025-04-08,Deluxe,62.5,4200
+2025-04-08,Executive Family,50.0,6400
+2025-04-08,Temple-View Suite,50.0,9500
+2025-04-09,Standard,55.0,2800
+2025-04-09,Deluxe,62.5,4200
+2025-04-09,Executive Family,40.0,6400
+2025-04-09,Temple-View Suite,50.0,9500
+2025-04-10,Standard,65.0,2800
+2025-04-10,Deluxe,56.25,4200
+2025-04-10,Executive Family,60.0,6400
+2025-04-10,Temple-View Suite,50.0,9500
+2025-04-11,Standard,85.0,3136
+2025-04-11,Deluxe,81.25,4704
+2025-04-11,Executive Family,90.0,7168
+2025-04-11,Temple-View Suite,75.0,10640
+2025-04-12,Standard,90.0,3136
+2025-04-12,Deluxe,81.25,4704
+2025-04-12,Executive Family,80.0,7168
+2025-04-12,Temple-View Suite,75.0,10640
+2025-04-13,Standard,90.0,3136
+2025-04-13,Deluxe,93.75,4704
+2025-04-13,Executive Family,80.0,7168
+2025-04-13,Temple-View Suite,75.0,10640
+2025-04-14,Standard,55.0,2800
+2025-04-14,Deluxe,62.5,4200
+2025-04-14,Executive Family,60.0,6400
+2025-04-14,Temple-View Suite,50.0,9500
+2025-04-15,Standard,55.0,2800
+2025-04-15,Deluxe,56.25,4200
+2025-04-15,Executive Family,50.0,6400
+2025-04-15,Temple-View Suite,50.0,9500
+2025-04-16,Standard,60.0,2800
+2025-04-16,Deluxe,43.75,4200
+2025-04-16,Executive Family,60.0,6400
+2025-04-16,Temple-View Suite,50.0,9500
+2025-04-17,Standard,70.0,2800
+2025-04-17,Deluxe,75.0,4200
+2025-04-17,Executive Family,50.0,6400
+2025-04-17,Temple-View Suite,50.0,9500
+2025-04-18,Standard,90.0,3136
+2025-04-18,Deluxe,100.0,4704
+2025-04-18,Executive Family,70.0,7168
+2025-04-18,Temple-View Suite,75.0,10640
+2025-04-19,Standard,80.0,3136
+2025-04-19,Deluxe,68.75,4704
+2025-04-19,Executive Family,70.0,7168
+2025-04-19,Temple-View Suite,75.0,10640
+2025-04-20,Standard,95.0,3136
+2025-04-20,Deluxe,81.25,4704
+2025-04-20,Executive Family,80.0,7168
+2025-04-20,Temple-View Suite,75.0,10640
+2025-04-21,Standard,65.0,2800
+2025-04-21,Deluxe,50.0,4200
+2025-04-21,Executive Family,60.0,6400
+2025-04-21,Temple-View Suite,50.0,9500
+2025-04-22,Standard,55.0,2800
+2025-04-22,Deluxe,56.25,4200
+2025-04-22,Executive Family,60.0,6400
+2025-04-22,Temple-View Suite,50.0,9500
+2025-04-23,Standard,65.0,2800
+2025-04-23,Deluxe,50.0,4200
+2025-04-23,Executive Family,50.0,6400
+2025-04-23,Temple-View Suite,50.0,9500
+2025-04-24,Standard,65.0,2800
+2025-04-24,Deluxe,62.5,4200
+2025-04-24,Executive Family,50.0,6400
+2025-04-24,Temple-View Suite,50.0,9500
+2025-04-25,Standard,85.0,3136
+2025-04-25,Deluxe,87.5,4704
+2025-04-25,Executive Family,80.0,7168
+2025-04-25,Temple-View Suite,100.0,10640
+2025-04-26,Standard,90.0,3136
+2025-04-26,Deluxe,81.25,4704
+2025-04-26,Executive Family,80.0,7168
+2025-04-26,Temple-View Suite,75.0,10640
+2025-04-27,Standard,85.0,3136
+2025-04-27,Deluxe,87.5,4704
+2025-04-27,Executive Family,70.0,7168
+2025-04-27,Temple-View Suite,75.0,10640
+2025-04-28,Standard,55.0,2800
+2025-04-28,Deluxe,50.0,4200
+2025-04-28,Executive Family,60.0,6400
+2025-04-28,Temple-View Suite,50.0,9500
+2025-04-29,Standard,60.0,2800
+2025-04-29,Deluxe,56.25,4200
+2025-04-29,Executive Family,50.0,6400
+2025-04-29,Temple-View Suite,50.0,9500
+2025-04-30,Standard,70.0,2800
+2025-04-30,Deluxe,43.75,4200
+2025-04-30,Executive Family,40.0,6400
+2025-04-30,Temple-View Suite,50.0,9500
+2025-05-01,Standard,55.0,2800
+2025-05-01,Deluxe,56.25,4200
+2025-05-01,Executive Family,60.0,6400
+2025-05-01,Temple-View Suite,50.0,9500
+2025-05-02,Standard,90.0,3136
+2025-05-02,Deluxe,87.5,4704
+2025-05-02,Executive Family,80.0,7168
+2025-05-02,Temple-View Suite,100.0,10640
+2025-05-03,Standard,85.0,3136
+2025-05-03,Deluxe,87.5,4704
+2025-05-03,Executive Family,80.0,7168
+2025-05-03,Temple-View Suite,75.0,10640
+2025-05-04,Standard,90.0,3136
+2025-05-04,Deluxe,87.5,4704
+2025-05-04,Executive Family,80.0,7168
+2025-05-04,Temple-View Suite,75.0,10640
+2025-05-05,Standard,70.0,2800
+2025-05-05,Deluxe,62.5,4200
+2025-05-05,Executive Family,60.0,6400
+2025-05-05,Temple-View Suite,50.0,9500
+2025-05-06,Standard,70.0,2800
+2025-05-06,Deluxe,62.5,4200
+2025-05-06,Executive Family,60.0,6400
+2025-05-06,Temple-View Suite,50.0,9500
+2025-05-07,Standard,60.0,2800
+2025-05-07,Deluxe,50.0,4200
+2025-05-07,Executive Family,60.0,6400
+2025-05-07,Temple-View Suite,50.0,9500
+2025-05-08,Standard,60.0,2800
+2025-05-08,Deluxe,62.5,4200
+2025-05-08,Executive Family,60.0,6400
+2025-05-08,Temple-View Suite,50.0,9500
+2025-05-09,Standard,95.0,3136
+2025-05-09,Deluxe,87.5,4704
+2025-05-09,Executive Family,80.0,7168
+2025-05-09,Temple-View Suite,75.0,10640
+2025-05-10,Standard,85.0,3136
+2025-05-10,Deluxe,75.0,4704
+2025-05-10,Executive Family,90.0,7168
+2025-05-10,Temple-View Suite,75.0,10640
+2025-05-11,Standard,95.0,3136
+2025-05-11,Deluxe,87.5,4704
+2025-05-11,Executive Family,90.0,7168
+2025-05-11,Temple-View Suite,75.0,10640
+2025-05-12,Standard,55.0,2800
+2025-05-12,Deluxe,56.25,4200
+2025-05-12,Executive Family,50.0,6400
+2025-05-12,Temple-View Suite,50.0,9500
+2025-05-13,Standard,65.0,2800
+2025-05-13,Deluxe,68.75,4200
+2025-05-13,Executive Family,50.0,6400
+2025-05-13,Temple-View Suite,50.0,9500
+2025-05-14,Standard,70.0,2800
+2025-05-14,Deluxe,43.75,4200
+2025-05-14,Executive Family,60.0,6400
+2025-05-14,Temple-View Suite,50.0,9500
+2025-05-15,Standard,60.0,2800
+2025-05-15,Deluxe,68.75,4200
+2025-05-15,Executive Family,60.0,6400
+2025-05-15,Temple-View Suite,50.0,9500
+2025-05-16,Standard,90.0,3136
+2025-05-16,Deluxe,81.25,4704
+2025-05-16,Executive Family,80.0,7168
+2025-05-16,Temple-View Suite,75.0,10640
+2025-05-17,Standard,100.0,3136
+2025-05-17,Deluxe,93.75,4704
+2025-05-17,Executive Family,90.0,7168
+2025-05-17,Temple-View Suite,75.0,10640
+2025-05-18,Standard,100.0,3136
+2025-05-18,Deluxe,100.0,4704
+2025-05-18,Executive Family,80.0,7168
+2025-05-18,Temple-View Suite,75.0,10640
+2025-05-19,Standard,55.0,2800
+2025-05-19,Deluxe,62.5,4200
+2025-05-19,Executive Family,50.0,6400
+2025-05-19,Temple-View Suite,50.0,9500
+2025-05-20,Standard,70.0,2800
+2025-05-20,Deluxe,50.0,4200
+2025-05-20,Executive Family,70.0,6400
+2025-05-20,Temple-View Suite,50.0,9500
+2025-05-21,Standard,55.0,2800
+2025-05-21,Deluxe,50.0,4200
+2025-05-21,Executive Family,50.0,6400
+2025-05-21,Temple-View Suite,50.0,9500
+2025-05-22,Standard,60.0,2800
+2025-05-22,Deluxe,37.5,4200
+2025-05-22,Executive Family,50.0,6400
+2025-05-22,Temple-View Suite,75.0,9500
+2025-05-23,Standard,80.0,3136
+2025-05-23,Deluxe,87.5,4704
+2025-05-23,Executive Family,70.0,7168
+2025-05-23,Temple-View Suite,75.0,10640
+2025-05-24,Standard,90.0,3136
+2025-05-24,Deluxe,100.0,4704
+2025-05-24,Executive Family,80.0,7168
+2025-05-24,Temple-View Suite,75.0,10640
+2025-05-25,Standard,95.0,3136
+2025-05-25,Deluxe,81.25,4704
+2025-05-25,Executive Family,70.0,7168
+2025-05-25,Temple-View Suite,75.0,10640
+2025-05-26,Standard,60.0,2800
+2025-05-26,Deluxe,62.5,4200
+2025-05-26,Executive Family,60.0,6400
+2025-05-26,Temple-View Suite,50.0,9500
+2025-05-27,Standard,65.0,2800
+2025-05-27,Deluxe,68.75,4200
+2025-05-27,Executive Family,50.0,6400
+2025-05-27,Temple-View Suite,75.0,9500
+2025-05-28,Standard,60.0,2800
+2025-05-28,Deluxe,56.25,4200
+2025-05-28,Executive Family,70.0,6400
+2025-05-28,Temple-View Suite,50.0,9500
+2025-05-29,Standard,70.0,2800
+2025-05-29,Deluxe,62.5,4200
+2025-05-29,Executive Family,40.0,6400
+2025-05-29,Temple-View Suite,50.0,9500
+2025-05-30,Standard,85.0,3136
+2025-05-30,Deluxe,75.0,4704
+2025-05-30,Executive Family,70.0,7168
+2025-05-30,Temple-View Suite,75.0,10640
+2025-05-31,Standard,95.0,3136
+2025-05-31,Deluxe,87.5,4704
+2025-05-31,Executive Family,80.0,7168
+2025-05-31,Temple-View Suite,75.0,10640
+2025-06-01,Standard,85.0,3136
+2025-06-01,Deluxe,81.25,4704
+2025-06-01,Executive Family,80.0,7168
+2025-06-01,Temple-View Suite,75.0,10640
+2025-06-02,Standard,60.0,2800
+2025-06-02,Deluxe,50.0,4200
+2025-06-02,Executive Family,50.0,6400
+2025-06-02,Temple-View Suite,50.0,9500
+2025-06-03,Standard,60.0,2800
+2025-06-03,Deluxe,62.5,4200
+2025-06-03,Executive Family,60.0,6400
+2025-06-03,Temple-View Suite,50.0,9500
+2025-06-04,Standard,50.0,2800
+2025-06-04,Deluxe,56.25,4200
+2025-06-04,Executive Family,60.0,6400
+2025-06-04,Temple-View Suite,50.0,9500
+2025-06-05,Standard,50.0,2800
+2025-06-05,Deluxe,62.5,4200
+2025-06-05,Executive Family,60.0,6400
+2025-06-05,Temple-View Suite,50.0,9500
+2025-06-06,Standard,90.0,3136
+2025-06-06,Deluxe,87.5,4704
+2025-06-06,Executive Family,80.0,7168
+2025-06-06,Temple-View Suite,75.0,10640
+2025-06-07,Standard,90.0,3136
+2025-06-07,Deluxe,87.5,4704
+2025-06-07,Executive Family,80.0,7168
+2025-06-07,Temple-View Suite,75.0,10640
+2025-06-08,Standard,100.0,3136
+2025-06-08,Deluxe,87.5,4704
+2025-06-08,Executive Family,80.0,7168
+2025-06-08,Temple-View Suite,75.0,10640
+2025-06-09,Standard,70.0,2800
+2025-06-09,Deluxe,50.0,4200
+2025-06-09,Executive Family,60.0,6400
+2025-06-09,Temple-View Suite,50.0,9500
+2025-06-10,Standard,55.0,2800
+2025-06-10,Deluxe,62.5,4200
+2025-06-10,Executive Family,60.0,6400
+2025-06-10,Temple-View Suite,50.0,9500
+2025-06-11,Standard,70.0,2800
+2025-06-11,Deluxe,56.25,4200
+2025-06-11,Executive Family,60.0,6400
+2025-06-11,Temple-View Suite,50.0,9500
+2025-06-12,Standard,70.0,2800
+2025-06-12,Deluxe,62.5,4200
+2025-06-12,Executive Family,60.0,6400
+2025-06-12,Temple-View Suite,50.0,9500
+2025-06-13,Standard,85.0,3136
+2025-06-13,Deluxe,81.25,4704
+2025-06-13,Executive Family,90.0,7168
+2025-06-13,Temple-View Suite,75.0,10640
+2025-06-14,Standard,90.0,3136
+2025-06-14,Deluxe,75.0,4704
+2025-06-14,Executive Family,80.0,7168
+2025-06-14,Temple-View Suite,75.0,10640
+2025-06-15,Standard,80.0,3136
+2025-06-15,Deluxe,87.5,4704
+2025-06-15,Executive Family,70.0,7168
+2025-06-15,Temple-View Suite,75.0,10640
+2025-06-16,Standard,70.0,2800
+2025-06-16,Deluxe,56.25,4200
+2025-06-16,Executive Family,50.0,6400
+2025-06-16,Temple-View Suite,50.0,9500
+2025-06-17,Standard,60.0,2800
+2025-06-17,Deluxe,43.75,4200
+2025-06-17,Executive Family,60.0,6400
+2025-06-17,Temple-View Suite,50.0,9500
+2025-06-18,Standard,60.0,2800
+2025-06-18,Deluxe,56.25,4200
+2025-06-18,Executive Family,60.0,6400
+2025-06-18,Temple-View Suite,50.0,9500
+2025-06-19,Standard,70.0,2800
+2025-06-19,Deluxe,56.25,4200
+2025-06-19,Executive Family,50.0,6400
+2025-06-19,Temple-View Suite,50.0,9500
+2025-06-20,Standard,90.0,3136
+2025-06-20,Deluxe,100.0,4704
+2025-06-20,Executive Family,80.0,7168
+2025-06-20,Temple-View Suite,75.0,10640
+2025-06-21,Standard,85.0,3136
+2025-06-21,Deluxe,68.75,4704
+2025-06-21,Executive Family,90.0,7168
+2025-06-21,Temple-View Suite,75.0,10640
+2025-06-22,Standard,80.0,3136
+2025-06-22,Deluxe,75.0,4704
+2025-06-22,Executive Family,80.0,7168
+2025-06-22,Temple-View Suite,75.0,10640
+2025-06-23,Standard,55.0,2800
+2025-06-23,Deluxe,43.75,4200
+2025-06-23,Executive Family,60.0,6400
+2025-06-23,Temple-View Suite,50.0,9500
+2025-06-24,Standard,65.0,2800
+2025-06-24,Deluxe,62.5,4200
+2025-06-24,Executive Family,50.0,6400
+2025-06-24,Temple-View Suite,50.0,9500
+2025-06-25,Standard,60.0,2800
+2025-06-25,Deluxe,62.5,4200
+2025-06-25,Executive Family,50.0,6400
+2025-06-25,Temple-View Suite,50.0,9500
+2025-06-26,Standard,70.0,2800
+2025-06-26,Deluxe,56.25,4200
+2025-06-26,Executive Family,50.0,6400
+2025-06-26,Temple-View Suite,50.0,9500
+2025-06-27,Standard,95.0,3136
+2025-06-27,Deluxe,87.5,4704
+2025-06-27,Executive Family,80.0,7168
+2025-06-27,Temple-View Suite,75.0,10640
+2025-06-28,Standard,100.0,3136
+2025-06-28,Deluxe,93.75,4704
+2025-06-28,Executive Family,90.0,7168
+2025-06-28,Temple-View Suite,75.0,10640
+2025-06-29,Standard,100.0,3136
+2025-06-29,Deluxe,75.0,4704
+2025-06-29,Executive Family,80.0,7168
+2025-06-29,Temple-View Suite,75.0,10640
+2025-06-30,Standard,75.0,2800
+2025-06-30,Deluxe,62.5,4200
+2025-06-30,Executive Family,50.0,6400
+2025-06-30,Temple-View Suite,50.0,9500
+2025-07-01,Standard,55.0,2800
+2025-07-01,Deluxe,50.0,4200
+2025-07-01,Executive Family,40.0,6400
+2025-07-01,Temple-View Suite,25.0,9500
+2025-07-02,Standard,50.0,2800
+2025-07-02,Deluxe,50.0,4200
+2025-07-02,Executive Family,40.0,6400
+2025-07-02,Temple-View Suite,50.0,9500
+2025-07-03,Standard,45.0,2800
+2025-07-03,Deluxe,37.5,4200
+2025-07-03,Executive Family,40.0,6400
+2025-07-03,Temple-View Suite,50.0,9500
+2025-07-04,Standard,70.0,3136
+2025-07-04,Deluxe,87.5,4704
+2025-07-04,Executive Family,70.0,7168
+2025-07-04,Temple-View Suite,50.0,10640
+2025-07-05,Standard,65.0,3136
+2025-07-05,Deluxe,68.75,4704
+2025-07-05,Executive Family,60.0,7168
+2025-07-05,Temple-View Suite,75.0,10640
+2025-07-06,Standard,65.0,3136
+2025-07-06,Deluxe,75.0,4704
+2025-07-06,Executive Family,80.0,7168
+2025-07-06,Temple-View Suite,50.0,10640
+2025-07-07,Standard,45.0,2800
+2025-07-07,Deluxe,50.0,4200
+2025-07-07,Executive Family,50.0,6400
+2025-07-07,Temple-View Suite,50.0,9500
+2025-07-08,Standard,55.0,2800
+2025-07-08,Deluxe,37.5,4200
+2025-07-08,Executive Family,50.0,6400
+2025-07-08,Temple-View Suite,50.0,9500
+2025-07-09,Standard,40.0,2800
+2025-07-09,Deluxe,43.75,4200
+2025-07-09,Executive Family,40.0,6400
+2025-07-09,Temple-View Suite,50.0,9500
+2025-07-10,Standard,65.0,2800
+2025-07-10,Deluxe,62.5,4200
+2025-07-10,Executive Family,40.0,6400
+2025-07-10,Temple-View Suite,50.0,9500
+2025-07-11,Standard,80.0,3136
+2025-07-11,Deluxe,75.0,4704
+2025-07-11,Executive Family,60.0,7168
+2025-07-11,Temple-View Suite,50.0,10640
+2025-07-12,Standard,90.0,3136
+2025-07-12,Deluxe,68.75,4704
+2025-07-12,Executive Family,60.0,7168
+2025-07-12,Temple-View Suite,75.0,10640
+2025-07-13,Standard,75.0,3136
+2025-07-13,Deluxe,62.5,4704
+2025-07-13,Executive Family,60.0,7168
+2025-07-13,Temple-View Suite,50.0,10640
+2025-07-14,Standard,50.0,2800
+2025-07-14,Deluxe,62.5,4200
+2025-07-14,Executive Family,50.0,6400
+2025-07-14,Temple-View Suite,50.0,9500
+2025-07-15,Standard,45.0,2800
+2025-07-15,Deluxe,50.0,4200
+2025-07-15,Executive Family,50.0,6400
+2025-07-15,Temple-View Suite,50.0,9500
+2025-07-16,Standard,65.0,2800
+2025-07-16,Deluxe,37.5,4200
+2025-07-16,Executive Family,40.0,6400
+2025-07-16,Temple-View Suite,50.0,9500
+2025-07-17,Standard,40.0,2800
+2025-07-17,Deluxe,56.25,4200
+2025-07-17,Executive Family,30.0,6400
+2025-07-17,Temple-View Suite,50.0,9500
+2025-07-18,Standard,70.0,3136
+2025-07-18,Deluxe,75.0,4704
+2025-07-18,Executive Family,40.0,7168
+2025-07-18,Temple-View Suite,50.0,10640
+2025-07-19,Standard,70.0,3136
+2025-07-19,Deluxe,68.75,4704
+2025-07-19,Executive Family,60.0,7168
+2025-07-19,Temple-View Suite,50.0,10640
+2025-07-20,Standard,65.0,3136
+2025-07-20,Deluxe,68.75,4704
+2025-07-20,Executive Family,60.0,7168
+2025-07-20,Temple-View Suite,75.0,10640
+2025-07-21,Standard,55.0,2800
+2025-07-21,Deluxe,62.5,4200
+2025-07-21,Executive Family,40.0,6400
+2025-07-21,Temple-View Suite,50.0,9500
+2025-07-22,Standard,55.0,2800
+2025-07-22,Deluxe,50.0,4200
+2025-07-22,Executive Family,50.0,6400
+2025-07-22,Temple-View Suite,25.0,9500
+2025-07-23,Standard,55.0,2800
+2025-07-23,Deluxe,43.75,4200
+2025-07-23,Executive Family,40.0,6400
+2025-07-23,Temple-View Suite,25.0,9500
+2025-07-24,Standard,60.0,2800
+2025-07-24,Deluxe,50.0,4200
+2025-07-24,Executive Family,50.0,6400
+2025-07-24,Temple-View Suite,50.0,9500
+2025-07-25,Standard,60.0,3136
+2025-07-25,Deluxe,62.5,4704
+2025-07-25,Executive Family,70.0,7168
+2025-07-25,Temple-View Suite,50.0,10640
+2025-07-26,Standard,65.0,3136
+2025-07-26,Deluxe,68.75,4704
+2025-07-26,Executive Family,60.0,7168
+2025-07-26,Temple-View Suite,50.0,10640
+2025-07-27,Standard,70.0,3136
+2025-07-27,Deluxe,68.75,4704
+2025-07-27,Executive Family,50.0,7168
+2025-07-27,Temple-View Suite,75.0,10640
+2025-07-28,Standard,45.0,2800
+2025-07-28,Deluxe,56.25,4200
+2025-07-28,Executive Family,40.0,6400
+2025-07-28,Temple-View Suite,25.0,9500
+2025-07-29,Standard,60.0,2800
+2025-07-29,Deluxe,37.5,4200
+2025-07-29,Executive Family,40.0,6400
+2025-07-29,Temple-View Suite,50.0,9500
+2025-07-30,Standard,50.0,2800
+2025-07-30,Deluxe,37.5,4200
+2025-07-30,Executive Family,50.0,6400
+2025-07-30,Temple-View Suite,50.0,9500
+2025-07-31,Standard,60.0,2800
+2025-07-31,Deluxe,56.25,4200
+2025-07-31,Executive Family,70.0,6400
+2025-07-31,Temple-View Suite,25.0,9500
+2025-08-01,Standard,75.0,3136
+2025-08-01,Deluxe,62.5,4704
+2025-08-01,Executive Family,70.0,7168
+2025-08-01,Temple-View Suite,75.0,10640
+2025-08-02,Standard,80.0,3136
+2025-08-02,Deluxe,62.5,4704
+2025-08-02,Executive Family,60.0,7168
+2025-08-02,Temple-View Suite,50.0,10640
+2025-08-03,Standard,85.0,3136
+2025-08-03,Deluxe,75.0,4704
+2025-08-03,Executive Family,60.0,7168
+2025-08-03,Temple-View Suite,75.0,10640
+2025-08-04,Standard,60.0,2800
+2025-08-04,Deluxe,56.25,4200
+2025-08-04,Executive Family,30.0,6400
+2025-08-04,Temple-View Suite,50.0,9500
+2025-08-05,Standard,55.0,2800
+2025-08-05,Deluxe,50.0,4200
+2025-08-05,Executive Family,50.0,6400
+2025-08-05,Temple-View Suite,25.0,9500
+2025-08-06,Standard,55.0,2800
+2025-08-06,Deluxe,62.5,4200
+2025-08-06,Executive Family,50.0,6400
+2025-08-06,Temple-View Suite,50.0,9500
+2025-08-07,Standard,55.0,2800
+2025-08-07,Deluxe,56.25,4200
+2025-08-07,Executive Family,60.0,6400
+2025-08-07,Temple-View Suite,50.0,9500
+2025-08-08,Standard,80.0,3136
+2025-08-08,Deluxe,62.5,4704
+2025-08-08,Executive Family,70.0,7168
+2025-08-08,Temple-View Suite,75.0,10640
+2025-08-09,Standard,70.0,3136
+2025-08-09,Deluxe,75.0,4704
+2025-08-09,Executive Family,60.0,7168
+2025-08-09,Temple-View Suite,50.0,10640
+2025-08-10,Standard,75.0,3136
+2025-08-10,Deluxe,81.25,4704
+2025-08-10,Executive Family,70.0,7168
+2025-08-10,Temple-View Suite,75.0,10640
+2025-08-11,Standard,50.0,2800
+2025-08-11,Deluxe,50.0,4200
+2025-08-11,Executive Family,40.0,6400
+2025-08-11,Temple-View Suite,50.0,9500
+2025-08-12,Standard,60.0,2800
+2025-08-12,Deluxe,50.0,4200
+2025-08-12,Executive Family,60.0,6400
+2025-08-12,Temple-View Suite,50.0,9500
+2025-08-13,Standard,50.0,2800
+2025-08-13,Deluxe,56.25,4200
+2025-08-13,Executive Family,40.0,6400
+2025-08-13,Temple-View Suite,25.0,9500
+2025-08-14,Standard,60.0,2800
+2025-08-14,Deluxe,50.0,4200
+2025-08-14,Executive Family,30.0,6400
+2025-08-14,Temple-View Suite,50.0,9500
+2025-08-15,Standard,90.0,3752
+2025-08-15,Deluxe,100.0,5628
+2025-08-15,Executive Family,80.0,8576
+2025-08-15,Temple-View Suite,75.0,12730
+2025-08-16,Standard,65.0,3136
+2025-08-16,Deluxe,62.5,4704
+2025-08-16,Executive Family,60.0,7168
+2025-08-16,Temple-View Suite,50.0,10640
+2025-08-17,Standard,65.0,3136
+2025-08-17,Deluxe,56.25,4704
+2025-08-17,Executive Family,60.0,7168
+2025-08-17,Temple-View Suite,50.0,10640
+2025-08-18,Standard,50.0,2800
+2025-08-18,Deluxe,43.75,4200
+2025-08-18,Executive Family,40.0,6400
+2025-08-18,Temple-View Suite,50.0,9500
+2025-08-19,Standard,55.0,2800
+2025-08-19,Deluxe,43.75,4200
+2025-08-19,Executive Family,40.0,6400
+2025-08-19,Temple-View Suite,50.0,9500
+2025-08-20,Standard,55.0,2800
+2025-08-20,Deluxe,50.0,4200
+2025-08-20,Executive Family,30.0,6400
+2025-08-20,Temple-View Suite,50.0,9500
+2025-08-21,Standard,40.0,2800
+2025-08-21,Deluxe,43.75,4200
+2025-08-21,Executive Family,50.0,6400
+2025-08-21,Temple-View Suite,50.0,9500
+2025-08-22,Standard,75.0,3136
+2025-08-22,Deluxe,62.5,4704
+2025-08-22,Executive Family,70.0,7168
+2025-08-22,Temple-View Suite,50.0,10640
+2025-08-23,Standard,70.0,3136
+2025-08-23,Deluxe,75.0,4704
+2025-08-23,Executive Family,70.0,7168
+2025-08-23,Temple-View Suite,50.0,10640
+2025-08-24,Standard,85.0,3136
+2025-08-24,Deluxe,68.75,4704
+2025-08-24,Executive Family,60.0,7168
+2025-08-24,Temple-View Suite,50.0,10640
+2025-08-25,Standard,65.0,2800
+2025-08-25,Deluxe,50.0,4200
+2025-08-25,Executive Family,40.0,6400
+2025-08-25,Temple-View Suite,50.0,9500
+2025-08-26,Standard,60.0,2800
+2025-08-26,Deluxe,50.0,4200
+2025-08-26,Executive Family,40.0,6400
+2025-08-26,Temple-View Suite,50.0,9500
+2025-08-27,Standard,50.0,2800
+2025-08-27,Deluxe,43.75,4200
+2025-08-27,Executive Family,50.0,6400
+2025-08-27,Temple-View Suite,25.0,9500
+2025-08-28,Standard,55.0,2800
+2025-08-28,Deluxe,50.0,4200
+2025-08-28,Executive Family,60.0,6400
+2025-08-28,Temple-View Suite,50.0,9500
+2025-08-29,Standard,60.0,3136
+2025-08-29,Deluxe,62.5,4704
+2025-08-29,Executive Family,70.0,7168
+2025-08-29,Temple-View Suite,75.0,10640
+2025-08-30,Standard,80.0,3136
+2025-08-30,Deluxe,56.25,4704
+2025-08-30,Executive Family,60.0,7168
+2025-08-30,Temple-View Suite,75.0,10640
+2025-08-31,Standard,85.0,3136
+2025-08-31,Deluxe,81.25,4704
+2025-08-31,Executive Family,60.0,7168
+2025-08-31,Temple-View Suite,75.0,10640
+2025-09-01,Standard,65.0,2800
+2025-09-01,Deluxe,56.25,4200
+2025-09-01,Executive Family,50.0,6400
+2025-09-01,Temple-View Suite,50.0,9500
+2025-09-02,Standard,45.0,2800
+2025-09-02,Deluxe,37.5,4200
+2025-09-02,Executive Family,50.0,6400
+2025-09-02,Temple-View Suite,50.0,9500
+2025-09-03,Standard,55.0,2800
+2025-09-03,Deluxe,43.75,4200
+2025-09-03,Executive Family,40.0,6400
+2025-09-03,Temple-View Suite,50.0,9500
+2025-09-04,Standard,45.0,2800
+2025-09-04,Deluxe,50.0,4200
+2025-09-04,Executive Family,50.0,6400
+2025-09-04,Temple-View Suite,50.0,9500
+2025-09-05,Standard,70.0,3136
+2025-09-05,Deluxe,75.0,4704
+2025-09-05,Executive Family,80.0,7168
+2025-09-05,Temple-View Suite,50.0,10640
+2025-09-06,Standard,80.0,3136
+2025-09-06,Deluxe,75.0,4704
+2025-09-06,Executive Family,50.0,7168
+2025-09-06,Temple-View Suite,50.0,10640
+2025-09-07,Standard,70.0,3136
+2025-09-07,Deluxe,75.0,4704
+2025-09-07,Executive Family,70.0,7168
+2025-09-07,Temple-View Suite,75.0,10640
+2025-09-08,Standard,55.0,2800
+2025-09-08,Deluxe,43.75,4200
+2025-09-08,Executive Family,40.0,6400
+2025-09-08,Temple-View Suite,25.0,9500
+2025-09-09,Standard,50.0,2800
+2025-09-09,Deluxe,50.0,4200
+2025-09-09,Executive Family,50.0,6400
+2025-09-09,Temple-View Suite,25.0,9500
+2025-09-10,Standard,60.0,2800
+2025-09-10,Deluxe,56.25,4200
+2025-09-10,Executive Family,60.0,6400
+2025-09-10,Temple-View Suite,50.0,9500
+2025-09-11,Standard,55.0,2800
+2025-09-11,Deluxe,56.25,4200
+2025-09-11,Executive Family,50.0,6400
+2025-09-11,Temple-View Suite,50.0,9500
+2025-09-12,Standard,80.0,3136
+2025-09-12,Deluxe,81.25,4704
+2025-09-12,Executive Family,80.0,7168
+2025-09-12,Temple-View Suite,75.0,10640
+2025-09-13,Standard,75.0,3136
+2025-09-13,Deluxe,75.0,4704
+2025-09-13,Executive Family,70.0,7168
+2025-09-13,Temple-View Suite,75.0,10640
+2025-09-14,Standard,70.0,3136
+2025-09-14,Deluxe,68.75,4704
+2025-09-14,Executive Family,80.0,7168
+2025-09-14,Temple-View Suite,75.0,10640
+2025-09-15,Standard,55.0,2800
+2025-09-15,Deluxe,56.25,4200
+2025-09-15,Executive Family,50.0,6400
+2025-09-15,Temple-View Suite,50.0,9500
+2025-09-16,Standard,55.0,2800
+2025-09-16,Deluxe,43.75,4200
+2025-09-16,Executive Family,50.0,6400
+2025-09-16,Temple-View Suite,25.0,9500
+2025-09-17,Standard,55.0,2800
+2025-09-17,Deluxe,43.75,4200
+2025-09-17,Executive Family,50.0,6400
+2025-09-17,Temple-View Suite,50.0,9500
+2025-09-18,Standard,55.0,2800
+2025-09-18,Deluxe,50.0,4200
+2025-09-18,Executive Family,50.0,6400
+2025-09-18,Temple-View Suite,25.0,9500
+2025-09-19,Standard,65.0,3136
+2025-09-19,Deluxe,68.75,4704
+2025-09-19,Executive Family,70.0,7168
+2025-09-19,Temple-View Suite,50.0,10640
+2025-09-20,Standard,65.0,3136
+2025-09-20,Deluxe,68.75,4704
+2025-09-20,Executive Family,60.0,7168
+2025-09-20,Temple-View Suite,50.0,10640
+2025-09-21,Standard,75.0,3136
+2025-09-21,Deluxe,68.75,4704
+2025-09-21,Executive Family,70.0,7168
+2025-09-21,Temple-View Suite,75.0,10640
+2025-09-22,Standard,60.0,2800
+2025-09-22,Deluxe,50.0,4200
+2025-09-22,Executive Family,40.0,6400
+2025-09-22,Temple-View Suite,25.0,9500
+2025-09-23,Standard,45.0,2800
+2025-09-23,Deluxe,68.75,4200
+2025-09-23,Executive Family,40.0,6400
+2025-09-23,Temple-View Suite,50.0,9500
+2025-09-24,Standard,50.0,2800
+2025-09-24,Deluxe,50.0,4200
+2025-09-24,Executive Family,40.0,6400
+2025-09-24,Temple-View Suite,25.0,9500
+2025-09-25,Standard,45.0,2800
+2025-09-25,Deluxe,37.5,4200
+2025-09-25,Executive Family,50.0,6400
+2025-09-25,Temple-View Suite,50.0,9500
+2025-09-26,Standard,70.0,3136
+2025-09-26,Deluxe,68.75,4704
+2025-09-26,Executive Family,60.0,7168
+2025-09-26,Temple-View Suite,75.0,10640
+2025-09-27,Standard,70.0,3136
+2025-09-27,Deluxe,68.75,4704
+2025-09-27,Executive Family,60.0,7168
+2025-09-27,Temple-View Suite,75.0,10640
+2025-09-28,Standard,70.0,3136
+2025-09-28,Deluxe,75.0,4704
+2025-09-28,Executive Family,70.0,7168
+2025-09-28,Temple-View Suite,50.0,10640
+2025-09-29,Standard,55.0,2800
+2025-09-29,Deluxe,43.75,4200
+2025-09-29,Executive Family,60.0,6400
+2025-09-29,Temple-View Suite,50.0,9500
+2025-09-30,Standard,55.0,2800
+2025-09-30,Deluxe,43.75,4200
+2025-09-30,Executive Family,40.0,6400
+2025-09-30,Temple-View Suite,50.0,9500
+2025-10-01,Standard,60.0,2800
+2025-10-01,Deluxe,62.5,4200
+2025-10-01,Executive Family,50.0,6400
+2025-10-01,Temple-View Suite,50.0,9500
+2025-10-02,Standard,85.0,3416
+2025-10-02,Deluxe,68.75,5124
+2025-10-02,Executive Family,70.0,7808
+2025-10-02,Temple-View Suite,50.0,11590
+2025-10-03,Standard,75.0,3136
+2025-10-03,Deluxe,75.0,4704
+2025-10-03,Executive Family,70.0,7168
+2025-10-03,Temple-View Suite,75.0,10640
+2025-10-04,Standard,80.0,3136
+2025-10-04,Deluxe,75.0,4704
+2025-10-04,Executive Family,90.0,7168
+2025-10-04,Temple-View Suite,75.0,10640
+2025-10-05,Standard,75.0,3136
+2025-10-05,Deluxe,87.5,4704
+2025-10-05,Executive Family,60.0,7168
+2025-10-05,Temple-View Suite,75.0,10640
+2025-10-06,Standard,75.0,2800
+2025-10-06,Deluxe,43.75,4200
+2025-10-06,Executive Family,60.0,6400
+2025-10-06,Temple-View Suite,50.0,9500
+2025-10-07,Standard,60.0,2800
+2025-10-07,Deluxe,56.25,4200
+2025-10-07,Executive Family,70.0,6400
+2025-10-07,Temple-View Suite,50.0,9500
+2025-10-08,Standard,60.0,2800
+2025-10-08,Deluxe,62.5,4200
+2025-10-08,Executive Family,50.0,6400
+2025-10-08,Temple-View Suite,50.0,9500
+2025-10-09,Standard,60.0,2800
+2025-10-09,Deluxe,56.25,4200
+2025-10-09,Executive Family,60.0,6400
+2025-10-09,Temple-View Suite,50.0,9500
+2025-10-10,Standard,80.0,3136
+2025-10-10,Deluxe,81.25,4704
+2025-10-10,Executive Family,70.0,7168
+2025-10-10,Temple-View Suite,75.0,10640
+2025-10-11,Standard,80.0,3136
+2025-10-11,Deluxe,75.0,4704
+2025-10-11,Executive Family,70.0,7168
+2025-10-11,Temple-View Suite,75.0,10640
+2025-10-12,Standard,75.0,3136
+2025-10-12,Deluxe,87.5,4704
+2025-10-12,Executive Family,80.0,7168
+2025-10-12,Temple-View Suite,75.0,10640
+2025-10-13,Standard,65.0,2800
+2025-10-13,Deluxe,62.5,4200
+2025-10-13,Executive Family,60.0,6400
+2025-10-13,Temple-View Suite,50.0,9500
+2025-10-14,Standard,60.0,2800
+2025-10-14,Deluxe,56.25,4200
+2025-10-14,Executive Family,50.0,6400
+2025-10-14,Temple-View Suite,50.0,9500
+2025-10-15,Standard,55.0,2800
+2025-10-15,Deluxe,62.5,4200
+2025-10-15,Executive Family,60.0,6400
+2025-10-15,Temple-View Suite,50.0,9500
+2025-10-16,Standard,55.0,2800
+2025-10-16,Deluxe,62.5,4200
+2025-10-16,Executive Family,50.0,6400
+2025-10-16,Temple-View Suite,50.0,9500
+2025-10-17,Standard,80.0,3136
+2025-10-17,Deluxe,75.0,4704
+2025-10-17,Executive Family,70.0,7168
+2025-10-17,Temple-View Suite,75.0,10640
+2025-10-18,Standard,90.0,3136
+2025-10-18,Deluxe,81.25,4704
+2025-10-18,Executive Family,80.0,7168
+2025-10-18,Temple-View Suite,75.0,10640
+2025-10-19,Standard,80.0,3136
+2025-10-19,Deluxe,87.5,4704
+2025-10-19,Executive Family,90.0,7168
+2025-10-19,Temple-View Suite,75.0,10640
+2025-10-20,Standard,65.0,2800
+2025-10-20,Deluxe,62.5,4200
+2025-10-20,Executive Family,50.0,6400
+2025-10-20,Temple-View Suite,50.0,9500
+2025-10-21,Standard,70.0,2800
+2025-10-21,Deluxe,50.0,4200
+2025-10-21,Executive Family,70.0,6400
+2025-10-21,Temple-View Suite,50.0,9500
+2025-10-22,Standard,65.0,2800
+2025-10-22,Deluxe,56.25,4200
+2025-10-22,Executive Family,70.0,6400
+2025-10-22,Temple-View Suite,50.0,9500
+2025-10-23,Standard,55.0,2800
+2025-10-23,Deluxe,56.25,4200
+2025-10-23,Executive Family,50.0,6400
+2025-10-23,Temple-View Suite,50.0,9500
+2025-10-24,Standard,85.0,3136
+2025-10-24,Deluxe,81.25,4704
+2025-10-24,Executive Family,70.0,7168
+2025-10-24,Temple-View Suite,75.0,10640
+2025-10-25,Standard,70.0,3136
+2025-10-25,Deluxe,68.75,4704
+2025-10-25,Executive Family,80.0,7168
+2025-10-25,Temple-View Suite,75.0,10640
+2025-10-26,Standard,85.0,3136
+2025-10-26,Deluxe,75.0,4704
+2025-10-26,Executive Family,70.0,7168
+2025-10-26,Temple-View Suite,75.0,10640
+2025-10-27,Standard,55.0,2800
+2025-10-27,Deluxe,62.5,4200
+2025-10-27,Executive Family,50.0,6400
+2025-10-27,Temple-View Suite,50.0,9500
+2025-10-28,Standard,65.0,2800
+2025-10-28,Deluxe,68.75,4200
+2025-10-28,Executive Family,60.0,6400
+2025-10-28,Temple-View Suite,50.0,9500
+2025-10-29,Standard,65.0,2800
+2025-10-29,Deluxe,56.25,4200
+2025-10-29,Executive Family,50.0,6400
+2025-10-29,Temple-View Suite,50.0,9500
+2025-10-30,Standard,65.0,2800
+2025-10-30,Deluxe,56.25,4200
+2025-10-30,Executive Family,60.0,6400
+2025-10-30,Temple-View Suite,50.0,9500
+2025-10-31,Standard,75.0,3136
+2025-10-31,Deluxe,68.75,4704
+2025-10-31,Executive Family,70.0,7168
+2025-10-31,Temple-View Suite,75.0,10640
+2025-11-01,Standard,85.0,3136
+2025-11-01,Deluxe,68.75,4704
+2025-11-01,Executive Family,80.0,7168
+2025-11-01,Temple-View Suite,50.0,10640
+2025-11-02,Standard,65.0,3136
+2025-11-02,Deluxe,81.25,4704
+2025-11-02,Executive Family,70.0,7168
+2025-11-02,Temple-View Suite,75.0,10640
+2025-11-03,Standard,50.0,2800
+2025-11-03,Deluxe,50.0,4200
+2025-11-03,Executive Family,50.0,6400
+2025-11-03,Temple-View Suite,50.0,9500
+2025-11-04,Standard,70.0,2800
+2025-11-04,Deluxe,62.5,4200
+2025-11-04,Executive Family,50.0,6400
+2025-11-04,Temple-View Suite,50.0,9500
+2025-11-05,Standard,70.0,2800
+2025-11-05,Deluxe,62.5,4200
+2025-11-05,Executive Family,50.0,6400
+2025-11-05,Temple-View Suite,50.0,9500
+2025-11-06,Standard,75.0,2800
+2025-11-06,Deluxe,62.5,4200
+2025-11-06,Executive Family,70.0,6400
+2025-11-06,Temple-View Suite,50.0,9500
+2025-11-07,Standard,90.0,3136
+2025-11-07,Deluxe,68.75,4704
+2025-11-07,Executive Family,70.0,7168
+2025-11-07,Temple-View Suite,75.0,10640
+2025-11-08,Standard,70.0,3136
+2025-11-08,Deluxe,75.0,4704
+2025-11-08,Executive Family,80.0,7168
+2025-11-08,Temple-View Suite,75.0,10640
+2025-11-09,Standard,85.0,3136
+2025-11-09,Deluxe,68.75,4704
+2025-11-09,Executive Family,70.0,7168
+2025-11-09,Temple-View Suite,75.0,10640
+2025-11-10,Standard,65.0,2800
+2025-11-10,Deluxe,62.5,4200
+2025-11-10,Executive Family,70.0,6400
+2025-11-10,Temple-View Suite,50.0,9500
+2025-11-11,Standard,55.0,2800
+2025-11-11,Deluxe,68.75,4200
+2025-11-11,Executive Family,50.0,6400
+2025-11-11,Temple-View Suite,50.0,9500
+2025-11-12,Standard,60.0,2800
+2025-11-12,Deluxe,68.75,4200
+2025-11-12,Executive Family,50.0,6400
+2025-11-12,Temple-View Suite,50.0,9500
+2025-11-13,Standard,65.0,2800
+2025-11-13,Deluxe,62.5,4200
+2025-11-13,Executive Family,50.0,6400
+2025-11-13,Temple-View Suite,50.0,9500
+2025-11-14,Standard,75.0,3136
+2025-11-14,Deluxe,87.5,4704
+2025-11-14,Executive Family,80.0,7168
+2025-11-14,Temple-View Suite,50.0,10640
+2025-11-15,Standard,85.0,3136
+2025-11-15,Deluxe,81.25,4704
+2025-11-15,Executive Family,70.0,7168
+2025-11-15,Temple-View Suite,75.0,10640
+2025-11-16,Standard,80.0,3136
+2025-11-16,Deluxe,68.75,4704
+2025-11-16,Executive Family,90.0,7168
+2025-11-16,Temple-View Suite,75.0,10640
+2025-11-17,Standard,55.0,2800
+2025-11-17,Deluxe,68.75,4200
+2025-11-17,Executive Family,60.0,6400
+2025-11-17,Temple-View Suite,50.0,9500
+2025-11-18,Standard,75.0,2800
+2025-11-18,Deluxe,56.25,4200
+2025-11-18,Executive Family,50.0,6400
+2025-11-18,Temple-View Suite,50.0,9500
+2025-11-19,Standard,70.0,2800
+2025-11-19,Deluxe,56.25,4200
+2025-11-19,Executive Family,50.0,6400
+2025-11-19,Temple-View Suite,50.0,9500
+2025-11-20,Standard,65.0,2800
+2025-11-20,Deluxe,50.0,4200
+2025-11-20,Executive Family,60.0,6400
+2025-11-20,Temple-View Suite,50.0,9500
+2025-11-21,Standard,80.0,3136
+2025-11-21,Deluxe,68.75,4704
+2025-11-21,Executive Family,70.0,7168
+2025-11-21,Temple-View Suite,75.0,10640
+2025-11-22,Standard,80.0,3136
+2025-11-22,Deluxe,81.25,4704
+2025-11-22,Executive Family,80.0,7168
+2025-11-22,Temple-View Suite,75.0,10640
+2025-11-23,Standard,90.0,3136
+2025-11-23,Deluxe,75.0,4704
+2025-11-23,Executive Family,80.0,7168
+2025-11-23,Temple-View Suite,75.0,10640
+2025-11-24,Standard,75.0,2800
+2025-11-24,Deluxe,62.5,4200
+2025-11-24,Executive Family,60.0,6400
+2025-11-24,Temple-View Suite,50.0,9500
+2025-11-25,Standard,70.0,2800
+2025-11-25,Deluxe,43.75,4200
+2025-11-25,Executive Family,60.0,6400
+2025-11-25,Temple-View Suite,50.0,9500
+2025-11-26,Standard,60.0,2800
+2025-11-26,Deluxe,56.25,4200
+2025-11-26,Executive Family,50.0,6400
+2025-11-26,Temple-View Suite,50.0,9500
+2025-11-27,Standard,70.0,2800
+2025-11-27,Deluxe,50.0,4200
+2025-11-27,Executive Family,60.0,6400
+2025-11-27,Temple-View Suite,50.0,9500
+2025-11-28,Standard,75.0,3136
+2025-11-28,Deluxe,81.25,4704
+2025-11-28,Executive Family,70.0,7168
+2025-11-28,Temple-View Suite,75.0,10640
+2025-11-29,Standard,75.0,3136
+2025-11-29,Deluxe,81.25,4704
+2025-11-29,Executive Family,70.0,7168
+2025-11-29,Temple-View Suite,75.0,10640
+2025-11-30,Standard,75.0,3136
+2025-11-30,Deluxe,75.0,4704
+2025-11-30,Executive Family,80.0,7168
+2025-11-30,Temple-View Suite,75.0,10640
+2025-12-01,Standard,65.0,2800
+2025-12-01,Deluxe,50.0,4200
+2025-12-01,Executive Family,70.0,6400
+2025-12-01,Temple-View Suite,50.0,9500
+2025-12-02,Standard,55.0,2800
+2025-12-02,Deluxe,62.5,4200
+2025-12-02,Executive Family,50.0,6400
+2025-12-02,Temple-View Suite,50.0,9500
+2025-12-03,Standard,75.0,2800
+2025-12-03,Deluxe,56.25,4200
+2025-12-03,Executive Family,60.0,6400
+2025-12-03,Temple-View Suite,50.0,9500
+2025-12-04,Standard,60.0,2800
+2025-12-04,Deluxe,68.75,4200
+2025-12-04,Executive Family,60.0,6400
+2025-12-04,Temple-View Suite,50.0,9500
+2025-12-05,Standard,95.0,3136
+2025-12-05,Deluxe,87.5,4704
+2025-12-05,Executive Family,80.0,7168
+2025-12-05,Temple-View Suite,75.0,10640
+2025-12-06,Standard,80.0,3136
+2025-12-06,Deluxe,75.0,4704
+2025-12-06,Executive Family,80.0,7168
+2025-12-06,Temple-View Suite,75.0,10640
+2025-12-07,Standard,65.0,3136
+2025-12-07,Deluxe,87.5,4704
+2025-12-07,Executive Family,80.0,7168
+2025-12-07,Temple-View Suite,75.0,10640
+2025-12-08,Standard,60.0,2800
+2025-12-08,Deluxe,62.5,4200
+2025-12-08,Executive Family,60.0,6400
+2025-12-08,Temple-View Suite,50.0,9500
+2025-12-09,Standard,65.0,2800
+2025-12-09,Deluxe,81.25,4200
+2025-12-09,Executive Family,50.0,6400
+2025-12-09,Temple-View Suite,50.0,9500
+2025-12-10,Standard,75.0,2800
+2025-12-10,Deluxe,50.0,4200
+2025-12-10,Executive Family,50.0,6400
+2025-12-10,Temple-View Suite,50.0,9500
+2025-12-11,Standard,65.0,2800
+2025-12-11,Deluxe,62.5,4200
+2025-12-11,Executive Family,60.0,6400
+2025-12-11,Temple-View Suite,50.0,9500
+2025-12-12,Standard,90.0,3136
+2025-12-12,Deluxe,87.5,4704
+2025-12-12,Executive Family,70.0,7168
+2025-12-12,Temple-View Suite,75.0,10640
+2025-12-13,Standard,85.0,3136
+2025-12-13,Deluxe,81.25,4704
+2025-12-13,Executive Family,80.0,7168
+2025-12-13,Temple-View Suite,75.0,10640
+2025-12-14,Standard,80.0,3136
+2025-12-14,Deluxe,68.75,4704
+2025-12-14,Executive Family,80.0,7168
+2025-12-14,Temple-View Suite,75.0,10640
+2025-12-15,Standard,60.0,2800
+2025-12-15,Deluxe,62.5,4200
+2025-12-15,Executive Family,40.0,6400
+2025-12-15,Temple-View Suite,50.0,9500
+2025-12-16,Standard,60.0,2800
+2025-12-16,Deluxe,62.5,4200
+2025-12-16,Executive Family,60.0,6400
+2025-12-16,Temple-View Suite,50.0,9500
+2025-12-17,Standard,70.0,2800
+2025-12-17,Deluxe,56.25,4200
+2025-12-17,Executive Family,60.0,6400
+2025-12-17,Temple-View Suite,50.0,9500
+2025-12-18,Standard,55.0,2800
+2025-12-18,Deluxe,62.5,4200
+2025-12-18,Executive Family,60.0,6400
+2025-12-18,Temple-View Suite,50.0,9500
+2025-12-19,Standard,80.0,3136
+2025-12-19,Deluxe,75.0,4704
+2025-12-19,Executive Family,80.0,7168
+2025-12-19,Temple-View Suite,75.0,10640
+2025-12-20,Standard,75.0,3136
+2025-12-20,Deluxe,75.0,4704
+2025-12-20,Executive Family,80.0,7168
+2025-12-20,Temple-View Suite,75.0,10640
+2025-12-21,Standard,75.0,3136
+2025-12-21,Deluxe,81.25,4704
+2025-12-21,Executive Family,60.0,7168
+2025-12-21,Temple-View Suite,50.0,10640
+2025-12-22,Standard,60.0,2800
+2025-12-22,Deluxe,62.5,4200
+2025-12-22,Executive Family,60.0,6400
+2025-12-22,Temple-View Suite,50.0,9500
+2025-12-23,Standard,60.0,2800
+2025-12-23,Deluxe,50.0,4200
+2025-12-23,Executive Family,60.0,6400
+2025-12-23,Temple-View Suite,50.0,9500
+2025-12-24,Standard,60.0,2800
+2025-12-24,Deluxe,62.5,4200
+2025-12-24,Executive Family,40.0,6400
+2025-12-24,Temple-View Suite,50.0,9500
+2025-12-25,Standard,70.0,2800
+2025-12-25,Deluxe,68.75,4200
+2025-12-25,Executive Family,40.0,6400
+2025-12-25,Temple-View Suite,50.0,9500
+2025-12-26,Standard,75.0,3136
+2025-12-26,Deluxe,68.75,4704
+2025-12-26,Executive Family,90.0,7168
+2025-12-26,Temple-View Suite,75.0,10640
+2025-12-27,Standard,75.0,3136
+2025-12-27,Deluxe,81.25,4704
+2025-12-27,Executive Family,80.0,7168
+2025-12-27,Temple-View Suite,75.0,10640
+2025-12-28,Standard,100.0,3136
+2025-12-28,Deluxe,81.25,4704
+2025-12-28,Executive Family,50.0,7168
+2025-12-28,Temple-View Suite,75.0,10640
+2025-12-29,Standard,55.0,2800
+2025-12-29,Deluxe,56.25,4200
+2025-12-29,Executive Family,60.0,6400
+2025-12-29,Temple-View Suite,50.0,9500
+2025-12-30,Standard,55.0,2800
+2025-12-30,Deluxe,68.75,4200
+2025-12-30,Executive Family,60.0,6400
+2025-12-30,Temple-View Suite,50.0,9500
+2025-12-31,Standard,65.0,2800
+2025-12-31,Deluxe,62.5,4200
+2025-12-31,Executive Family,60.0,6400
+2025-12-31,Temple-View Suite,50.0,9500
+2026-01-01,Standard,65.0,2800
+2026-01-01,Deluxe,56.25,4200
+2026-01-01,Executive Family,60.0,6400
+2026-01-01,Temple-View Suite,50.0,9500
+2026-01-02,Standard,65.0,3136
+2026-01-02,Deluxe,81.25,4704
+2026-01-02,Executive Family,60.0,7168
+2026-01-02,Temple-View Suite,75.0,10640
+2026-01-03,Standard,80.0,3136
+2026-01-03,Deluxe,75.0,4704
+2026-01-03,Executive Family,60.0,7168
+2026-01-03,Temple-View Suite,75.0,10640
+2026-01-04,Standard,75.0,3136
+2026-01-04,Deluxe,75.0,4704
+2026-01-04,Executive Family,80.0,7168
+2026-01-04,Temple-View Suite,75.0,10640
+2026-01-05,Standard,60.0,2800
+2026-01-05,Deluxe,68.75,4200
+2026-01-05,Executive Family,50.0,6400
+2026-01-05,Temple-View Suite,50.0,9500
+2026-01-06,Standard,60.0,2800
+2026-01-06,Deluxe,62.5,4200
+2026-01-06,Executive Family,60.0,6400
+2026-01-06,Temple-View Suite,50.0,9500
+2026-01-07,Standard,70.0,2800
+2026-01-07,Deluxe,56.25,4200
+2026-01-07,Executive Family,70.0,6400
+2026-01-07,Temple-View Suite,50.0,9500
+2026-01-08,Standard,70.0,2800
+2026-01-08,Deluxe,62.5,4200
+2026-01-08,Executive Family,50.0,6400
+2026-01-08,Temple-View Suite,50.0,9500
+2026-01-09,Standard,75.0,3136
+2026-01-09,Deluxe,62.5,4704
+2026-01-09,Executive Family,80.0,7168
+2026-01-09,Temple-View Suite,75.0,10640
+2026-01-10,Standard,80.0,3136
+2026-01-10,Deluxe,75.0,4704
+2026-01-10,Executive Family,90.0,7168
+2026-01-10,Temple-View Suite,75.0,10640
+2026-01-11,Standard,75.0,3136
+2026-01-11,Deluxe,81.25,4704
+2026-01-11,Executive Family,70.0,7168
+2026-01-11,Temple-View Suite,75.0,10640
+2026-01-12,Standard,55.0,2800
+2026-01-12,Deluxe,43.75,4200
+2026-01-12,Executive Family,50.0,6400
+2026-01-12,Temple-View Suite,50.0,9500
+2026-01-13,Standard,55.0,2800
+2026-01-13,Deluxe,56.25,4200
+2026-01-13,Executive Family,50.0,6400
+2026-01-13,Temple-View Suite,50.0,9500
+2026-01-14,Standard,60.0,2800
+2026-01-14,Deluxe,62.5,4200
+2026-01-14,Executive Family,50.0,6400
+2026-01-14,Temple-View Suite,50.0,9500
+2026-01-15,Standard,55.0,2800
+2026-01-15,Deluxe,62.5,4200
+2026-01-15,Executive Family,50.0,6400
+2026-01-15,Temple-View Suite,50.0,9500
+2026-01-16,Standard,60.0,3136
+2026-01-16,Deluxe,87.5,4704
+2026-01-16,Executive Family,70.0,7168
+2026-01-16,Temple-View Suite,75.0,10640
+2026-01-17,Standard,80.0,3136
+2026-01-17,Deluxe,81.25,4704
+2026-01-17,Executive Family,80.0,7168
+2026-01-17,Temple-View Suite,75.0,10640
+2026-01-18,Standard,90.0,3136
+2026-01-18,Deluxe,75.0,4704
+2026-01-18,Executive Family,80.0,7168
+2026-01-18,Temple-View Suite,75.0,10640
+2026-01-19,Standard,65.0,2800
+2026-01-19,Deluxe,56.25,4200
+2026-01-19,Executive Family,50.0,6400
+2026-01-19,Temple-View Suite,50.0,9500
+2026-01-20,Standard,50.0,2800
+2026-01-20,Deluxe,56.25,4200
+2026-01-20,Executive Family,60.0,6400
+2026-01-20,Temple-View Suite,50.0,9500
+2026-01-21,Standard,70.0,2800
+2026-01-21,Deluxe,56.25,4200
+2026-01-21,Executive Family,60.0,6400
+2026-01-21,Temple-View Suite,50.0,9500
+2026-01-22,Standard,65.0,2800
+2026-01-22,Deluxe,62.5,4200
+2026-01-22,Executive Family,60.0,6400
+2026-01-22,Temple-View Suite,50.0,9500
+2026-01-23,Standard,90.0,3136
+2026-01-23,Deluxe,81.25,4704
+2026-01-23,Executive Family,70.0,7168
+2026-01-23,Temple-View Suite,75.0,10640
+2026-01-24,Standard,75.0,3136
+2026-01-24,Deluxe,75.0,4704
+2026-01-24,Executive Family,80.0,7168
+2026-01-24,Temple-View Suite,75.0,10640
+2026-01-25,Standard,95.0,3136
+2026-01-25,Deluxe,81.25,4704
+2026-01-25,Executive Family,60.0,7168
+2026-01-25,Temple-View Suite,75.0,10640
+2026-01-26,Standard,85.0,3416
+2026-01-26,Deluxe,75.0,5124
+2026-01-26,Executive Family,90.0,7808
+2026-01-26,Temple-View Suite,75.0,11590
+2026-01-27,Standard,50.0,2800
+2026-01-27,Deluxe,62.5,4200
+2026-01-27,Executive Family,50.0,6400
+2026-01-27,Temple-View Suite,75.0,9500
+2026-01-28,Standard,65.0,2800
+2026-01-28,Deluxe,50.0,4200
+2026-01-28,Executive Family,60.0,6400
+2026-01-28,Temple-View Suite,75.0,9500
+2026-01-29,Standard,50.0,2800
+2026-01-29,Deluxe,62.5,4200
+2026-01-29,Executive Family,60.0,6400
+2026-01-29,Temple-View Suite,50.0,9500
+2026-01-30,Standard,85.0,3136
+2026-01-30,Deluxe,81.25,4704
+2026-01-30,Executive Family,70.0,7168
+2026-01-30,Temple-View Suite,75.0,10640
+2026-01-31,Standard,75.0,3136
+2026-01-31,Deluxe,93.75,4704
+2026-01-31,Executive Family,90.0,7168
+2026-01-31,Temple-View Suite,75.0,10640
+2026-02-01,Standard,80.0,3136
+2026-02-01,Deluxe,87.5,4704
+2026-02-01,Executive Family,70.0,7168
+2026-02-01,Temple-View Suite,75.0,10640
+2026-02-02,Standard,60.0,2800
+2026-02-02,Deluxe,68.75,4200
+2026-02-02,Executive Family,50.0,6400
+2026-02-02,Temple-View Suite,50.0,9500
+2026-02-03,Standard,65.0,2800
+2026-02-03,Deluxe,56.25,4200
+2026-02-03,Executive Family,50.0,6400
+2026-02-03,Temple-View Suite,50.0,9500
+2026-02-04,Standard,50.0,2800
+2026-02-04,Deluxe,50.0,4200
+2026-02-04,Executive Family,40.0,6400
+2026-02-04,Temple-View Suite,50.0,9500
+2026-02-05,Standard,65.0,2800
+2026-02-05,Deluxe,56.25,4200
+2026-02-05,Executive Family,50.0,6400
+2026-02-05,Temple-View Suite,50.0,9500
+2026-02-06,Standard,75.0,3136
+2026-02-06,Deluxe,68.75,4704
+2026-02-06,Executive Family,70.0,7168
+2026-02-06,Temple-View Suite,75.0,10640
+2026-02-07,Standard,70.0,3136
+2026-02-07,Deluxe,81.25,4704
+2026-02-07,Executive Family,70.0,7168
+2026-02-07,Temple-View Suite,100.0,10640
+2026-02-08,Standard,70.0,3136
+2026-02-08,Deluxe,81.25,4704
+2026-02-08,Executive Family,70.0,7168
+2026-02-08,Temple-View Suite,75.0,10640
+2026-02-09,Standard,65.0,2800
+2026-02-09,Deluxe,62.5,4200
+2026-02-09,Executive Family,50.0,6400
+2026-02-09,Temple-View Suite,50.0,9500
+2026-02-10,Standard,65.0,2800
+2026-02-10,Deluxe,68.75,4200
+2026-02-10,Executive Family,50.0,6400
+2026-02-10,Temple-View Suite,50.0,9500
+2026-02-11,Standard,60.0,2800
+2026-02-11,Deluxe,43.75,4200
+2026-02-11,Executive Family,60.0,6400
+2026-02-11,Temple-View Suite,50.0,9500
+2026-02-12,Standard,55.0,2800
+2026-02-12,Deluxe,62.5,4200
+2026-02-12,Executive Family,50.0,6400
+2026-02-12,Temple-View Suite,50.0,9500
+2026-02-13,Standard,80.0,3136
+2026-02-13,Deluxe,81.25,4704
+2026-02-13,Executive Family,80.0,7168
+2026-02-13,Temple-View Suite,75.0,10640
+2026-02-14,Standard,75.0,3136
+2026-02-14,Deluxe,87.5,4704
+2026-02-14,Executive Family,80.0,7168
+2026-02-14,Temple-View Suite,75.0,10640
+2026-02-15,Standard,85.0,3136
+2026-02-15,Deluxe,81.25,4704
+2026-02-15,Executive Family,70.0,7168
+2026-02-15,Temple-View Suite,75.0,10640
+2026-02-16,Standard,65.0,2800
+2026-02-16,Deluxe,50.0,4200
+2026-02-16,Executive Family,50.0,6400
+2026-02-16,Temple-View Suite,50.0,9500
+2026-02-17,Standard,60.0,2800
+2026-02-17,Deluxe,62.5,4200
+2026-02-17,Executive Family,60.0,6400
+2026-02-17,Temple-View Suite,50.0,9500
+2026-02-18,Standard,65.0,2800
+2026-02-18,Deluxe,56.25,4200
+2026-02-18,Executive Family,50.0,6400
+2026-02-18,Temple-View Suite,50.0,9500
+2026-02-19,Standard,50.0,2800
+2026-02-19,Deluxe,56.25,4200
+2026-02-19,Executive Family,50.0,6400
+2026-02-19,Temple-View Suite,50.0,9500
+2026-02-20,Standard,70.0,3136
+2026-02-20,Deluxe,75.0,4704
+2026-02-20,Executive Family,60.0,7168
+2026-02-20,Temple-View Suite,75.0,10640
+2026-02-21,Standard,80.0,3136
+2026-02-21,Deluxe,68.75,4704
+2026-02-21,Executive Family,70.0,7168
+2026-02-21,Temple-View Suite,75.0,10640
+2026-02-22,Standard,80.0,3136
+2026-02-22,Deluxe,75.0,4704
+2026-02-22,Executive Family,70.0,7168
+2026-02-22,Temple-View Suite,75.0,10640
+2026-02-23,Standard,50.0,2800
+2026-02-23,Deluxe,56.25,4200
+2026-02-23,Executive Family,50.0,6400
+2026-02-23,Temple-View Suite,75.0,9500
+2026-02-24,Standard,60.0,2800
+2026-02-24,Deluxe,56.25,4200
+2026-02-24,Executive Family,60.0,6400
+2026-02-24,Temple-View Suite,50.0,9500
+2026-02-25,Standard,65.0,2800
+2026-02-25,Deluxe,50.0,4200
+2026-02-25,Executive Family,70.0,6400
+2026-02-25,Temple-View Suite,50.0,9500
+2026-02-26,Standard,65.0,2800
+2026-02-26,Deluxe,68.75,4200
+2026-02-26,Executive Family,50.0,6400
+2026-02-26,Temple-View Suite,50.0,9500
+2026-02-27,Standard,85.0,3136
+2026-02-27,Deluxe,81.25,4704
+2026-02-27,Executive Family,70.0,7168
+2026-02-27,Temple-View Suite,75.0,10640
+2026-02-28,Standard,75.0,3136
+2026-02-28,Deluxe,75.0,4704
+2026-02-28,Executive Family,70.0,7168
+2026-02-28,Temple-View Suite,75.0,10640
+2026-03-01,Standard,95.0,3136
+2026-03-01,Deluxe,93.75,4704
+2026-03-01,Executive Family,70.0,7168
+2026-03-01,Temple-View Suite,75.0,10640
+2026-03-02,Standard,55.0,2800
+2026-03-02,Deluxe,68.75,4200
+2026-03-02,Executive Family,40.0,6400
+2026-03-02,Temple-View Suite,50.0,9500
+2026-03-03,Standard,60.0,2800
+2026-03-03,Deluxe,68.75,4200
+2026-03-03,Executive Family,50.0,6400
+2026-03-03,Temple-View Suite,50.0,9500
+2026-03-04,Standard,70.0,2800
+2026-03-04,Deluxe,56.25,4200
+2026-03-04,Executive Family,60.0,6400
+2026-03-04,Temple-View Suite,50.0,9500
+2026-03-05,Standard,60.0,2800
+2026-03-05,Deluxe,56.25,4200
+2026-03-05,Executive Family,40.0,6400
+2026-03-05,Temple-View Suite,50.0,9500
+2026-03-06,Standard,85.0,3136
+2026-03-06,Deluxe,68.75,4704
+2026-03-06,Executive Family,70.0,7168
+2026-03-06,Temple-View Suite,75.0,10640
+2026-03-07,Standard,80.0,3136
+2026-03-07,Deluxe,75.0,4704
+2026-03-07,Executive Family,70.0,7168
+2026-03-07,Temple-View Suite,75.0,10640
+2026-03-08,Standard,85.0,3136
+2026-03-08,Deluxe,75.0,4704
+2026-03-08,Executive Family,70.0,7168
+2026-03-08,Temple-View Suite,75.0,10640
+2026-03-09,Standard,65.0,2800
+2026-03-09,Deluxe,56.25,4200
+2026-03-09,Executive Family,60.0,6400
+2026-03-09,Temple-View Suite,50.0,9500
+2026-03-10,Standard,70.0,2800
+2026-03-10,Deluxe,68.75,4200
+2026-03-10,Executive Family,40.0,6400
+2026-03-10,Temple-View Suite,50.0,9500
+2026-03-11,Standard,75.0,2800
+2026-03-11,Deluxe,50.0,4200
+2026-03-11,Executive Family,50.0,6400
+2026-03-11,Temple-View Suite,50.0,9500
+2026-03-12,Standard,65.0,2800
+2026-03-12,Deluxe,62.5,4200
+2026-03-12,Executive Family,50.0,6400
+2026-03-12,Temple-View Suite,50.0,9500
+2026-03-13,Standard,75.0,3136
+2026-03-13,Deluxe,75.0,4704
+2026-03-13,Executive Family,80.0,7168
+2026-03-13,Temple-View Suite,75.0,10640
+2026-03-14,Standard,80.0,3136
+2026-03-14,Deluxe,81.25,4704
+2026-03-14,Executive Family,80.0,7168
+2026-03-14,Temple-View Suite,50.0,10640
+2026-03-15,Standard,75.0,3136
+2026-03-15,Deluxe,68.75,4704
+2026-03-15,Executive Family,70.0,7168
+2026-03-15,Temple-View Suite,75.0,10640
+2026-03-16,Standard,60.0,2800
+2026-03-16,Deluxe,68.75,4200
+2026-03-16,Executive Family,60.0,6400
+2026-03-16,Temple-View Suite,75.0,9500
+2026-03-17,Standard,60.0,2800
+2026-03-17,Deluxe,62.5,4200
+2026-03-17,Executive Family,60.0,6400
+2026-03-17,Temple-View Suite,50.0,9500
+2026-03-18,Standard,60.0,2800
+2026-03-18,Deluxe,62.5,4200
+2026-03-18,Executive Family,70.0,6400
+2026-03-18,Temple-View Suite,50.0,9500
+2026-03-19,Standard,60.0,2800
+2026-03-19,Deluxe,62.5,4200
+2026-03-19,Executive Family,50.0,6400
+2026-03-19,Temple-View Suite,50.0,9500
+2026-03-20,Standard,95.0,3136
+2026-03-20,Deluxe,75.0,4704
+2026-03-20,Executive Family,90.0,7168
+2026-03-20,Temple-View Suite,75.0,10640
+2026-03-21,Standard,80.0,3136
+2026-03-21,Deluxe,81.25,4704
+2026-03-21,Executive Family,70.0,7168
+2026-03-21,Temple-View Suite,75.0,10640
+2026-03-22,Standard,75.0,3136
+2026-03-22,Deluxe,81.25,4704
+2026-03-22,Executive Family,70.0,7168
+2026-03-22,Temple-View Suite,75.0,10640
+2026-03-23,Standard,45.0,2800
+2026-03-23,Deluxe,56.25,4200
+2026-03-23,Executive Family,50.0,6400
+2026-03-23,Temple-View Suite,50.0,9500
+2026-03-24,Standard,55.0,2800
+2026-03-24,Deluxe,50.0,4200
+2026-03-24,Executive Family,60.0,6400
+2026-03-24,Temple-View Suite,50.0,9500
+2026-03-25,Standard,50.0,2800
+2026-03-25,Deluxe,56.25,4200
+2026-03-25,Executive Family,60.0,6400
+2026-03-25,Temple-View Suite,50.0,9500
+2026-03-26,Standard,60.0,2800
+2026-03-26,Deluxe,56.25,4200
+2026-03-26,Executive Family,60.0,6400
+2026-03-26,Temple-View Suite,50.0,9500
+2026-03-27,Standard,65.0,3136
+2026-03-27,Deluxe,75.0,4704
+2026-03-27,Executive Family,60.0,7168
+2026-03-27,Temple-View Suite,75.0,10640
+2026-03-28,Standard,90.0,3136
+2026-03-28,Deluxe,75.0,4704
+2026-03-28,Executive Family,80.0,7168
+2026-03-28,Temple-View Suite,100.0,10640
+2026-03-29,Standard,80.0,3136
+2026-03-29,Deluxe,87.5,4704
+2026-03-29,Executive Family,80.0,7168
+2026-03-29,Temple-View Suite,75.0,10640
+2026-03-30,Standard,55.0,2800
+2026-03-30,Deluxe,56.25,4200
+2026-03-30,Executive Family,50.0,6400
+2026-03-30,Temple-View Suite,25.0,9500
+2026-03-31,Standard,65.0,2800
+2026-03-31,Deluxe,56.25,4200
+2026-03-31,Executive Family,60.0,6400
+2026-03-31,Temple-View Suite,50.0,9500
+2026-04-01,Standard,85.0,2800
+2026-04-01,Deluxe,50.0,4200
+2026-04-01,Executive Family,50.0,6400
+2026-04-01,Temple-View Suite,50.0,9500
+2026-04-02,Standard,80.0,2800
+2026-04-02,Deluxe,50.0,4200
+2026-04-02,Executive Family,70.0,6400
+2026-04-02,Temple-View Suite,50.0,9500
+2026-04-03,Standard,100.0,3136
+2026-04-03,Deluxe,87.5,4704
+2026-04-03,Executive Family,100.0,7168
+2026-04-03,Temple-View Suite,100.0,10640
+2026-04-04,Standard,85.0,3136
+2026-04-04,Deluxe,100.0,4704
+2026-04-04,Executive Family,80.0,7168
+2026-04-04,Temple-View Suite,75.0,10640
+2026-04-05,Standard,100.0,3136
+2026-04-05,Deluxe,81.25,4704
+2026-04-05,Executive Family,80.0,7168
+2026-04-05,Temple-View Suite,75.0,10640
+2026-04-06,Standard,65.0,2800
+2026-04-06,Deluxe,62.5,4200
+2026-04-06,Executive Family,50.0,6400
+2026-04-06,Temple-View Suite,50.0,9500
+2026-04-07,Standard,65.0,2800
+2026-04-07,Deluxe,68.75,4200
+2026-04-07,Executive Family,60.0,6400
+2026-04-07,Temple-View Suite,50.0,9500
+2026-04-08,Standard,60.0,2800
+2026-04-08,Deluxe,56.25,4200
+2026-04-08,Executive Family,60.0,6400
+2026-04-08,Temple-View Suite,50.0,9500
+2026-04-09,Standard,65.0,2800
+2026-04-09,Deluxe,50.0,4200
+2026-04-09,Executive Family,60.0,6400
+2026-04-09,Temple-View Suite,50.0,9500
+2026-04-10,Standard,90.0,3136
+2026-04-10,Deluxe,87.5,4704
+2026-04-10,Executive Family,80.0,7168
+2026-04-10,Temple-View Suite,75.0,10640
+2026-04-11,Standard,90.0,3136
+2026-04-11,Deluxe,93.75,4704
+2026-04-11,Executive Family,80.0,7168
+2026-04-11,Temple-View Suite,50.0,10640
+2026-04-12,Standard,85.0,3136
+2026-04-12,Deluxe,100.0,4704
+2026-04-12,Executive Family,90.0,7168
+2026-04-12,Temple-View Suite,75.0,10640
+2026-04-13,Standard,60.0,2800
+2026-04-13,Deluxe,56.25,4200
+2026-04-13,Executive Family,60.0,6400
+2026-04-13,Temple-View Suite,50.0,9500
+2026-04-14,Standard,55.0,2800
+2026-04-14,Deluxe,62.5,4200
+2026-04-14,Executive Family,60.0,6400
+2026-04-14,Temple-View Suite,50.0,9500
+2026-04-15,Standard,60.0,2800
+2026-04-15,Deluxe,62.5,4200
+2026-04-15,Executive Family,60.0,6400
+2026-04-15,Temple-View Suite,50.0,9500
+2026-04-16,Standard,60.0,2800
+2026-04-16,Deluxe,56.25,4200
+2026-04-16,Executive Family,60.0,6400
+2026-04-16,Temple-View Suite,50.0,9500
+2026-04-17,Standard,90.0,3136
+2026-04-17,Deluxe,75.0,4704
+2026-04-17,Executive Family,80.0,7168
+2026-04-17,Temple-View Suite,75.0,10640
+2026-04-18,Standard,80.0,3136
+2026-04-18,Deluxe,87.5,4704
+2026-04-18,Executive Family,80.0,7168
+2026-04-18,Temple-View Suite,75.0,10640
+2026-04-19,Standard,90.0,3136
+2026-04-19,Deluxe,100.0,4704
+2026-04-19,Executive Family,90.0,7168
+2026-04-19,Temple-View Suite,75.0,10640
+2026-04-20,Standard,50.0,2800
+2026-04-20,Deluxe,62.5,4200
+2026-04-20,Executive Family,60.0,6400
+2026-04-20,Temple-View Suite,50.0,9500
+2026-04-21,Standard,70.0,2800
+2026-04-21,Deluxe,62.5,4200
+2026-04-21,Executive Family,50.0,6400
+2026-04-21,Temple-View Suite,50.0,9500
+2026-04-22,Standard,65.0,2800
+2026-04-22,Deluxe,62.5,4200
+2026-04-22,Executive Family,50.0,6400
+2026-04-22,Temple-View Suite,50.0,9500
+2026-04-23,Standard,65.0,2800
+2026-04-23,Deluxe,68.75,4200
+2026-04-23,Executive Family,60.0,6400
+2026-04-23,Temple-View Suite,50.0,9500
+2026-04-24,Standard,95.0,3136
+2026-04-24,Deluxe,81.25,4704
+2026-04-24,Executive Family,80.0,7168
+2026-04-24,Temple-View Suite,75.0,10640
+2026-04-25,Standard,95.0,3136
+2026-04-25,Deluxe,87.5,4704
+2026-04-25,Executive Family,90.0,7168
+2026-04-25,Temple-View Suite,75.0,10640
+2026-04-26,Standard,80.0,3136
+2026-04-26,Deluxe,93.75,4704
+2026-04-26,Executive Family,80.0,7168
+2026-04-26,Temple-View Suite,75.0,10640
+2026-04-27,Standard,70.0,2800
+2026-04-27,Deluxe,62.5,4200
+2026-04-27,Executive Family,80.0,6400
+2026-04-27,Temple-View Suite,50.0,9500
+2026-04-28,Standard,65.0,2800
+2026-04-28,Deluxe,56.25,4200
+2026-04-28,Executive Family,60.0,6400
+2026-04-28,Temple-View Suite,50.0,9500
+2026-04-29,Standard,50.0,2800
+2026-04-29,Deluxe,62.5,4200
+2026-04-29,Executive Family,60.0,6400
+2026-04-29,Temple-View Suite,25.0,9500
+2026-04-30,Standard,60.0,2800
+2026-04-30,Deluxe,50.0,4200
+2026-04-30,Executive Family,60.0,6400
+2026-04-30,Temple-View Suite,50.0,9500
+2026-05-01,Standard,100.0,3136
+2026-05-01,Deluxe,75.0,4704
+2026-05-01,Executive Family,80.0,7168
+2026-05-01,Temple-View Suite,75.0,10640
+2026-05-02,Standard,85.0,3136
+2026-05-02,Deluxe,81.25,4704
+2026-05-02,Executive Family,80.0,7168
+2026-05-02,Temple-View Suite,75.0,10640
+2026-05-03,Standard,95.0,3136
+2026-05-03,Deluxe,93.75,4704
+2026-05-03,Executive Family,70.0,7168
+2026-05-03,Temple-View Suite,75.0,10640
+2026-05-04,Standard,60.0,2800
+2026-05-04,Deluxe,56.25,4200
+2026-05-04,Executive Family,60.0,6400
+2026-05-04,Temple-View Suite,50.0,9500
+2026-05-05,Standard,60.0,2800
+2026-05-05,Deluxe,50.0,4200
+2026-05-05,Executive Family,40.0,6400
+2026-05-05,Temple-View Suite,50.0,9500
+2026-05-06,Standard,60.0,2800
+2026-05-06,Deluxe,62.5,4200
+2026-05-06,Executive Family,50.0,6400
+2026-05-06,Temple-View Suite,75.0,9500
+2026-05-07,Standard,60.0,2800
+2026-05-07,Deluxe,56.25,4200
+2026-05-07,Executive Family,60.0,6400
+2026-05-07,Temple-View Suite,50.0,9500
+2026-05-08,Standard,90.0,3136
+2026-05-08,Deluxe,75.0,4704
+2026-05-08,Executive Family,90.0,7168
+2026-05-08,Temple-View Suite,75.0,10640
+2026-05-09,Standard,90.0,3136
+2026-05-09,Deluxe,87.5,4704
+2026-05-09,Executive Family,70.0,7168
+2026-05-09,Temple-View Suite,75.0,10640
+2026-05-10,Standard,100.0,3136
+2026-05-10,Deluxe,87.5,4704
+2026-05-10,Executive Family,80.0,7168
+2026-05-10,Temple-View Suite,75.0,10640
+2026-05-11,Standard,65.0,2800
+2026-05-11,Deluxe,75.0,4200
+2026-05-11,Executive Family,60.0,6400
+2026-05-11,Temple-View Suite,50.0,9500
+2026-05-12,Standard,60.0,2800
+2026-05-12,Deluxe,68.75,4200
+2026-05-12,Executive Family,50.0,6400
+2026-05-12,Temple-View Suite,50.0,9500
+2026-05-13,Standard,55.0,2800
+2026-05-13,Deluxe,50.0,4200
+2026-05-13,Executive Family,50.0,6400
+2026-05-13,Temple-View Suite,50.0,9500
+2026-05-14,Standard,70.0,2800
+2026-05-14,Deluxe,68.75,4200
+2026-05-14,Executive Family,60.0,6400
+2026-05-14,Temple-View Suite,50.0,9500
+2026-05-15,Standard,100.0,3136
+2026-05-15,Deluxe,93.75,4704
+2026-05-15,Executive Family,90.0,7168
+2026-05-15,Temple-View Suite,75.0,10640
+2026-05-16,Standard,85.0,3136
+2026-05-16,Deluxe,81.25,4704
+2026-05-16,Executive Family,60.0,7168
+2026-05-16,Temple-View Suite,75.0,10640
+2026-05-17,Standard,100.0,3136
+2026-05-17,Deluxe,81.25,4704
+2026-05-17,Executive Family,80.0,7168
+2026-05-17,Temple-View Suite,75.0,10640
+2026-05-18,Standard,60.0,2800
+2026-05-18,Deluxe,62.5,4200
+2026-05-18,Executive Family,50.0,6400
+2026-05-18,Temple-View Suite,50.0,9500
+2026-05-19,Standard,50.0,2800
+2026-05-19,Deluxe,62.5,4200
+2026-05-19,Executive Family,50.0,6400
+2026-05-19,Temple-View Suite,50.0,9500
+2026-05-20,Standard,65.0,2800
+2026-05-20,Deluxe,43.75,4200
+2026-05-20,Executive Family,40.0,6400
+2026-05-20,Temple-View Suite,50.0,9500
+2026-05-21,Standard,60.0,2800
+2026-05-21,Deluxe,56.25,4200
+2026-05-21,Executive Family,60.0,6400
+2026-05-21,Temple-View Suite,50.0,9500
+2026-05-22,Standard,80.0,3136
+2026-05-22,Deluxe,75.0,4704
+2026-05-22,Executive Family,80.0,7168
+2026-05-22,Temple-View Suite,75.0,10640
+2026-05-23,Standard,90.0,3136
+2026-05-23,Deluxe,81.25,4704
+2026-05-23,Executive Family,80.0,7168
+2026-05-23,Temple-View Suite,100.0,10640
+2026-05-24,Standard,80.0,3136
+2026-05-24,Deluxe,75.0,4704
+2026-05-24,Executive Family,90.0,7168
+2026-05-24,Temple-View Suite,100.0,10640
+2026-05-25,Standard,60.0,2800
+2026-05-25,Deluxe,50.0,4200
+2026-05-25,Executive Family,40.0,6400
+2026-05-25,Temple-View Suite,50.0,9500
+2026-05-26,Standard,55.0,2800
+2026-05-26,Deluxe,75.0,4200
+2026-05-26,Executive Family,70.0,6400
+2026-05-26,Temple-View Suite,50.0,9500
+2026-05-27,Standard,65.0,2800
+2026-05-27,Deluxe,56.25,4200
+2026-05-27,Executive Family,60.0,6400
+2026-05-27,Temple-View Suite,50.0,9500
+2026-05-28,Standard,60.0,2800
+2026-05-28,Deluxe,68.75,4200
+2026-05-28,Executive Family,60.0,6400
+2026-05-28,Temple-View Suite,75.0,9500
+2026-05-29,Standard,80.0,3136
+2026-05-29,Deluxe,81.25,4704
+2026-05-29,Executive Family,80.0,7168
+2026-05-29,Temple-View Suite,75.0,10640
+2026-05-30,Standard,85.0,3136
+2026-05-30,Deluxe,93.75,4704
+2026-05-30,Executive Family,70.0,7168
+2026-05-30,Temple-View Suite,75.0,10640
+2026-05-31,Standard,100.0,3136
+2026-05-31,Deluxe,100.0,4704
+2026-05-31,Executive Family,70.0,7168
+2026-05-31,Temple-View Suite,75.0,10640
+2026-06-01,Standard,70.0,2800
+2026-06-01,Deluxe,56.25,4200
+2026-06-01,Executive Family,50.0,6400
+2026-06-01,Temple-View Suite,50.0,9500
+2026-06-02,Standard,65.0,2800
+2026-06-02,Deluxe,62.5,4200
+2026-06-02,Executive Family,50.0,6400
+2026-06-02,Temple-View Suite,75.0,9500
+2026-06-03,Standard,55.0,2800
+2026-06-03,Deluxe,56.25,4200
+2026-06-03,Executive Family,60.0,6400
+2026-06-03,Temple-View Suite,50.0,9500
+2026-06-04,Standard,50.0,2800
+2026-06-04,Deluxe,68.75,4200
+2026-06-04,Executive Family,40.0,6400
+2026-06-04,Temple-View Suite,50.0,9500
+2026-06-05,Standard,90.0,3136
+2026-06-05,Deluxe,81.25,4704
+2026-06-05,Executive Family,90.0,7168
+2026-06-05,Temple-View Suite,75.0,10640
+2026-06-06,Standard,85.0,3136
+2026-06-06,Deluxe,81.25,4704
+2026-06-06,Executive Family,90.0,7168
+2026-06-06,Temple-View Suite,100.0,10640
+2026-06-07,Standard,95.0,3136
+2026-06-07,Deluxe,93.75,4704
+2026-06-07,Executive Family,70.0,7168
+2026-06-07,Temple-View Suite,75.0,10640
+2026-06-08,Standard,50.0,2800
+2026-06-08,Deluxe,56.25,4200
+2026-06-08,Executive Family,60.0,6400
+2026-06-08,Temple-View Suite,50.0,9500
+2026-06-09,Standard,70.0,2800
+2026-06-09,Deluxe,43.75,4200
+2026-06-09,Executive Family,50.0,6400
+2026-06-09,Temple-View Suite,50.0,9500
+2026-06-10,Standard,50.0,2800
+2026-06-10,Deluxe,62.5,4200
+2026-06-10,Executive Family,60.0,6400
+2026-06-10,Temple-View Suite,50.0,9500
+2026-06-11,Standard,70.0,2800
+2026-06-11,Deluxe,56.25,4200
+2026-06-11,Executive Family,50.0,6400
+2026-06-11,Temple-View Suite,50.0,9500
+2026-06-12,Standard,85.0,3136
+2026-06-12,Deluxe,75.0,4704
+2026-06-12,Executive Family,70.0,7168
+2026-06-12,Temple-View Suite,75.0,10640
+2026-06-13,Standard,100.0,3136
+2026-06-13,Deluxe,87.5,4704
+2026-06-13,Executive Family,90.0,7168
+2026-06-13,Temple-View Suite,75.0,10640
+2026-06-14,Standard,85.0,3136
+2026-06-14,Deluxe,100.0,4704
+2026-06-14,Executive Family,100.0,7168
+2026-06-14,Temple-View Suite,75.0,10640
+2026-06-15,Standard,55.0,2800
+2026-06-15,Deluxe,50.0,4200
+2026-06-15,Executive Family,60.0,6400
+2026-06-15,Temple-View Suite,50.0,9500
+2026-06-16,Standard,65.0,2800
+2026-06-16,Deluxe,62.5,4200
+2026-06-16,Executive Family,60.0,6400
+2026-06-16,Temple-View Suite,50.0,9500
+2026-06-17,Standard,65.0,2800
+2026-06-17,Deluxe,56.25,4200
+2026-06-17,Executive Family,50.0,6400
+2026-06-17,Temple-View Suite,50.0,9500
+2026-06-18,Standard,55.0,2800
+2026-06-18,Deluxe,62.5,4200
+2026-06-18,Executive Family,60.0,6400
+2026-06-18,Temple-View Suite,50.0,9500
+2026-06-19,Standard,85.0,3136
+2026-06-19,Deluxe,75.0,4704
+2026-06-19,Executive Family,80.0,7168
+2026-06-19,Temple-View Suite,75.0,10640
+2026-06-20,Standard,90.0,3136
+2026-06-20,Deluxe,81.25,4704
+2026-06-20,Executive Family,80.0,7168
+2026-06-20,Temple-View Suite,75.0,10640
+2026-06-21,Standard,90.0,3136
+2026-06-21,Deluxe,87.5,4704
+2026-06-21,Executive Family,90.0,7168
+2026-06-21,Temple-View Suite,75.0,10640
+2026-06-22,Standard,50.0,2800
+2026-06-22,Deluxe,62.5,4200
+2026-06-22,Executive Family,40.0,6400
+2026-06-22,Temple-View Suite,50.0,9500
+2026-06-23,Standard,70.0,2800
+2026-06-23,Deluxe,62.5,4200
+2026-06-23,Executive Family,60.0,6400
+2026-06-23,Temple-View Suite,50.0,9500
+2026-06-24,Standard,70.0,2800
+2026-06-24,Deluxe,50.0,4200
+2026-06-24,Executive Family,50.0,6400
+2026-06-24,Temple-View Suite,50.0,9500
+2026-06-25,Standard,75.0,2800
+2026-06-25,Deluxe,68.75,4200
+2026-06-25,Executive Family,60.0,6400
+2026-06-25,Temple-View Suite,50.0,9500
+2026-06-26,Standard,100.0,3136
+2026-06-26,Deluxe,87.5,4704
+2026-06-26,Executive Family,80.0,7168
+2026-06-26,Temple-View Suite,100.0,10640
+2026-06-27,Standard,80.0,3136
+2026-06-27,Deluxe,81.25,4704
+2026-06-27,Executive Family,80.0,7168
+2026-06-27,Temple-View Suite,75.0,10640
+2026-06-28,Standard,95.0,3136
+2026-06-28,Deluxe,87.5,4704
+2026-06-28,Executive Family,80.0,7168
+2026-06-28,Temple-View Suite,100.0,10640
+2026-06-29,Standard,50.0,2800
+2026-06-29,Deluxe,68.75,4200
+2026-06-29,Executive Family,50.0,6400
+2026-06-29,Temple-View Suite,50.0,9500
+2026-06-30,Standard,75.0,2800
+2026-06-30,Deluxe,75.0,4200
+2026-06-30,Executive Family,50.0,6400
+2026-06-30,Temple-View Suite,50.0,9500
+2026-07-01,Standard,55.0,2800
+2026-07-01,Deluxe,50.0,4200
+2026-07-01,Executive Family,30.0,6400
+2026-07-01,Temple-View Suite,50.0,9500
+2026-07-02,Standard,45.0,2800
+2026-07-02,Deluxe,62.5,4200
+2026-07-02,Executive Family,50.0,6400
+2026-07-02,Temple-View Suite,50.0,9500
+2026-07-03,Standard,75.0,3136
+2026-07-03,Deluxe,68.75,4704
+2026-07-03,Executive Family,60.0,7168
+2026-07-03,Temple-View Suite,75.0,10640
+2026-07-04,Standard,65.0,3136
+2026-07-04,Deluxe,68.75,4704
+2026-07-04,Executive Family,70.0,7168
+2026-07-04,Temple-View Suite,50.0,10640
+2026-07-05,Standard,70.0,3136
+2026-07-05,Deluxe,62.5,4704
+2026-07-05,Executive Family,70.0,7168
+2026-07-05,Temple-View Suite,75.0,10640
+2026-07-06,Standard,55.0,2800
+2026-07-06,Deluxe,37.5,4200
+2026-07-06,Executive Family,50.0,6400
+2026-07-06,Temple-View Suite,50.0,9500
+2026-07-07,Standard,50.0,2800
+2026-07-07,Deluxe,37.5,4200
+2026-07-07,Executive Family,50.0,6400
+2026-07-07,Temple-View Suite,25.0,9500
+2026-07-08,Standard,55.0,2800
+2026-07-08,Deluxe,50.0,4200
+2026-07-08,Executive Family,40.0,6400
+2026-07-08,Temple-View Suite,50.0,9500
+2026-07-09,Standard,55.0,2800
+2026-07-09,Deluxe,56.25,4200
+2026-07-09,Executive Family,50.0,6400
+2026-07-09,Temple-View Suite,50.0,9500
+2026-07-10,Standard,65.0,3136
+2026-07-10,Deluxe,68.75,4704
+2026-07-10,Executive Family,70.0,7168
+2026-07-10,Temple-View Suite,75.0,10640
+2026-07-11,Standard,80.0,3136
+2026-07-11,Deluxe,75.0,4704
+2026-07-11,Executive Family,60.0,7168
+2026-07-11,Temple-View Suite,75.0,10640
+2026-07-12,Standard,70.0,3136
+2026-07-12,Deluxe,75.0,4704
+2026-07-12,Executive Family,80.0,7168
+2026-07-12,Temple-View Suite,75.0,10640
+2026-07-13,Standard,70.0,2800
+2026-07-13,Deluxe,37.5,4200
+2026-07-13,Executive Family,40.0,6400
+2026-07-13,Temple-View Suite,50.0,9500
+2026-07-14,Standard,50.0,2800
+2026-07-14,Deluxe,50.0,4200
+2026-07-14,Executive Family,40.0,6400
+2026-07-14,Temple-View Suite,50.0,9500
+2026-07-15,Standard,60.0,2800
+2026-07-15,Deluxe,50.0,4200
+2026-07-15,Executive Family,40.0,6400
+2026-07-15,Temple-View Suite,50.0,9500
+2026-07-16,Standard,60.0,2800
+2026-07-16,Deluxe,50.0,4200
+2026-07-16,Executive Family,50.0,6400
+2026-07-16,Temple-View Suite,50.0,9500
+2026-07-17,Standard,70.0,3136
+2026-07-17,Deluxe,68.75,4704
+2026-07-17,Executive Family,70.0,7168
+2026-07-17,Temple-View Suite,75.0,10640
+2026-07-18,Standard,80.0,3136
+2026-07-18,Deluxe,68.75,4704
+2026-07-18,Executive Family,60.0,7168
+2026-07-18,Temple-View Suite,50.0,10640
+2026-07-19,Standard,70.0,3136
+2026-07-19,Deluxe,75.0,4704
+2026-07-19,Executive Family,70.0,7168
+2026-07-19,Temple-View Suite,50.0,10640
+2026-07-20,Standard,55.0,2800
+2026-07-20,Deluxe,50.0,4200
+2026-07-20,Executive Family,40.0,6400
+2026-07-20,Temple-View Suite,50.0,9500
+2026-07-21,Standard,55.0,2800
+2026-07-21,Deluxe,56.25,4200
+2026-07-21,Executive Family,60.0,6400
+2026-07-21,Temple-View Suite,50.0,9500
+2026-07-22,Standard,50.0,2800
+2026-07-22,Deluxe,62.5,4200
+2026-07-22,Executive Family,40.0,6400
+2026-07-22,Temple-View Suite,50.0,9500
+2026-07-23,Standard,55.0,2800
+2026-07-23,Deluxe,56.25,4200
+2026-07-23,Executive Family,50.0,6400
+2026-07-23,Temple-View Suite,25.0,9500
+2026-07-24,Standard,80.0,3136
+2026-07-24,Deluxe,75.0,4704
+2026-07-24,Executive Family,60.0,7168
+2026-07-24,Temple-View Suite,50.0,10640
+2026-07-25,Standard,70.0,3136
+2026-07-25,Deluxe,62.5,4704
+2026-07-25,Executive Family,70.0,7168
+2026-07-25,Temple-View Suite,50.0,10640
+2026-07-26,Standard,70.0,3136
+2026-07-26,Deluxe,62.5,4704
+2026-07-26,Executive Family,60.0,7168
+2026-07-26,Temple-View Suite,75.0,10640
+2026-07-27,Standard,60.0,2800
+2026-07-27,Deluxe,37.5,4200
+2026-07-27,Executive Family,40.0,6400
+2026-07-27,Temple-View Suite,50.0,9500
+2026-07-28,Standard,50.0,2800
+2026-07-28,Deluxe,43.75,4200
+2026-07-28,Executive Family,40.0,6400
+2026-07-28,Temple-View Suite,25.0,9500
+2026-07-29,Standard,55.0,2800
+2026-07-29,Deluxe,43.75,4200
+2026-07-29,Executive Family,50.0,6400
+2026-07-29,Temple-View Suite,50.0,9500
+2026-07-30,Standard,45.0,2800
+2026-07-30,Deluxe,56.25,4200
+2026-07-30,Executive Family,60.0,6400
+2026-07-30,Temple-View Suite,25.0,9500
+2026-07-31,Standard,60.0,3136
+2026-07-31,Deluxe,68.75,4704
+2026-07-31,Executive Family,60.0,7168
+2026-07-31,Temple-View Suite,75.0,10640
+2026-08-01,Standard,65.0,3136
+2026-08-01,Deluxe,68.75,4704
+2026-08-01,Executive Family,80.0,7168
+2026-08-01,Temple-View Suite,75.0,10640
+2026-08-02,Standard,70.0,3136
+2026-08-02,Deluxe,62.5,4704
+2026-08-02,Executive Family,60.0,7168
+2026-08-02,Temple-View Suite,50.0,10640
+2026-08-03,Standard,65.0,2800
+2026-08-03,Deluxe,50.0,4200
+2026-08-03,Executive Family,40.0,6400
+2026-08-03,Temple-View Suite,50.0,9500
+2026-08-04,Standard,60.0,2800
+2026-08-04,Deluxe,50.0,4200
+2026-08-04,Executive Family,50.0,6400
+2026-08-04,Temple-View Suite,50.0,9500
+2026-08-05,Standard,45.0,2800
+2026-08-05,Deluxe,50.0,4200
+2026-08-05,Executive Family,40.0,6400
+2026-08-05,Temple-View Suite,50.0,9500
+2026-08-06,Standard,45.0,2800
+2026-08-06,Deluxe,50.0,4200
+2026-08-06,Executive Family,50.0,6400
+2026-08-06,Temple-View Suite,25.0,9500
+2026-08-07,Standard,65.0,3136
+2026-08-07,Deluxe,68.75,4704
+2026-08-07,Executive Family,70.0,7168
+2026-08-07,Temple-View Suite,75.0,10640
+2026-08-08,Standard,60.0,3136
+2026-08-08,Deluxe,81.25,4704
+2026-08-08,Executive Family,80.0,7168
+2026-08-08,Temple-View Suite,75.0,10640
+2026-08-09,Standard,75.0,3136
+2026-08-09,Deluxe,75.0,4704
+2026-08-09,Executive Family,60.0,7168
+2026-08-09,Temple-View Suite,75.0,10640
+2026-08-10,Standard,45.0,2800
+2026-08-10,Deluxe,50.0,4200
+2026-08-10,Executive Family,40.0,6400
+2026-08-10,Temple-View Suite,50.0,9500
+2026-08-11,Standard,50.0,2800
+2026-08-11,Deluxe,56.25,4200
+2026-08-11,Executive Family,50.0,6400
+2026-08-11,Temple-View Suite,50.0,9500
+2026-08-12,Standard,60.0,2800
+2026-08-12,Deluxe,43.75,4200
+2026-08-12,Executive Family,40.0,6400
+2026-08-12,Temple-View Suite,50.0,9500
+2026-08-13,Standard,60.0,2800
+2026-08-13,Deluxe,50.0,4200
+2026-08-13,Executive Family,50.0,6400
+2026-08-13,Temple-View Suite,50.0,9500
+2026-08-14,Standard,55.0,3136
+2026-08-14,Deluxe,62.5,4704
+2026-08-14,Executive Family,70.0,7168
+2026-08-14,Temple-View Suite,75.0,10640
+2026-08-15,Standard,100.0,3752
+2026-08-15,Deluxe,100.0,5628
+2026-08-15,Executive Family,90.0,8576
+2026-08-15,Temple-View Suite,75.0,12730
+2026-08-16,Standard,70.0,3136
+2026-08-16,Deluxe,68.75,4704
+2026-08-16,Executive Family,60.0,7168
+2026-08-16,Temple-View Suite,50.0,10640
+2026-08-17,Standard,50.0,2800
+2026-08-17,Deluxe,43.75,4200
+2026-08-17,Executive Family,50.0,6400
+2026-08-17,Temple-View Suite,25.0,9500
+2026-08-18,Standard,55.0,2800
+2026-08-18,Deluxe,50.0,4200
+2026-08-18,Executive Family,50.0,6400
+2026-08-18,Temple-View Suite,50.0,9500
+2026-08-19,Standard,50.0,2800
+2026-08-19,Deluxe,56.25,4200
+2026-08-19,Executive Family,40.0,6400
+2026-08-19,Temple-View Suite,50.0,9500
+2026-08-20,Standard,45.0,2800
+2026-08-20,Deluxe,50.0,4200
+2026-08-20,Executive Family,40.0,6400
+2026-08-20,Temple-View Suite,25.0,9500
+2026-08-21,Standard,65.0,3136
+2026-08-21,Deluxe,68.75,4704
+2026-08-21,Executive Family,70.0,7168
+2026-08-21,Temple-View Suite,50.0,10640
+2026-08-22,Standard,75.0,3136
+2026-08-22,Deluxe,62.5,4704
+2026-08-22,Executive Family,60.0,7168
+2026-08-22,Temple-View Suite,75.0,10640
+2026-08-23,Standard,75.0,3136
+2026-08-23,Deluxe,68.75,4704
+2026-08-23,Executive Family,70.0,7168
+2026-08-23,Temple-View Suite,75.0,10640
+2026-08-24,Standard,55.0,2800
+2026-08-24,Deluxe,56.25,4200
+2026-08-24,Executive Family,40.0,6400
+2026-08-24,Temple-View Suite,50.0,9500
+2026-08-25,Standard,55.0,2800
+2026-08-25,Deluxe,56.25,4200
+2026-08-25,Executive Family,50.0,6400
+2026-08-25,Temple-View Suite,50.0,9500
+2026-08-26,Standard,50.0,2800
+2026-08-26,Deluxe,37.5,4200
+2026-08-26,Executive Family,50.0,6400
+2026-08-26,Temple-View Suite,50.0,9500
+2026-08-27,Standard,50.0,2800
+2026-08-27,Deluxe,50.0,4200
+2026-08-27,Executive Family,40.0,6400
+2026-08-27,Temple-View Suite,50.0,9500
+2026-08-28,Standard,80.0,3136
+2026-08-28,Deluxe,68.75,4704
+2026-08-28,Executive Family,70.0,7168
+2026-08-28,Temple-View Suite,75.0,10640
+2026-08-29,Standard,80.0,3136
+2026-08-29,Deluxe,50.0,4704
+2026-08-29,Executive Family,60.0,7168
+2026-08-29,Temple-View Suite,50.0,10640
+2026-08-30,Standard,70.0,3136
+2026-08-30,Deluxe,62.5,4704
+2026-08-30,Executive Family,70.0,7168
+2026-08-30,Temple-View Suite,50.0,10640
+2026-08-31,Standard,55.0,2800
+2026-08-31,Deluxe,50.0,4200
+2026-08-31,Executive Family,50.0,6400
+2026-08-31,Temple-View Suite,25.0,9500
+2026-09-01,Standard,50.0,2800
+2026-09-01,Deluxe,56.25,4200
+2026-09-01,Executive Family,50.0,6400
+2026-09-01,Temple-View Suite,50.0,9500
+2026-09-02,Standard,50.0,2800
+2026-09-02,Deluxe,37.5,4200
+2026-09-02,Executive Family,40.0,6400
+2026-09-02,Temple-View Suite,50.0,9500
+2026-09-03,Standard,60.0,2800
+2026-09-03,Deluxe,56.25,4200
+2026-09-03,Executive Family,50.0,6400
+2026-09-03,Temple-View Suite,25.0,9500
+2026-09-04,Standard,75.0,3136
+2026-09-04,Deluxe,68.75,4704
+2026-09-04,Executive Family,60.0,7168
+2026-09-04,Temple-View Suite,50.0,10640
+2026-09-05,Standard,75.0,3136
+2026-09-05,Deluxe,68.75,4704
+2026-09-05,Executive Family,70.0,7168
+2026-09-05,Temple-View Suite,50.0,10640
+2026-09-06,Standard,65.0,3136
+2026-09-06,Deluxe,93.75,4704
+2026-09-06,Executive Family,60.0,7168
+2026-09-06,Temple-View Suite,75.0,10640
+2026-09-07,Standard,55.0,2800
+2026-09-07,Deluxe,43.75,4200
+2026-09-07,Executive Family,60.0,6400
+2026-09-07,Temple-View Suite,50.0,9500
+2026-09-08,Standard,55.0,2800
+2026-09-08,Deluxe,62.5,4200
+2026-09-08,Executive Family,40.0,6400
+2026-09-08,Temple-View Suite,50.0,9500
+2026-09-09,Standard,50.0,2800
+2026-09-09,Deluxe,37.5,4200
+2026-09-09,Executive Family,50.0,6400
+2026-09-09,Temple-View Suite,50.0,9500
+2026-09-10,Standard,55.0,2800
+2026-09-10,Deluxe,56.25,4200
+2026-09-10,Executive Family,50.0,6400
+2026-09-10,Temple-View Suite,50.0,9500
+2026-09-11,Standard,70.0,3136
+2026-09-11,Deluxe,75.0,4704
+2026-09-11,Executive Family,60.0,7168
+2026-09-11,Temple-View Suite,75.0,10640
+2026-09-12,Standard,70.0,3136
+2026-09-12,Deluxe,75.0,4704
+2026-09-12,Executive Family,80.0,7168
+2026-09-12,Temple-View Suite,50.0,10640
+2026-09-13,Standard,70.0,3136
+2026-09-13,Deluxe,68.75,4704
+2026-09-13,Executive Family,80.0,7168
+2026-09-13,Temple-View Suite,50.0,10640
+2026-09-14,Standard,70.0,2800
+2026-09-14,Deluxe,37.5,4200
+2026-09-14,Executive Family,50.0,6400
+2026-09-14,Temple-View Suite,50.0,9500
+2026-09-15,Standard,55.0,2800
+2026-09-15,Deluxe,43.75,4200
+2026-09-15,Executive Family,40.0,6400
+2026-09-15,Temple-View Suite,25.0,9500
+2026-09-16,Standard,55.0,2800
+2026-09-16,Deluxe,37.5,4200
+2026-09-16,Executive Family,40.0,6400
+2026-09-16,Temple-View Suite,50.0,9500
+2026-09-17,Standard,50.0,2800
+2026-09-17,Deluxe,56.25,4200
+2026-09-17,Executive Family,40.0,6400
+2026-09-17,Temple-View Suite,50.0,9500
+2026-09-18,Standard,75.0,3136
+2026-09-18,Deluxe,68.75,4704
+2026-09-18,Executive Family,60.0,7168
+2026-09-18,Temple-View Suite,50.0,10640
+2026-09-19,Standard,80.0,3136
+2026-09-19,Deluxe,68.75,4704
+2026-09-19,Executive Family,70.0,7168
+2026-09-19,Temple-View Suite,50.0,10640
+2026-09-20,Standard,85.0,3136
+2026-09-20,Deluxe,68.75,4704
+2026-09-20,Executive Family,60.0,7168
+2026-09-20,Temple-View Suite,50.0,10640
+2026-09-21,Standard,45.0,2800
+2026-09-21,Deluxe,50.0,4200
+2026-09-21,Executive Family,40.0,6400
+2026-09-21,Temple-View Suite,50.0,9500
+2026-09-22,Standard,50.0,2800
+2026-09-22,Deluxe,50.0,4200
+2026-09-22,Executive Family,40.0,6400
+2026-09-22,Temple-View Suite,50.0,9500
+2026-09-23,Standard,50.0,2800
+2026-09-23,Deluxe,62.5,4200
+2026-09-23,Executive Family,40.0,6400
+2026-09-23,Temple-View Suite,50.0,9500
+2026-09-24,Standard,45.0,2800
+2026-09-24,Deluxe,43.75,4200
+2026-09-24,Executive Family,40.0,6400
+2026-09-24,Temple-View Suite,50.0,9500
+2026-09-25,Standard,75.0,3136
+2026-09-25,Deluxe,68.75,4704
+2026-09-25,Executive Family,70.0,7168
+2026-09-25,Temple-View Suite,50.0,10640
+2026-09-26,Standard,85.0,3136
+2026-09-26,Deluxe,81.25,4704
+2026-09-26,Executive Family,70.0,7168
+2026-09-26,Temple-View Suite,75.0,10640
+2026-09-27,Standard,80.0,3136
+2026-09-27,Deluxe,68.75,4704
+2026-09-27,Executive Family,60.0,7168
+2026-09-27,Temple-View Suite,50.0,10640
+2026-09-28,Standard,50.0,2800
+2026-09-28,Deluxe,43.75,4200
+2026-09-28,Executive Family,50.0,6400
+2026-09-28,Temple-View Suite,50.0,9500
+2026-09-29,Standard,50.0,2800
+2026-09-29,Deluxe,43.75,4200
+2026-09-29,Executive Family,40.0,6400
+2026-09-29,Temple-View Suite,50.0,9500
+2026-09-30,Standard,55.0,2800
+2026-09-30,Deluxe,56.25,4200
+2026-09-30,Executive Family,40.0,6400
+2026-09-30,Temple-View Suite,50.0,9500
+2026-10-01,Standard,65.0,2800
+2026-10-01,Deluxe,68.75,4200
+2026-10-01,Executive Family,50.0,6400
+2026-10-01,Temple-View Suite,50.0,9500
+2026-10-02,Standard,100.0,3752
+2026-10-02,Deluxe,100.0,5628
+2026-10-02,Executive Family,100.0,8576
+2026-10-02,Temple-View Suite,100.0,12730
+2026-10-03,Standard,95.0,3136
+2026-10-03,Deluxe,81.25,4704
+2026-10-03,Executive Family,80.0,7168
+2026-10-03,Temple-View Suite,50.0,10640
+2026-10-04,Standard,80.0,3136
+2026-10-04,Deluxe,81.25,4704
+2026-10-04,Executive Family,80.0,7168
+2026-10-04,Temple-View Suite,75.0,10640
+2026-10-05,Standard,60.0,2800
+2026-10-05,Deluxe,56.25,4200
+2026-10-05,Executive Family,50.0,6400
+2026-10-05,Temple-View Suite,75.0,9500
+2026-10-06,Standard,70.0,2800
+2026-10-06,Deluxe,68.75,4200
+2026-10-06,Executive Family,60.0,6400
+2026-10-06,Temple-View Suite,50.0,9500
+2026-10-07,Standard,65.0,2800
+2026-10-07,Deluxe,56.25,4200
+2026-10-07,Executive Family,50.0,6400
+2026-10-07,Temple-View Suite,50.0,9500
+2026-10-08,Standard,60.0,2800
+2026-10-08,Deluxe,50.0,4200
+2026-10-08,Executive Family,50.0,6400
+2026-10-08,Temple-View Suite,50.0,9500
+2026-10-09,Standard,85.0,3136
+2026-10-09,Deluxe,81.25,4704
+2026-10-09,Executive Family,70.0,7168
+2026-10-09,Temple-View Suite,50.0,10640
+2026-10-10,Standard,85.0,3136
+2026-10-10,Deluxe,81.25,4704
+2026-10-10,Executive Family,80.0,7168
+2026-10-10,Temple-View Suite,50.0,10640
+2026-10-11,Standard,70.0,3136
+2026-10-11,Deluxe,87.5,4704
+2026-10-11,Executive Family,70.0,7168
+2026-10-11,Temple-View Suite,75.0,10640
+2026-10-12,Standard,60.0,2800
+2026-10-12,Deluxe,62.5,4200
+2026-10-12,Executive Family,50.0,6400
+2026-10-12,Temple-View Suite,50.0,9500
+2026-10-13,Standard,55.0,2800
+2026-10-13,Deluxe,50.0,4200
+2026-10-13,Executive Family,50.0,6400
+2026-10-13,Temple-View Suite,50.0,9500
+2026-10-14,Standard,60.0,2800
+2026-10-14,Deluxe,56.25,4200
+2026-10-14,Executive Family,50.0,6400
+2026-10-14,Temple-View Suite,50.0,9500
+2026-10-15,Standard,60.0,2800
+2026-10-15,Deluxe,50.0,4200
+2026-10-15,Executive Family,70.0,6400
+2026-10-15,Temple-View Suite,50.0,9500
+2026-10-16,Standard,90.0,3136
+2026-10-16,Deluxe,75.0,4704
+2026-10-16,Executive Family,80.0,7168
+2026-10-16,Temple-View Suite,75.0,10640
+2026-10-17,Standard,75.0,3136
+2026-10-17,Deluxe,75.0,4704
+2026-10-17,Executive Family,100.0,7168
+2026-10-17,Temple-View Suite,75.0,10640
+2026-10-18,Standard,85.0,3136
+2026-10-18,Deluxe,75.0,4704
+2026-10-18,Executive Family,80.0,7168
+2026-10-18,Temple-View Suite,75.0,10640
+2026-10-19,Standard,55.0,2800
+2026-10-19,Deluxe,68.75,4200
+2026-10-19,Executive Family,60.0,6400
+2026-10-19,Temple-View Suite,25.0,9500
+2026-10-20,Standard,60.0,2800
+2026-10-20,Deluxe,56.25,4200
+2026-10-20,Executive Family,60.0,6400
+2026-10-20,Temple-View Suite,50.0,9500
+2026-10-21,Standard,65.0,2800
+2026-10-21,Deluxe,56.25,4200
+2026-10-21,Executive Family,60.0,6400
+2026-10-21,Temple-View Suite,50.0,9500
+2026-10-22,Standard,55.0,2800
+2026-10-22,Deluxe,50.0,4200
+2026-10-22,Executive Family,50.0,6400
+2026-10-22,Temple-View Suite,50.0,9500
+2026-10-23,Standard,90.0,3136
+2026-10-23,Deluxe,81.25,4704
+2026-10-23,Executive Family,70.0,7168
+2026-10-23,Temple-View Suite,75.0,10640
+2026-10-24,Standard,80.0,3136
+2026-10-24,Deluxe,87.5,4704
+2026-10-24,Executive Family,80.0,7168
+2026-10-24,Temple-View Suite,75.0,10640
+2026-10-25,Standard,75.0,3136
+2026-10-25,Deluxe,75.0,4704
+2026-10-25,Executive Family,70.0,7168
+2026-10-25,Temple-View Suite,50.0,10640
+2026-10-26,Standard,60.0,2800
+2026-10-26,Deluxe,56.25,4200
+2026-10-26,Executive Family,50.0,6400
+2026-10-26,Temple-View Suite,50.0,9500
+2026-10-27,Standard,65.0,2800
+2026-10-27,Deluxe,56.25,4200
+2026-10-27,Executive Family,60.0,6400
+2026-10-27,Temple-View Suite,50.0,9500
+2026-10-28,Standard,55.0,2800
+2026-10-28,Deluxe,62.5,4200
+2026-10-28,Executive Family,50.0,6400
+2026-10-28,Temple-View Suite,50.0,9500
+2026-10-29,Standard,60.0,2800
+2026-10-29,Deluxe,56.25,4200
+2026-10-29,Executive Family,50.0,6400
+2026-10-29,Temple-View Suite,50.0,9500
+2026-10-30,Standard,90.0,3136
+2026-10-30,Deluxe,93.75,4704
+2026-10-30,Executive Family,60.0,7168
+2026-10-30,Temple-View Suite,75.0,10640
+2026-10-31,Standard,80.0,3136
+2026-10-31,Deluxe,75.0,4704
+2026-10-31,Executive Family,80.0,7168
+2026-10-31,Temple-View Suite,75.0,10640
+2026-11-01,Standard,80.0,3136
+2026-11-01,Deluxe,93.75,4704
+2026-11-01,Executive Family,80.0,7168
+2026-11-01,Temple-View Suite,75.0,10640
+2026-11-02,Standard,65.0,2800
+2026-11-02,Deluxe,56.25,4200
+2026-11-02,Executive Family,70.0,6400
+2026-11-02,Temple-View Suite,50.0,9500
+2026-11-03,Standard,60.0,2800
+2026-11-03,Deluxe,56.25,4200
+2026-11-03,Executive Family,50.0,6400
+2026-11-03,Temple-View Suite,50.0,9500
+2026-11-04,Standard,55.0,2800
+2026-11-04,Deluxe,56.25,4200
+2026-11-04,Executive Family,50.0,6400
+2026-11-04,Temple-View Suite,50.0,9500
+2026-11-05,Standard,70.0,2800
+2026-11-05,Deluxe,62.5,4200
+2026-11-05,Executive Family,50.0,6400
+2026-11-05,Temple-View Suite,50.0,9500
+2026-11-06,Standard,80.0,3136
+2026-11-06,Deluxe,81.25,4704
+2026-11-06,Executive Family,80.0,7168
+2026-11-06,Temple-View Suite,75.0,10640
+2026-11-07,Standard,75.0,3136
+2026-11-07,Deluxe,81.25,4704
+2026-11-07,Executive Family,80.0,7168
+2026-11-07,Temple-View Suite,75.0,10640
+2026-11-08,Standard,90.0,3136
+2026-11-08,Deluxe,68.75,4704
+2026-11-08,Executive Family,80.0,7168
+2026-11-08,Temple-View Suite,75.0,10640
+2026-11-09,Standard,55.0,2800
+2026-11-09,Deluxe,62.5,4200
+2026-11-09,Executive Family,50.0,6400
+2026-11-09,Temple-View Suite,50.0,9500
+2026-11-10,Standard,60.0,2800
+2026-11-10,Deluxe,62.5,4200
+2026-11-10,Executive Family,50.0,6400
+2026-11-10,Temple-View Suite,50.0,9500
+2026-11-11,Standard,65.0,2800
+2026-11-11,Deluxe,56.25,4200
+2026-11-11,Executive Family,60.0,6400
+2026-11-11,Temple-View Suite,25.0,9500
+2026-11-12,Standard,65.0,2800
+2026-11-12,Deluxe,56.25,4200
+2026-11-12,Executive Family,50.0,6400
+2026-11-12,Temple-View Suite,50.0,9500
+2026-11-13,Standard,85.0,3136
+2026-11-13,Deluxe,75.0,4704
+2026-11-13,Executive Family,70.0,7168
+2026-11-13,Temple-View Suite,75.0,10640
+2026-11-14,Standard,85.0,3136
+2026-11-14,Deluxe,87.5,4704
+2026-11-14,Executive Family,70.0,7168
+2026-11-14,Temple-View Suite,75.0,10640
+2026-11-15,Standard,75.0,3136
+2026-11-15,Deluxe,81.25,4704
+2026-11-15,Executive Family,60.0,7168
+2026-11-15,Temple-View Suite,75.0,10640
+2026-11-16,Standard,65.0,2800
+2026-11-16,Deluxe,75.0,4200
+2026-11-16,Executive Family,60.0,6400
+2026-11-16,Temple-View Suite,50.0,9500
+2026-11-17,Standard,70.0,2800
+2026-11-17,Deluxe,56.25,4200
+2026-11-17,Executive Family,60.0,6400
+2026-11-17,Temple-View Suite,50.0,9500
+2026-11-18,Standard,70.0,2800
+2026-11-18,Deluxe,43.75,4200
+2026-11-18,Executive Family,60.0,6400
+2026-11-18,Temple-View Suite,50.0,9500
+2026-11-19,Standard,55.0,2800
+2026-11-19,Deluxe,50.0,4200
+2026-11-19,Executive Family,50.0,6400
+2026-11-19,Temple-View Suite,50.0,9500
+2026-11-20,Standard,75.0,3136
+2026-11-20,Deluxe,75.0,4704
+2026-11-20,Executive Family,70.0,7168
+2026-11-20,Temple-View Suite,75.0,10640
+2026-11-21,Standard,95.0,3136
+2026-11-21,Deluxe,81.25,4704
+2026-11-21,Executive Family,90.0,7168
+2026-11-21,Temple-View Suite,75.0,10640
+2026-11-22,Standard,90.0,3136
+2026-11-22,Deluxe,75.0,4704
+2026-11-22,Executive Family,70.0,7168
+2026-11-22,Temple-View Suite,75.0,10640
+2026-11-23,Standard,65.0,2800
+2026-11-23,Deluxe,56.25,4200
+2026-11-23,Executive Family,60.0,6400
+2026-11-23,Temple-View Suite,50.0,9500
+2026-11-24,Standard,65.0,2800
+2026-11-24,Deluxe,56.25,4200
+2026-11-24,Executive Family,50.0,6400
+2026-11-24,Temple-View Suite,50.0,9500
+2026-11-25,Standard,65.0,2800
+2026-11-25,Deluxe,56.25,4200
+2026-11-25,Executive Family,50.0,6400
+2026-11-25,Temple-View Suite,50.0,9500
+2026-11-26,Standard,65.0,2800
+2026-11-26,Deluxe,50.0,4200
+2026-11-26,Executive Family,50.0,6400
+2026-11-26,Temple-View Suite,50.0,9500
+2026-11-27,Standard,80.0,3136
+2026-11-27,Deluxe,81.25,4704
+2026-11-27,Executive Family,80.0,7168
+2026-11-27,Temple-View Suite,75.0,10640
+2026-11-28,Standard,80.0,3136
+2026-11-28,Deluxe,75.0,4704
+2026-11-28,Executive Family,80.0,7168
+2026-11-28,Temple-View Suite,75.0,10640
+2026-11-29,Standard,75.0,3136
+2026-11-29,Deluxe,81.25,4704
+2026-11-29,Executive Family,80.0,7168
+2026-11-29,Temple-View Suite,75.0,10640
+2026-11-30,Standard,60.0,2800
+2026-11-30,Deluxe,62.5,4200
+2026-11-30,Executive Family,60.0,6400
+2026-11-30,Temple-View Suite,50.0,9500
+2026-12-01,Standard,55.0,2800
+2026-12-01,Deluxe,43.75,4200
+2026-12-01,Executive Family,50.0,6400
+2026-12-01,Temple-View Suite,50.0,9500
+2026-12-02,Standard,65.0,2800
+2026-12-02,Deluxe,56.25,4200
+2026-12-02,Executive Family,60.0,6400
+2026-12-02,Temple-View Suite,50.0,9500
+2026-12-03,Standard,55.0,2800
+2026-12-03,Deluxe,62.5,4200
+2026-12-03,Executive Family,50.0,6400
+2026-12-03,Temple-View Suite,50.0,9500
+2026-12-04,Standard,85.0,3136
+2026-12-04,Deluxe,81.25,4704
+2026-12-04,Executive Family,70.0,7168
+2026-12-04,Temple-View Suite,75.0,10640
+2026-12-05,Standard,80.0,3136
+2026-12-05,Deluxe,75.0,4704
+2026-12-05,Executive Family,60.0,7168
+2026-12-05,Temple-View Suite,75.0,10640
+2026-12-06,Standard,85.0,3136
+2026-12-06,Deluxe,81.25,4704
+2026-12-06,Executive Family,80.0,7168
+2026-12-06,Temple-View Suite,50.0,10640
+2026-12-07,Standard,70.0,2800
+2026-12-07,Deluxe,68.75,4200
+2026-12-07,Executive Family,50.0,6400
+2026-12-07,Temple-View Suite,50.0,9500
+2026-12-08,Standard,55.0,2800
+2026-12-08,Deluxe,50.0,4200
+2026-12-08,Executive Family,50.0,6400
+2026-12-08,Temple-View Suite,75.0,9500
+2026-12-09,Standard,65.0,2800
+2026-12-09,Deluxe,56.25,4200
+2026-12-09,Executive Family,60.0,6400
+2026-12-09,Temple-View Suite,50.0,9500
+2026-12-10,Standard,70.0,2800
+2026-12-10,Deluxe,68.75,4200
+2026-12-10,Executive Family,60.0,6400
+2026-12-10,Temple-View Suite,50.0,9500
+2026-12-11,Standard,90.0,3136
+2026-12-11,Deluxe,81.25,4704
+2026-12-11,Executive Family,80.0,7168
+2026-12-11,Temple-View Suite,75.0,10640
+2026-12-12,Standard,85.0,3136
+2026-12-12,Deluxe,75.0,4704
+2026-12-12,Executive Family,90.0,7168
+2026-12-12,Temple-View Suite,75.0,10640
+2026-12-13,Standard,85.0,3136
+2026-12-13,Deluxe,81.25,4704
+2026-12-13,Executive Family,80.0,7168
+2026-12-13,Temple-View Suite,75.0,10640
+2026-12-14,Standard,65.0,2800
+2026-12-14,Deluxe,56.25,4200
+2026-12-14,Executive Family,50.0,6400
+2026-12-14,Temple-View Suite,50.0,9500
+2026-12-15,Standard,60.0,2800
+2026-12-15,Deluxe,62.5,4200
+2026-12-15,Executive Family,50.0,6400
+2026-12-15,Temple-View Suite,50.0,9500
+2026-12-16,Standard,60.0,2800
+2026-12-16,Deluxe,62.5,4200
+2026-12-16,Executive Family,60.0,6400
+2026-12-16,Temple-View Suite,75.0,9500
+2026-12-17,Standard,50.0,2800
+2026-12-17,Deluxe,56.25,4200
+2026-12-17,Executive Family,60.0,6400
+2026-12-17,Temple-View Suite,50.0,9500
+2026-12-18,Standard,95.0,3136
+2026-12-18,Deluxe,75.0,4704
+2026-12-18,Executive Family,70.0,7168
+2026-12-18,Temple-View Suite,75.0,10640
+2026-12-19,Standard,65.0,3136
+2026-12-19,Deluxe,81.25,4704
+2026-12-19,Executive Family,70.0,7168
+2026-12-19,Temple-View Suite,75.0,10640
+2026-12-20,Standard,85.0,3136
+2026-12-20,Deluxe,81.25,4704
+2026-12-20,Executive Family,80.0,7168
+2026-12-20,Temple-View Suite,75.0,10640
+2026-12-21,Standard,60.0,2800
+2026-12-21,Deluxe,56.25,4200
+2026-12-21,Executive Family,60.0,6400
+2026-12-21,Temple-View Suite,50.0,9500
+2026-12-22,Standard,65.0,2800
+2026-12-22,Deluxe,31.25,4200
+2026-12-22,Executive Family,60.0,6400
+2026-12-22,Temple-View Suite,50.0,9500
+2026-12-23,Standard,60.0,2800
+2026-12-23,Deluxe,56.25,4200
+2026-12-23,Executive Family,60.0,6400
+2026-12-23,Temple-View Suite,25.0,9500
+2026-12-24,Standard,85.0,2800
+2026-12-24,Deluxe,68.75,4200
+2026-12-24,Executive Family,60.0,6400
+2026-12-24,Temple-View Suite,75.0,9500
+2026-12-25,Standard,85.0,3136
+2026-12-25,Deluxe,75.0,4704
+2026-12-25,Executive Family,80.0,7168
+2026-12-25,Temple-View Suite,50.0,10640
+2026-12-26,Standard,85.0,3136
+2026-12-26,Deluxe,87.5,4704
+2026-12-26,Executive Family,80.0,7168
+2026-12-26,Temple-View Suite,50.0,10640
+2026-12-27,Standard,85.0,3136
+2026-12-27,Deluxe,75.0,4704
+2026-12-27,Executive Family,70.0,7168
+2026-12-27,Temple-View Suite,50.0,10640
+2026-12-28,Standard,55.0,2800
+2026-12-28,Deluxe,56.25,4200
+2026-12-28,Executive Family,60.0,6400
+2026-12-28,Temple-View Suite,75.0,9500
+2026-12-29,Standard,70.0,2800
+2026-12-29,Deluxe,50.0,4200
+2026-12-29,Executive Family,50.0,6400
+2026-12-29,Temple-View Suite,50.0,9500

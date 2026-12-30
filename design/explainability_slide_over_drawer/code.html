@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explainability Slide-Over Drawer — Tirupati RevAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surge': '#047857',
+        'on-surge': '#FFFFFF',
+        'surge-container': '#D1FAE5',
+        'on-surge-container': '#064E3B',
+        'discount': '#B45309',
+        'on-discount': '#FFFFFF',
+        'discount-container': '#FEF3C7',
+        'on-discount-container': '#78350F',
+        'discount-cyan': '#0E7490',
+        'on-discount-cyan': '#FFFFFF',
+        'discount-cyan-container': '#CFFAFE',
+        'on-discount-cyan-container': '#164E63',
+        'obsidian': '#111317',
+        'on-obsidian': '#FFFFFF',
+        'iridescent-blue': '#E0E7FF',
+        'iridescent-rose': '#FCE7F3',
+        'light-primary': '#131B2E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#111317',
+        'light-on-primary-container': '#F8FAFC',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-tertiary': '#0E7490',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0F2FE',
+        'light-on-tertiary-container': '#0C4A6E',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F4F2',
+        'light-on-background': '#111317',
+        'light-surface': '#F4F4F2',
+        'light-surface-dim': '#E5E5E1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9F8',
+        'light-surface-container': '#F0F0ED',
+        'light-surface-container-high': '#E8E8E4',
+        'light-surface-container-highest': '#DFDFDA',
+        'light-on-surface': '#111317',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#111317',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#BEC6E0',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#BEC6E0',
+        'dark-on-primary': '#131B2E',
+        'dark-primary-container': '#1E293B',
+        'dark-on-primary-container': '#F8FAFC',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#334155',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#38BDF8',
+        'dark-on-tertiary': '#082F49',
+        'dark-tertiary-container': '#0C4A6E',
+        'dark-on-tertiary-container': '#E0F2FE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1115',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F1115',
+        'dark-surface-dim': '#0B0D10',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#0B0D10',
+        'dark-surface-container-low': '#161920',
+        'dark-surface-container': '#1C2029',
+        'dark-surface-container-high': '#262B36',
+        'dark-surface-container-highest': '#323846',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#9FACBF',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F1F5F9',
+        'dark-inverse-on-surface': '#111317',
+        'dark-inverse-primary': '#131B2E',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased relative overflow-x-hidden">
+  <div class="min-h-[1024px] flex relative p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Floating Liquid-Glass Island Sidebar (Identical Shell) -->
+    <aside aria-label="Primary navigation" class="w-[72px] shrink-0 rounded-2xl bg-light-surface-container-lowest/80 backdrop-blur-2xl border border-light-outline-variant/60 ring-1 ring-inset ring-light-surface-container-lowest/90 shadow-md flex flex-col items-center justify-between py-gutter-lg z-10">
+      <div class="flex flex-col items-center gap-gutter-xl">
+        <a href="../executive-overview/ExecutiveOverview.html" aria-label="Tirupati RevAI Home" class="w-10 h-10 rounded-xl bg-obsidian text-on-obsidian flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+        </a>
+        <nav class="flex flex-col items-center gap-gutter-sm">
+          <a href="../executive-overview/ExecutiveOverview.html" title="Executive Overview" aria-label="Executive Overview" class="w-11 h-11 rounded-full text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          </a>
+          <a href="../admin-control-center/AdminControlCenter.html" title="Admin Control Center (/admin)" aria-label="Admin Control Center" class="w-11 h-11 rounded-full text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+          </a>
+          <a href="../checkin-calendar/CheckInCalendar.html" title="Check-In Calendar (/admin/check-in)" aria-label="Check-In Calendar" class="w-11 h-11 rounded-full text-light-on-surface-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+          </a>
+          <a href="../explainability-drawer/ExplainabilityDrawer.html" title="Audit Log &amp; Explainability" aria-label="Audit Log" aria-current="page" class="w-11 h-11 rounded-full bg-obsidian text-on-obsidian flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          </a>
+        </nav>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-light-surface-container-high border border-light-outline-variant/70 flex items-center justify-center font-label text-label-sm text-light-on-surface">
+        <span data-design-text-token="label-sm">TR</span>
+      </div>
+    </aside>
+
+    <!-- Background Dimmed Admin Context -->
+    <main aria-hidden="true" class="flex-1 min-w-0 p-gutter-xl opacity-45 pointer-events-none select-none">
+      <h1 class="font-headline text-headline-lg text-light-on-surface">Admin Control Center</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant mb-gutter-lg">/admin · 30-Day Dynamic Pricing Table</p>
+      <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-gutter-lg space-y-4">
+        <div class="flex justify-between py-2 border-b border-light-outline-variant/40 font-mono text-mono-md">
+          <span>Sat, 10 Oct · Brahmotsavam</span>
+          <span>94% Occ · ₹5,230</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-light-outline-variant/40 font-mono text-mono-md">
+          <span>Sun, 11 Oct · Summer Weekend</span>
+          <span>88% Occ · ₹5,050</span>
+        </div>
+        <div class="flex justify-between py-2 font-mono text-mono-md">
+          <span>Tue, 13 Oct · Monsoon Trough</span>
+          <span>54% Occ · ₹3,440</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Backdrop Scrim -->
+    <div class="fixed inset-0 bg-light-scrim/20 backdrop-blur-sm z-20" aria-hidden="true"></div>
+
+    <!-- Explainability Slide-Over Drawer -->
+    <section role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="fixed top-4 right-4 bottom-4 w-full max-w-lg z-30 rounded-2xl bg-light-surface-container-lowest/75 backdrop-blur-2xl border border-light-surface-container-lowest/90 ring-1 ring-light-outline-variant/40 shadow-xl flex flex-col justify-between overflow-hidden">
+      <!-- Drawer Header -->
+      <header class="p-gutter-lg border-b border-light-outline-variant/50 flex items-start justify-between gap-gutter-md">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">AI Rate Explainability</span>
+          <h2 id="drawer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mt-gutter-xs">Sat, 10 Oct · Deluxe Room</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Base ₹4,200 → AI Suggested <span class="font-mono font-semibold text-light-on-surface tabular-nums">₹5,230</span></p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surge-container text-on-surge-container font-mono text-mono-sm tabular-nums">↑ +24.5%</span>
+          <a href="../admin-control-center/AdminControlCenter.html" aria-label="Close drawer" class="w-9 h-9 rounded-full bg-light-surface-container-low border border-light-outline-variant/70 text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Drawer Body -->
+      <div class="p-gutter-lg flex-1 overflow-y-auto flex flex-col gap-gutter-lg">
+        <!-- Upward vs. Downward Net Pressure Summary Bar -->
+        <div class="p-gutter-md rounded-xl bg-light-surface-container-low/80 border border-light-outline-variant/50 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Upward vs. Downward Net Pressure</span>
+            <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surge-container text-on-surge-container font-mono text-mono-sm tabular-nums">Net Delta: +24.5%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden flex">
+            <div class="h-full bg-surge" style="width: 82%;"></div>
+            <div class="h-full bg-discount" style="width: 18%;"></div>
+          </div>
+          <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+            <span class="text-surge">Upward Drivers: +47.0%</span>
+            <span class="text-discount">Downward Drivers: -5.0%</span>
+          </div>
+          <div class="pt-gutter-xs border-t border-light-outline-variant/40 flex items-center gap-gutter-xs">
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-discount-container text-on-discount-container font-label text-label-sm">Conflict Override: Event boost damped: actual pickup behind expected curve</span>
+          </div>
+        </div>
+
+        <!-- High-Demand Driver Breakdown -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Peak Demand Driver Breakdown</h3>
+          <div class="flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low/80 border border-light-outline-variant/50">
+            <!-- Driver 1 -->
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Brahmotsavam Festival</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-surge tabular-nums">+25.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-surge rounded-full" style="width: 78%;"></div>
+              </div>
+            </div>
+            <!-- Driver 2 -->
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Saturday Rush</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-surge tabular-nums">+12.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-surge rounded-full" style="width: 42%;"></div>
+              </div>
+            </div>
+            <!-- Driver 3 -->
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Occupancy &gt;90% Scarcity</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-surge tabular-nums">+10.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-surge rounded-full" style="width: 34%;"></div>
+              </div>
+            </div>
+            <!-- Driver 4 (Negative) -->
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Competitor Undercut (Marasa)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-discount tabular-nums">-5.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-discount rounded-full" style="width: 18%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low-Demand Comparison Example -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Low-Demand Example (Monsoon Trough)</h3>
+            <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-discount-cyan-container text-on-discount-cyan-container font-mono text-mono-sm tabular-nums">↓ -9.0%</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low/80 border border-light-outline-variant/50">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tue, 14 Jul · Standard Room (₹3,200 → ₹2,910)</p>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Monsoon Trough</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-discount tabular-nums">-14.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-discount rounded-full" style="width: 48%;"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-body text-body-sm">
+                <span data-design-text-token="body-sm" class="text-light-on-surface">Floor Guardrail Protection</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-discount-cyan tabular-nums">+5.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-discount-cyan rounded-full" style="width: 20%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <footer class="p-gutter-lg border-t border-light-outline-variant/50 flex items-center justify-between gap-gutter-md bg-light-surface-container-low/50">
+        <a href="../admin-control-center/AdminControlCenter.html" class="px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Lock Current Rate</span>
+        </a>
+        <a href="../admin-control-center/AdminControlCenter.html" class="px-gutter-lg py-gutter-sm rounded-full bg-obsidian text-on-obsidian font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Apply AI Rate (₹5,230)</span>
+        </a>
+      </footer>
+    </section>
+  </div>
+
+
+</body></html>
