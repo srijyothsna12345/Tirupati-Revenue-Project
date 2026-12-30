@@ -29,7 +29,16 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 
 ### Current build status
 
-The repository contains the offline demo, Stitch exports under `design/`, synthetic history, a trained model with evaluation metrics and a forecast dry run. The applied Supabase migrations seed four room tiers and support quotes, transactional booking, cancellation and inventory audit records. When Supabase is configured, the forecast API refreshes recommendations from current bookings and pickup on each request. Automated rate publication, Realtime and the connected React app are pending. The release gates below define how to verify the remaining work.
+**Current phase:** Phase 2 — API and persistence.
+
+| Phase | Implemented and verified | Still open |
+|---|---|---|
+| 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
+| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms, quote version checks, transactional booking and cancellation, nightly rate snapshots, and inventory audit records. With Supabase configured, pricing requests recalculate recommendations from current bookings and pickup. Live SQL checks and FastAPI tests with mocked Supabase responses passed. | Verify FastAPI against Supabase using server credentials. Add rate publication, Realtime, the remaining admin APIs, and a concurrent last-room test. |
+| 3 — Connected interface | Offline demo and Stitch exports under `design/` are available as references. | Build the React guest and admin routes and connect them to FastAPI. |
+| 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
+
+**Next implementation step:** Publish versioned rate recommendations to unlocked dates and audit each published change. Use the Phase 2 gate to verify a rate change after booking and cancellation.
 
 ### Suggested repository
 

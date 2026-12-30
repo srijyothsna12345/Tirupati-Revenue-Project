@@ -76,3 +76,13 @@ Quotes initialize missing stay dates at base rate. Confirmation and cancellation
 With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. The recommendation refreshes on the next request using current occupancy, pickup over the previous hour and the synthetic booking curve. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
 
 Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automated rate publication, Realtime and the React client remain pending.
+
+## Review changes
+
+Open a pull request from a topic branch into `main` for each development change. Run the unit tests above and, after installing the backend dependencies, run the connected pricing regression checks.
+
+~~~powershell
+python -m unittest discover -s backend/integration -v
+~~~
+
+The regression checks use the included model and a simulated inventory snapshot without Supabase credentials.
