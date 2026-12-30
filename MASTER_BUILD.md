@@ -272,7 +272,7 @@ Co-Pilot can publish one current recommendation or lock a tier/date through the 
 
 ### Phase 3 — Connected interface
 
-The first React slice shares the FastAPI/Supabase state across `/book` and `/admin`. It refreshes from the API every five seconds and after local actions. The guest endpoint returns availability and published rates. Rate and booking writes use typed JSON and database version checks. This local demo still needs authentication and authorization before any public deployment.
+The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, individual rate controls, explainability, and guest booking flow are connected. Calendar arrivals, bookings and audit listings, and the remaining admin workflows still need backend integration. This local demo needs authentication and authorization before public deployment.
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
 - [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.
