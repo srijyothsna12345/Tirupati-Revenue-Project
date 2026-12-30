@@ -4,7 +4,7 @@
 
 Build an interview-ready hotel revenue engine that forecasts demand, recommends nightly prices, explains each decision, and shows the projected difference from static pricing. Target a 2–3 day prototype. Keep the location profile configurable.
 
-## Architect upgrades & refinements
+## Architect Upgrades & Refinements
 
 - Preserve the existing offline demo as a working reference. Build the connected application alongside it.
 - Separate recommended, published and booked rates. A model update must never change an existing guest's bill.
@@ -26,6 +26,10 @@ The existing index.html uses browser storage, ridge regression, hash routes and 
 | Testing | pytest, API integration tests, Playwright |
 
 Keep this a private simulation using fictional guests. Exclude payment processing, production authentication, billing and external booking channels. Bind the API locally. Keep privileged Supabase credentials on the server. Require access controls before any public deployment.
+
+### Current build status
+
+The repository contains the offline demo, Stitch exports under `design/`, synthetic history, a trained model with evaluation metrics, a forecast dry run and the read-only Phase 2 API. The applied core migration creates seven tables and seeds the four room tiers. The API still reads local fixtures. Transactional booking, cancellation, Realtime and the connected React app are pending. Treat the release gates below as acceptance criteria for the remaining work.
 
 ### Suggested repository
 
@@ -61,6 +65,8 @@ Create a reproducible dependency lock for both applications. Include setup comma
 
 Compute today and lead time using Asia/Kolkata on the server. Store instants as timestamptz and local stay dates as DATE. Send ISO dates and an explicit IST business date to the client. Refresh the horizon at IST midnight. Forecast today through today + 29 inclusive. Checkout may be today + 30. A stay occupies [check_in, check_out).
 
+In React, use the API's business date for availability and lead days. Display timestamps with `Intl.DateTimeFormat` and `timeZone: "Asia/Kolkata"`. Treat date-picker values as calendar dates. Compute lead days as the difference between the stay date and the IST business date.
+
 | Tier | Base ₹ | Floor ₹ | Ceiling ₹ | Rooms | Included / max guests | Extra ₹ per person per night | Cancellation estimate |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Standard | 2,800 | 1,950 | 5,600 | 20 | 2 / 3 | 600 | 8% |
@@ -89,10 +95,14 @@ Generate 24 months of seeded daily data for every tier. Keep calendar inputs in 
 
 - Model Friday–Sunday pilgrim peaks, April–June school holiday weekends, quieter mid-January and February weekdays, and monsoon dips.
 - Include Brahmotsavam, Vaikunta Ekadashi, Ratha Saptami, Sankranti, Ugadi, Dussehra and Diwali. Model long weekends around Republic Day, Independence Day and Gandhi Jayanti.
-- Include darshan_release_window for the simulated ₹300 Special Entry Darshan release about three months ahead, muhurtham_flag, school_exam_trough, weather_disruption_index in [0,1] and transport_arrival_proxy in [0.8,1.4].
+- Use `darshan_release_window` to raise booking velocity around the simulated TTD ₹300 Special Entry Darshan quota release about three months before travel.
+- Use `muhurtham_flag` for wedding demand concentrated in Executive Family and Deluxe. Apply `school_exam_trough` to family leisure demand on weekdays during the late-February and March exam window.
+- Use `weather_disruption_index` from 0 to 1 to suppress walk-ins during severe weather. Use `transport_arrival_proxy` from 0.8 to 1.4 to model arrivals through Renigunta Junction and Tirupati Airport.
 - Generate booking snapshots by lead time, rate offers, competitor prices, cancellations and net pickup. Store the data seed and business date.
 
 ### Forecast contract
+
+XGBoost fits nonlinear interactions among festivals, weekends, lead time, pickup and competitor rates in a tabular model. Prophet is designed primarily for additive trend and seasonality. Use TreeSHAP to attribute each prediction to the inputs available at forecast time.
 
 1. Predict final occupied rooms per tier and stay date at a reference rate. Treat observed occupied rooms as a capacity-limited proxy for demand. Keep uncapped synthetic demand separate for evaluation.
 2. Use only features available at prediction time. Include calendar, tier, lead time, current pickup, booking pace, rate relative to base and market signals where available. Never supply realized final occupancy as an input to its own prediction.
@@ -213,7 +223,7 @@ Flash rush adds ceil(25% × confirmed bookings), capped by availability. For a z
 
 ## 7. Screens and visual handoff
 
-Use code.html and screen.png in the supplied Stitch archive as visual references. Preserve the soft gradient background, glass panels, restrained typography, pill controls, dark active states and green indicators. Reuse the seven supplied guest images locally. Replace every placeholder with API data.
+Use `code.html` and `screen.png` from `stitch_ai_hotel_revenue_dashboard.zip`, already extracted under `design/`, as the React and Tailwind visual reference. Carry over the Opaline and Talmo liquid-glass styling, including soft gradients, translucent panels, pill controls, dark active states and green indicators. Reuse the seven local guest images and populate the screens from FastAPI and Supabase.
 
 | Stitch folder | Route or component | Required behavior |
 |---|---|---|
@@ -251,7 +261,7 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 
 ### Phase 2 — API and persistence
 
-- [ ] Apply migrations and seed demo data idempotently. Configure Realtime and audit protections.
+- [ ] Apply migrations and add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Configure Realtime and audit protections.
 - [ ] Implement the API contract, import validation and model promotion.
 - [ ] Race two requests for the final room. Verify exactly one succeeds. Retry both booking and cancellation safely.
 
@@ -268,7 +278,7 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 ### Phase 4 — Integration and presentation
 
 - [ ] Test cold start from a clean checkout using only README instructions.
-- [ ] Test reset, rush, Undo conflicts, malformed CSV, failed training and reconnect.
+- [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.
 - [ ] Deliver source, migrations, sample CSV, model reproduction steps, test results and a one-page README with formulas and demo script.
 
 **Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
