@@ -6,9 +6,10 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.services.pricing import TIERS
@@ -22,8 +23,32 @@ app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
 app.include_router(bookings_router)
 
 
+@app.middleware("http")
+async def protect_demo_api(request: Request, call_next):
+    if request.url.path.startswith("/api/") and request.method in {"POST", "PATCH", "PUT", "DELETE"}:
+        origin = request.headers.get("origin")
+        authority = f"{request.url.scheme}://{request.headers.get('host')}"
+        if (origin is not None and origin != authority
+                or request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}):
+            return JSONResponse({"detail": "Cross-origin write rejected."}, status_code=403)
+        has_body = request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
+        media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if has_body and media_type != "application/json":
+            return JSONResponse({"detail": "Use application/json."}, status_code=415)
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+
 class PricingRowRequest(BaseModel):
-    tier: str
+    model_config = ConfigDict(extra="forbid")
+
+    tier: str = Field(min_length=1, max_length=40)
     stay_date: date
     version: int | None = Field(ge=1, strict=True)
 
@@ -66,6 +91,19 @@ def health():
 @app.get("/api/pricing")
 def pricing():
     return current_forecast()
+
+
+@app.get("/api/availability", tags=["Bookings"])
+def availability():
+    source = current_forecast()
+    return {
+        "as_of": source["as_of"],
+        "inventory_source": source["inventory_source"],
+        "rows": [
+            {key: row[key] for key in ("tier", "date", "available", "live_rate")}
+            for row in source["rows"]
+        ],
+    }
 
 
 @app.post("/api/pricing/apply", tags=["Pricing"])
