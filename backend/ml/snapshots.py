@@ -30,7 +30,7 @@ def signals(stay, lead, tier_index, booked):
     }
 
 
-def snapshots(as_of, seed=42):
+def snapshots(as_of, seed=42, leads=LEADS):
     rng = Random(seed)
     for offset in range(730, 0, -1):
         stay = as_of - timedelta(days=offset)
@@ -42,7 +42,7 @@ def snapshots(as_of, seed=42):
                       - .025*index + rng.gauss(0, .09))
             sold = round(tier.rooms * max(0, min(1, demand)))
             pickup_bias = rng.uniform(-.07, .07)
-            for lead in LEADS:
+            for lead in leads:
                 pace = .78 * (1 - lead/36) + pickup_bias
                 booked = min(sold, max(0, round(sold * pace)))
                 yield {"date": stay.isoformat(), **signals(stay, lead, index, booked),
