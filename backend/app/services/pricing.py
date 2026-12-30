@@ -56,6 +56,11 @@ class PricingSnapshot:
     competitor_rate: int | None = None
     lower_tier_occ: float = 0
     event_forecast_lift: float = 0
+    expected_booked_rooms: float = 0
+    net_pickup_24h: int = 0
+    net_pickup_7d: int = 0
+    normal_pickup_24h: float = 0
+    normal_pickup_7d: float = 0
 
 
 def recommend(tier: Tier, snapshot: PricingSnapshot) -> tuple[int, dict[str, int]]:
@@ -63,6 +68,15 @@ def recommend(tier: Tier, snapshot: PricingSnapshot) -> tuple[int, dict[str, int
     _, occupancy = inventory(tier, snapshot.booked)
     gap = occupancy - snapshot.expected_occ
     speed = snapshot.net_pickup / max(snapshot.normal_pickup, .25)
+    hourly_rush = speed >= 2 and snapshot.net_pickup >= 2
+    early_rush = (
+        snapshot.lead_days >= 20
+        and snapshot.booked - snapshot.expected_booked_rooms >= 2
+        and (
+            snapshot.net_pickup_24h >= max(3, 2 * snapshot.normal_pickup_24h)
+            or snapshot.net_pickup_7d >= max(5, 2 * snapshot.normal_pickup_7d)
+        )
+    )
     competitor = snapshot.competitor_rate
     market = 0 if competitor is None else .5 * (competitor / tier.base - 1)
     spill = 0 if snapshot.lower_tier_occ < .9 else (
@@ -76,7 +90,8 @@ def recommend(tier: Tier, snapshot: PricingSnapshot) -> tuple[int, dict[str, int
         "forecast": .30 * (snapshot.forecast_occ - .65),
         "spillover": spill,
         "competitor": max(-.15, min(.15, market)),
-        "velocity": .10 if speed >= 2 and snapshot.net_pickup >= 2 else 0,
+        "velocity": .10 if hourly_rush else 0,
+        "early_pickup": .07 if early_rush and not hourly_rush else 0,
         "damping": -.75 * .30 * max(0, snapshot.event_forecast_lift) if gap < -.20 else 0,
         "late_shortfall": late,
     }

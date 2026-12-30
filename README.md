@@ -73,6 +73,6 @@ The [booking migration](supabase/migrations/20261230105422_booking_transactions.
 
 Quotes initialize missing stay dates at base rate. Confirmation and cancellation update inventory and append nightly audit records in Supabase.
 
-With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. The recommendation refreshes on the next request using current occupancy, pickup over the previous hour and the synthetic booking curve. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
+With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. Recommendations use net pickup over one hour, 24 hours and seven days, along with a synthetic baseline for the same tier, weekday and lead time. For stays at least 20 days away, an early-rush adjustment can raise the recommendation when both on-the-books rooms and pickup are ahead of pace. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
 
 Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automated rate publication, Realtime and the React client remain pending.
