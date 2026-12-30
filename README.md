@@ -95,7 +95,9 @@ The loopback demo uses typed JSON requests, a trusted host list, cross-origin wr
 
 To run the API boundary checks, install `httpx==0.28.1` in the development environment and run `python -m unittest discover -s backend/integration -v`.
 
-The React screens compile the checked-in Stitch export under `design/`: Executive Overview at `/`, Admin Control Center at `/admin`, Check-In & Arrival Calendar at `/admin/check-in`, Guest Booking Simulator at `/book`, and AI Rate Explainability at `/admin/explainability`. The browser loads the design fonts and photos locally. Prototype scripts and inline event handlers are excluded from the build. React handles navigation and actions, with prices and availability coming from FastAPI.
+The React screens compile the checked-in Stitch export under `design/`: Executive Overview at `/`, Admin Control Center at `/admin`, Check-In & Arrival Calendar at `/admin/check-in`, Guest Booking Simulator at `/book`, and AI Rate Explainability at `/admin/explainability`. The browser loads the design fonts and photos locally. Prototype scripts and inline event handlers are excluded from the build. The original chart supports pointer and keyboard inspection, and the drawer and guest gallery retain their original section and caption layouts. Live dates, rates, fees, and recommendations replace the screenshot's sample data.
+
+From `frontend/`, run `node --test tests/stitch-templates.test.js` to verify the Stitch chart, drawer, and gallery structure and confirm that prototype scripts and event handlers stay out of the compiled screens.
 
 The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
 
