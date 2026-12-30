@@ -262,6 +262,8 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 
 ### Phase 2 — API and persistence
 
+Co-Pilot can publish one current recommendation or lock a tier/date through the API. Each action checks the pricing row version, and each actual change writes an audit entry in the same transaction. New quotes use the published rate. Auto-Pilot, Sync All, and Realtime are pending.
+
 - [ ] Apply migrations and add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Configure Realtime and audit protections.
 - [ ] Implement the API contract, import validation and model promotion.
 - [ ] Race two requests for the final room. Verify exactly one succeeds. Retry both booking and cancellation safely.

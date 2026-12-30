@@ -1,13 +1,14 @@
 ﻿"""Local HTTP interface for the trained Tirupati forecast."""
 import csv
 import io
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.services.pricing import TIERS
@@ -19,6 +20,20 @@ MODEL = ROOT / "fixtures" / "model"
 IST = ZoneInfo("Asia/Kolkata")
 app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
 app.include_router(bookings_router)
+
+
+class PricingRowRequest(BaseModel):
+    tier: str
+    stay_date: date
+    version: int | None = Field(ge=1, strict=True)
+
+
+class ApplyPricingRequest(PricingRowRequest):
+    recommended_rate: int = Field(gt=0, strict=True)
+
+
+class LockPricingRequest(PricingRowRequest):
+    locked: bool = Field(strict=True)
 
 
 @lru_cache(maxsize=1)
@@ -51,6 +66,36 @@ def health():
 @app.get("/api/pricing")
 def pricing():
     return current_forecast()
+
+
+@app.post("/api/pricing/apply", tags=["Pricing"])
+def apply_price(request: ApplyPricingRequest):
+    if request.tier not in TIERS:
+        raise HTTPException(422, "Unknown room tier.")
+    source = current_forecast()
+    if source["inventory_source"] != "supabase":
+        raise HTTPException(503, "Configure Supabase to publish rates.")
+    stay_date = request.stay_date.isoformat()
+    row = next((item for item in source["rows"]
+                if item["tier"] == request.tier and item["date"] == stay_date), None)
+    if row is None:
+        raise HTTPException(422, "Select a date within the current IST pricing window.")
+    if row["locked"]:
+        raise HTTPException(409, "The selected date is locked.")
+    if (request.version, request.recommended_rate) != (row["version"], row["recommended_rate"]):
+        raise HTTPException(409, "The recommendation changed. Refresh pricing and try again.")
+    return supabase_rpc("update_published_price", {
+        "p_tier": request.tier, "p_stay_date": stay_date, "p_version": request.version,
+        "p_rate": row["recommended_rate"], "p_drivers": row["adjustments_inr"],
+    })
+
+
+@app.patch("/api/pricing/lock", tags=["Pricing"])
+def lock_price(request: LockPricingRequest):
+    return supabase_rpc("update_published_price", {
+        "p_tier": request.tier, "p_stay_date": request.stay_date.isoformat(),
+        "p_version": request.version, "p_locked": request.locked,
+    })
 
 
 @app.get("/api/overview")
