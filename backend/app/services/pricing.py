@@ -53,9 +53,10 @@ class PricingSnapshot:
     lead_days: int
     net_pickup: int = 0
     normal_pickup: float = 0
-    competitor_rate: int | None = None
+    competitor_rate: float | None = None
     lower_tier_occ: float = 0
     event_forecast_lift: float = 0
+    local_event_lift: float = 0
     expected_booked_rooms: float = 0
     net_pickup_24h: int = 0
     net_pickup_7d: int = 0
@@ -87,7 +88,8 @@ def recommend(tier: Tier, snapshot: PricingSnapshot) -> tuple[int, dict[str, int
     )
     effects = {
         "occupancy": .40 * (occupancy ** 1.8 - .60 ** 1.8),
-        "forecast": .30 * (snapshot.forecast_occ - .65),
+        "forecast": .30 * (snapshot.forecast_occ - snapshot.local_event_lift - .65),
+        "local_event": .30 * snapshot.local_event_lift,
         "spillover": spill,
         "competitor": max(-.15, min(.15, market)),
         "velocity": .10 if hourly_rush else 0,
