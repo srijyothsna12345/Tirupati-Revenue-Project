@@ -15,8 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.routes.market import router as market_router
+from backend.app.routes.models import active_model, router as model_router
 from backend.app.services.pricing import TIERS, automatic_rate
 from backend.app.services.supabase import supabase_configured, supabase_rpc
+from backend.ml.history import MAX_BYTES
 from backend.scripts.dry_run import forecast
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +27,7 @@ IST = ZoneInfo("Asia/Kolkata")
 app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
 app.include_router(bookings_router)
 app.include_router(market_router)
+app.include_router(model_router)
 
 
 @app.middleware("http")
@@ -37,7 +40,15 @@ async def protect_demo_api(request: Request, call_next):
             return JSONResponse({"detail": "Cross-origin write rejected."}, status_code=403)
         has_body = request.headers.get("content-length", "0") != "0" or "transfer-encoding" in request.headers
         media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        if has_body and media_type != "application/json":
+        if request.method == "POST" and request.url.path == "/api/upload-csv":
+            size = request.headers.get("content-length", "")
+            if media_type != "multipart/form-data":
+                return JSONResponse({"detail": "Upload a multipart CSV file."}, status_code=415)
+            if not size.isascii() or not size.isdecimal() or "transfer-encoding" in request.headers:
+                return JSONResponse({"detail": "The upload requires a content length."}, status_code=411)
+            if len(size) > 10 or int(size) > MAX_BYTES + 64 * 1024:
+                return JSONResponse({"detail": "Upload a CSV of at most 2 MiB."}, status_code=413)
+        elif has_body and media_type != "application/json":
             return JSONResponse({"detail": "Use application/json."}, status_code=415)
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
@@ -72,30 +83,32 @@ class SyncPricingRequest(BaseModel):
 
 
 @lru_cache(maxsize=1)
-def forecast_for_day(day):
-    return forecast(day, MODEL)
+def forecast_for_day(day, directory):
+    return forecast(day, directory)
 
 
 def current_forecast():
-    if not all((MODEL / name).is_file() for name in ("metrics.json", "model.json")):
+    directory = active_model(MODEL)
+    if not all((directory / name).is_file() for name in ("metrics.json", "model.json")):
         raise HTTPException(503, "Train the forecast model before starting the API.")
     day = datetime.now(IST).date()
     if not supabase_configured():
-        return forecast_for_day(day)
+        return forecast_for_day(day, directory)
     snapshot = supabase_rpc("pricing_snapshot", {"p_business_date": day.isoformat()})
     expected = {((day + timedelta(days=offset)).isoformat(), tier)
                 for offset in range(30) for tier in TIERS}
     if (not isinstance(snapshot, list) or len(snapshot) != len(expected)
             or {(row["date"], row["tier"]) for row in snapshot} != expected):
         raise HTTPException(502, "Supabase returned an incomplete pricing snapshot.")
-    return forecast(day, MODEL, snapshot)
+    return forecast(day, directory, snapshot)
 
 
 @app.get("/api/health")
 def health():
     result = current_forecast()
     return {"status": "ready", "as_of": result["as_of"], "timezone": result["timezone"],
-            "mode": "simulation", "inventory_source": result["inventory_source"]}
+            "mode": "simulation", "inventory_source": result["inventory_source"],
+            "model_version": result["model_version"]}
 
 
 @app.get("/api/pricing")

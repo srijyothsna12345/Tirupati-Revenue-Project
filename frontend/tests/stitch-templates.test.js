@@ -59,3 +59,12 @@ test('market editor bindings retain the original competitor names and Add Event 
       'Marasa Sarovar Premiere rate', 'Fortune Select Grand Ridge rate', 'Taj Tirupati rate',
     ]);
 });
+
+test('historical upload keeps the Stitch drop area and sample download placement', () => {
+  const nodes = elements(screens.admin.nodes);
+  const dropzone = nodes.find(node => node.props['data-ui'] === 'csv-dropzone');
+  assert.ok(dropzone.props.className.includes('border-dashed'));
+  assert.ok(JSON.stringify(dropzone).includes('Drop PMS booking export (.csv)'));
+  const download = nodes.find(node => node.props['data-ui'] === 'sample-csv');
+  assert.ok(JSON.stringify(download).includes('Download Sample CSV'));
+});
