@@ -1,7 +1,7 @@
 ﻿"""Local HTTP interface for the trained Tirupati forecast."""
 import csv
 import io
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, Response
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.services.pricing import TIERS
+from backend.app.services.supabase import supabase_configured, supabase_rpc
 from backend.scripts.dry_run import forecast
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,14 +29,23 @@ def forecast_for_day(day):
 def current_forecast():
     if not all((MODEL / name).is_file() for name in ("metrics.json", "model.json")):
         raise HTTPException(503, "Train the forecast model before starting the API.")
-    return forecast_for_day(datetime.now(IST).date())
+    day = datetime.now(IST).date()
+    if not supabase_configured():
+        return forecast_for_day(day)
+    snapshot = supabase_rpc("pricing_snapshot", {"p_business_date": day.isoformat()})
+    expected = {((day + timedelta(days=offset)).isoformat(), tier)
+                for offset in range(30) for tier in TIERS}
+    if (not isinstance(snapshot, list) or len(snapshot) != len(expected)
+            or {(row["date"], row["tier"]) for row in snapshot} != expected):
+        raise HTTPException(502, "Supabase returned an incomplete pricing snapshot.")
+    return forecast(day, MODEL, snapshot)
 
 
 @app.get("/api/health")
 def health():
     result = current_forecast()
     return {"status": "ready", "as_of": result["as_of"], "timezone": result["timezone"],
-            "mode": "simulation"}
+            "mode": "simulation", "inventory_source": result["inventory_source"]}
 
 
 @app.get("/api/pricing")
@@ -49,30 +59,40 @@ def overview(tier: str = "all"):
         raise HTTPException(422, "Unknown room tier.")
     source = current_forecast()
     rows = [r for r in source["rows"] if tier == "all" or r["tier"] == tier]
-    capacity = sum(r["available"] for r in rows)
-    static_rooms = sum(r["forecast_rooms"] for r in rows)
-    static_revenue = sum(r["base_rate"] * r["forecast_rooms"] for r in rows)
+    capacity = sum(row["capacity"] for row in rows)
+    booked = sum(row["booked_rooms"] for row in rows)
+    contracted = sum(row["contracted_room_revenue"] for row in rows)
 
-    def dynamic_rooms(row):
-        rate_ratio = row["recommended_rate"] / row["base_rate"]
-        return min(row["available"], row["forecast_rooms"] * rate_ratio ** -1.2)
+    def project(rate_field):
+        room_nights = booked
+        room_revenue = contracted
+        for row in rows:
+            rate = row[rate_field]
+            demand = max(0, row["forecast_rooms"] - row["booked_rooms"])
+            pickup = min(row["available"], demand * (rate / row["base_rate"]) ** -1.2)
+            room_nights += pickup
+            room_revenue += rate * pickup
+        return room_nights, room_revenue
 
-    occupied = sum(dynamic_rooms(r) for r in rows)
-    revenue = sum(r["recommended_rate"] * dynamic_rooms(r) for r in rows)
+    static_rooms, static_revenue = project("base_rate")
+    occupied, revenue = project("recommended_rate")
     return {"as_of": source["as_of"], "timezone": source["timezone"],
             "tier": tier, "simulation": True, "elasticity": 1.2,
+            "inventory_source": source["inventory_source"],
             "static_revenue": static_revenue, "dynamic_revenue": revenue,
             "uplift": revenue - static_revenue,
             "uplift_pct": 100 * (revenue - static_revenue) / static_revenue if static_revenue else None,
-            "revpar": revenue / capacity, "adr": revenue / occupied if occupied else None,
-            "occupancy": occupied / capacity, "static_occupancy": static_rooms / capacity,
+            "revpar": revenue / capacity if capacity else None, "adr": revenue / occupied if occupied else None,
+            "occupancy": occupied / capacity if capacity else None,
+            "static_occupancy": static_rooms / capacity if capacity else None,
             "rows": rows}
 
 
 @app.get("/api/export.csv")
 def export():
     rows = current_forecast()["rows"]
-    fields = ("date", "tier", "available", "forecast_rooms", "base_rate", "recommended_rate")
+    fields = ("date", "tier", "available", "forecast_rooms", "base_rate", "recommended_rate",
+              "capacity", "booked_rooms", "live_rate", "contracted_room_revenue")
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()

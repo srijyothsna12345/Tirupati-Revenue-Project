@@ -59,9 +59,9 @@ Install the dependencies above and run from the project root.
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-Open http://127.0.0.1:8000/docs to explore health, pricing, tier-filtered overview, forecast export and sample history. The API loads the included model and calculates the horizon with the IST date. The projection assumes empty inventory. No Supabase credentials are required for these endpoints.
+Open http://127.0.0.1:8000/docs to explore health, pricing, tier-filtered overview, forecast export and sample history. The API loads the included model and calculates the horizon with the IST date. In offline mode, the projection assumes empty inventory and runs without Supabase credentials.
 
-The [core migration](supabase/migrations/20261230104435_core.sql) is applied to the AI Hotel Revenue Optimization Supabase project (`ebjmoyktukhjfariugnk`). It creates seven tables with row-level security and seeds four tiers with 50 rooms. The forecast API still uses local fixtures.
+The [core migration](supabase/migrations/20261230104435_core.sql) is applied to the AI Hotel Revenue Optimization Supabase project (`ebjmoyktukhjfariugnk`). It creates seven tables with row-level security and seeds four tiers with 50 rooms.
 
 ## Try connected bookings
 
@@ -71,4 +71,8 @@ The [booking migration](supabase/migrations/20261230105422_booking_transactions.
 2. Call `POST /api/bookings` with the same inputs, the quote's `versions` and `total`, and a new UUID as `request_key`. Retry with the same values if the response is lost. A stale quote or sold-out night returns 409.
 3. Call `POST /api/bookings/{id}/cancel` with the returned booking ID. Retrying cancellation returns the same status without releasing another room.
 
-Quotes initialize missing stay dates at base rate. Confirmation and cancellation update inventory and append nightly audit records in Supabase. Live repricing, Realtime and the React client remain pending.
+Quotes initialize missing stay dates at base rate. Confirmation and cancellation update inventory and append nightly audit records in Supabase.
+
+With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. The recommendation refreshes on the next request using current occupancy, pickup over the previous hour and the synthetic booking curve. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
+
+Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automated rate publication, Realtime and the React client remain pending.
