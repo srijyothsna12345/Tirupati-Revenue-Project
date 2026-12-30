@@ -46,3 +46,16 @@ class DemoBoundaryTests(unittest.TestCase):
         guest = self.client.get("/api/availability").json()["rows"][0]
         self.assertEqual(set(guest), {"tier", "date", "available", "live_rate"})
         self.assertEqual(guest, {key: admin[key] for key in guest})
+
+    @patch("backend.app.main.current_forecast")
+    def test_what_if_previews_revenue_without_changing_current_rates(self, forecast):
+        row = dict(tier="Standard", date="2026-12-30", available=20, capacity=20,
+                   base_rate=2800, recommended_rate=2800, live_rate=2800, forecast_rooms=10,
+                   booked_rooms=0, contracted_room_revenue=0)
+        forecast.return_value = dict(as_of=row["date"], timezone="Asia/Kolkata",
+                                     inventory_source="supabase", rows=[row])
+        preview = self.client.get("/api/overview?event_boost=20").json()
+        self.assertEqual(preview["dynamic_revenue"], 28000)
+        self.assertEqual(preview["scenario"]["uplift"], 5600)
+        self.assertEqual(preview["rows"][0]["live_rate"], 2800)
+        self.assertEqual(self.client.get("/api/overview?event_boost=41").status_code, 422)

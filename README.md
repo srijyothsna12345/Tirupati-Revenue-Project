@@ -94,3 +94,7 @@ Both screens use the same FastAPI origin. They refetch after changes and poll ev
 The loopback demo uses typed JSON requests, a trusted host list, cross-origin write checks, and service-role-only database writes. Keep both servers on loopback. A public deployment requires guest and admin authentication and authorization.
 
 To run the API boundary checks, install `httpx==0.28.1` in the development environment and run `python -m unittest discover -s backend/integration -v`.
+
+The React screens compile the checked-in Stitch export under `design/`: Executive Overview at `/`, Admin Control Center at `/admin`, Check-In & Arrival Calendar at `/admin/check-in`, Guest Booking Simulator at `/book`, and AI Rate Explainability at `/admin/explainability`. The browser loads the design fonts and photos locally. Prototype scripts and inline event handlers are excluded from the build. React handles navigation and actions, with prices and availability coming from FastAPI.
+
+The calendar roster, live bookings and audit tabs, event and competitor editors, bulk pricing, and historical CSV upload still need their backend workflows. The guest name and phone fields are visual demo fields and are not sent to the booking API.

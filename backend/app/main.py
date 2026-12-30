@@ -1,12 +1,14 @@
 ﻿"""Local HTTP interface for the trained Tirupati forecast."""
 import csv
 import io
+from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -90,7 +92,8 @@ def health():
 
 @app.get("/api/pricing")
 def pricing():
-    return current_forecast()
+    source = current_forecast()
+    return {**source, "room_tiers": {name: asdict(tier) for name, tier in TIERS.items()}}
 
 
 @app.get("/api/availability", tags=["Bookings"])
@@ -99,6 +102,10 @@ def availability():
     return {
         "as_of": source["as_of"],
         "inventory_source": source["inventory_source"],
+        "room_tiers": {
+            name: {"included": tier.included, "maximum": tier.maximum, "fee": tier.fee}
+            for name, tier in TIERS.items()
+        },
         "rows": [
             {key: row[key] for key in ("tier", "date", "available", "live_rate")}
             for row in source["rows"]
@@ -137,7 +144,11 @@ def lock_price(request: LockPricingRequest):
 
 
 @app.get("/api/overview")
-def overview(tier: str = "all"):
+def overview(
+    tier: str = "all",
+    competitor_delta: Annotated[int, Query(ge=-20, le=20)] = 0,
+    event_boost: Annotated[int, Query(ge=0, le=40)] = 0,
+):
     if tier != "all" and tier not in TIERS:
         raise HTTPException(422, "Unknown room tier.")
     source = current_forecast()
@@ -146,12 +157,16 @@ def overview(tier: str = "all"):
     booked = sum(row["booked_rooms"] for row in rows)
     contracted = sum(row["contracted_room_revenue"] for row in rows)
 
-    def project(rate_field):
+    def project(rate_field, *, scenario=False):
         room_nights = booked
         room_revenue = contracted
         for row in rows:
             rate = row[rate_field]
             demand = max(0, row["forecast_rooms"] - row["booked_rooms"])
+            if scenario:
+                tier_config = TIERS[row["tier"]]
+                rate = min(tier_config.ceiling, max(tier_config.floor, round(rate * (1 + competitor_delta / 200))))
+                demand *= 1 + event_boost / 100
             pickup = min(row["available"], demand * (rate / row["base_rate"]) ** -1.2)
             room_nights += pickup
             room_revenue += rate * pickup
@@ -159,6 +174,7 @@ def overview(tier: str = "all"):
 
     static_rooms, static_revenue = project("base_rate")
     occupied, revenue = project("recommended_rate")
+    _, scenario_revenue = project("recommended_rate", scenario=True)
     return {"as_of": source["as_of"], "timezone": source["timezone"],
             "tier": tier, "simulation": True, "elasticity": 1.2,
             "inventory_source": source["inventory_source"],
@@ -168,6 +184,9 @@ def overview(tier: str = "all"):
             "revpar": revenue / capacity if capacity else None, "adr": revenue / occupied if occupied else None,
             "occupancy": occupied / capacity if capacity else None,
             "static_occupancy": static_rooms / capacity if capacity else None,
+            "scenario": {"uplift": scenario_revenue - static_revenue,
+                         "uplift_pct": 100 * (scenario_revenue - static_revenue) / static_revenue if static_revenue else None,
+                         "revpar": scenario_revenue / capacity if capacity else None},
             "rows": rows}
 
 
