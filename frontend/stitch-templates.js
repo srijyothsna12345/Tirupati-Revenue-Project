@@ -69,6 +69,8 @@ function compile(file, page) {
     mark(tag('span', tag('header', guardrails)[0]), 'guardrail-fee');
     mark(children(tag('header', pricing)[0]).filter(node => node.tagName === 'span'), 'tier-picker');
     mark(action('showToast'), 'sample-csv');
+    mark(tag('tbody', by('id', 'panel-bookings')[0]), 'booking-rows');
+    mark(tag('tbody', by('id', 'panel-audit')[0]), 'audit-rows');
     for (const node of [...by('id', 'event-list'), ...tag('tbody', by('id', 'panel-bookings')[0]),
       ...tag('tbody', by('id', 'panel-audit')[0])]) node.childNodes = [];
   } else if (page === 'calendar') {

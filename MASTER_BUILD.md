@@ -272,7 +272,7 @@ Co-Pilot can publish one current recommendation or lock a tier/date through the 
 
 ### Phase 3 — Connected interface
 
-The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, individual rate controls, explainability, and guest booking flow are connected. Calendar arrivals, bookings and audit listings, and the remaining admin workflows still need backend integration. This local demo needs authentication and authorization before public deployment.
+The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, individual rate controls, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. Event and competitor editing, bulk pricing, and CSV upload remain open. This local demo needs authentication and authorization before public deployment.
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
 - [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.

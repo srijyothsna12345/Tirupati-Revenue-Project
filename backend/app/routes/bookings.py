@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.app.services.pricing import TIERS
@@ -35,6 +35,26 @@ class BookingRequest(QuoteRequest):
     total: int = Field(gt=0, le=2**31 - 1, strict=True)
 
 
+@router.get("/bookings")
+def list_bookings(
+    check_in: date | None = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0,
+):
+    return supabase_rpc("booking_roster", {
+        "p_check_in": check_in.isoformat() if check_in else None,
+        "p_limit": limit, "p_offset": offset,
+    })
+
+
+@router.get("/audit-logs", tags=["Pricing"])
+def list_audit(
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=2**31 - 1)] = 0,
+):
+    return supabase_rpc("recent_pricing_audit", {"p_limit": limit, "p_offset": offset})
+
+
 @router.post("/quotes")
 def create_quote(request: QuoteRequest):
     return supabase_rpc("quote_or_book", {
@@ -52,3 +72,8 @@ def create_booking(request: BookingRequest):
 @router.post("/bookings/{booking_id}/cancel")
 def cancel_booking(booking_id: UUID):
     return supabase_rpc("cancel_booking", {"p_booking_id": str(booking_id)})
+
+
+@router.post("/bookings/{booking_id}/check-in")
+def check_in_booking(booking_id: UUID):
+    return supabase_rpc("check_in_booking", {"p_booking_id": str(booking_id)})
