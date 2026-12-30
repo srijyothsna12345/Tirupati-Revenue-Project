@@ -75,4 +75,12 @@ Quotes initialize missing stay dates at base rate. Confirmation and cancellation
 
 With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` read a fresh 120-row inventory snapshot. Recommendations use net pickup over one hour, 24 hours and seven days, along with a synthetic baseline for the same tier, weekday and lead time. For stays at least 20 days away, an early-rush adjustment can raise the recommendation when both on-the-books rooms and pickup are ahead of pace. The overview adds contracted room revenue to both projections and applies each strategy's rate only to remaining demand. The booking quote continues to use the published rate.
 
-Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automated rate publication, Realtime and the React client remain pending.
+### Publish or lock a nightly rate
+
+1. Read `GET /api/pricing` and select a tier and stay date. Copy the row's `version`, including `null` when the date has no saved row.
+2. In `POST /api/pricing/apply`, send `tier`, `stay_date`, `version` and the row's `recommended_rate`. The response includes the published rate, new row version and audit ID when a change is made.
+3. To lock or unlock a date, send `tier`, `stay_date`, `version` and a `locked` boolean to `PATCH /api/pricing/lock`. Refresh pricing after a 409 for a stale recommendation, row version or locked date.
+
+New quotes use the published rate. Existing bookings retain their nightly snapshots. Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automatic publication, Realtime and the React client remain pending.
+
+Run the publication API checks after installing backend dependencies with `python -m unittest discover -s backend/integration -p test_rate_publication.py -v`.
