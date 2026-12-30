@@ -255,6 +255,7 @@ const auditLabels = {
   pricing_mode_changed: 'Pricing mode changed',
   flash_rush: 'Simulate Flash Rush',
   demo_reset: 'Reset Demo Data',
+  rate_undo: 'Rate publication undone',
   event_added: 'Local Event Added', event_removed: 'Local Event Removed',
   competitor_change: 'Competitor Rate Updated',
 };
@@ -437,6 +438,7 @@ function Admin({ explain = false }) {
     ? `/api/audit-logs?limit=${pageSize + 1}&offset=${auditOffset}` : null, revision);
   const bookingActions = useBookingActions(refresh);
   const [message, setMessage] = useState('');
+  const [undo, setUndo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [eventForm, setEventForm] = useState(false);
   const [marketDate, setMarketDate] = useState('');
@@ -458,6 +460,7 @@ function Admin({ explain = false }) {
   async function editMarket(path, options, success) {
     setBusy(true);
     setMessage('');
+    setUndo(null);
     try {
       await api(path, options);
       setMessage(success);
@@ -479,6 +482,7 @@ function Admin({ explain = false }) {
     pendingRush.current = body;
     setBusy(true);
     setMessage('');
+    setUndo(null);
     try {
       const result = await api('/api/admin/flash-rush', { method: 'POST', body });
       pendingRush.current = null;
@@ -501,6 +505,7 @@ function Admin({ explain = false }) {
     pendingReset.current = body;
     setBusy(true);
     setMessage('');
+    setUndo(null);
     try {
       const result = await api('/api/admin/reset-demo', { method: 'POST', body });
       pendingReset.current = null;
@@ -522,13 +527,19 @@ function Admin({ explain = false }) {
   }
   async function update(row, lock) {
     setBusy(true);
+    setUndo(null);
     try {
-      await api(lock ? '/api/pricing/lock' : '/api/pricing/apply', {
+      const result = await api(lock ? '/api/pricing/lock' : '/api/pricing/apply', {
         method: lock ? 'PATCH' : 'POST',
         body: { tier, stay_date: row.date, version: row.version,
           ...(lock ? { locked: !row.locked } : { recommended_rate: row.recommended_rate }) },
       });
       setMessage(lock ? (row.locked ? 'Rate unlocked' : 'Rate locked') : 'Rate published');
+      if (!lock && result.audit_id) {
+        setUndo({ id: result.audit_id, tier: row.tier, stay_date: row.date,
+          old_rate: row.live_rate, new_rate: result.live_rate });
+        if (!explain) setMessage('');
+      }
     } catch (failure) {
       setMessage(failure.message);
     } finally {
@@ -539,6 +550,7 @@ function Admin({ explain = false }) {
   async function syncAll() {
     setBusy(true);
     setMessage('');
+    setUndo(null);
     try {
       const candidates = data.rows.filter(row => row.live_rate !== row.recommended_rate || row.sync_pending);
       const result = await api('/api/pricing/sync-all', {
@@ -555,6 +567,21 @@ function Admin({ explain = false }) {
       const label = result.published === 1 ? 'rate' : 'rates';
       setMessage(`${result.published} ${label} published${result.capped ? ` · ${result.capped} capped` : ''}${result.skipped ? ` · ${result.skipped} skipped (${skipped})` : ''}`);
     } catch (failure) {
+      setMessage(failure.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  async function undoRate() {
+    if (!undo || !enabled) return;
+    setBusy(true);
+    try {
+      const result = await api(`/api/audit-logs/${encodeURIComponent(undo.id)}/undo`, { method: 'POST' });
+      setUndo(null);
+      setMessage(result.already_undone ? 'Rate publication already undone' : `Rate restored to ${money(result.live_rate)}`);
+    } catch (failure) {
+      if (failure.status >= 400 && failure.status < 500) setUndo(null);
       setMessage(failure.message);
     } finally {
       setBusy(false);
@@ -735,7 +762,14 @@ function Admin({ explain = false }) {
       {audit.data?.slice(0, pageSize).map(entry => <tr key={entry.id}>
         <td className={operationCell}>{istTimestamp.format(new Date(entry.created_at))} IST</td>
         <td className={operationCell}>{auditLabels[entry.trigger_event] || entry.trigger_event}<br />{display(entry.tier)}{entry.stay_date && ` · ${showDate(entry.stay_date)}`}</td>
-        <td className={operationCell}>{entry.old_rate == null || entry.new_rate == null ? '—' : `${money(entry.old_rate)} → ${money(entry.new_rate)}`}</td>
+        <td className={operationCell}>{entry.can_undo
+          ? <button type="button" title="Select this rate change to undo" disabled={!enabled}
+              aria-label={`Select rate change for ${display(entry.tier)} on ${showDate(entry.stay_date)} to undo`}
+              className="underline decoration-dotted underline-offset-4"
+              onClick={() => { setMessage(''); setUndo(entry); }}>
+              {money(entry.old_rate)} → {money(entry.new_rate)}
+            </button>
+          : entry.old_rate == null || entry.new_rate == null ? '—' : `${money(entry.old_rate)} → ${money(entry.new_rate)}`}</td>
         <td className={operationCell}>{entry.old_rate > 0 && entry.new_rate != null ? percent(entry.new_rate / entry.old_rate - 1) : '—'}</td>
         <td className={operationCell}>{entry.mode === 'co_pilot' ? 'Co-Pilot' : entry.mode === 'auto_pilot' ? 'Auto-Pilot' : '—'}</td>
         <td className="py-gutter-sm px-gutter-md font-body text-body-sm">{Object.entries(entry.driver_summary || {})
@@ -744,7 +778,11 @@ function Admin({ explain = false }) {
       {!audit.data?.length && <EmptyRow columns={6}>{audit.error || (audit.data ? 'No audit entries to show.' : 'Loading audit log…')}</EmptyRow>}
       <PageRow columns={6} offset={auditOffset} setOffset={setAuditOffset} next={audit.data?.length > pageSize} />
     </> },
-    'floating-toast': { hidden: true },
+    'floating-toast': undo ? {} : { hidden: true, style: { display: 'none' } },
+    'toast-message': { children: undo
+      ? error || message || `${display(undo.tier)} · ${showDate(undo.stay_date)} · ${money(undo.old_rate)} → ${money(undo.new_rate)}`
+      : '' },
+    'undo-rate': { onClick: undoRate, disabled: !enabled },
   };
   ['Marasa Sarovar Premiere', 'Fortune Select Grand Ridge', 'Taj Tirupati'].forEach((competitor, index) => {
     const observation = marketRates.data?.find(item => item.competitor === competitor);
@@ -785,7 +823,7 @@ function Admin({ explain = false }) {
       },
     };
   });
-  return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || pilot.error || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
+  return <><Stitch page="admin" slots={slots} />{!undo && notice(error || message || bookingActions.message || pilot.error || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
 }
 
 function Overview() {

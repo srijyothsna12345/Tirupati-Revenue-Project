@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Implement version-checked Undo for eligible rate changes with a compensating audit entry.
+**Next implementation step:** Verify the connected walkthrough from a fresh demo generation, including Realtime reconnect, Undo conflicts, and concurrent booking of the last room.
 
 ### Suggested repository
 
@@ -205,6 +205,8 @@ Cancel confirmed stays once, release each night once and recalculate affected ti
 The Realtime migration adds an empty Broadcast notification after writes to daily_prices, bookings and audit_logs. A topic-scoped receive policy lets the browser refetch authorized API snapshots on updates and reconnect. Clients have no channel send policy or write access to the source tables. Prohibit audit updates and deletes for application roles. Undo creates a compensating entry only if the rate version still matches. Reset creates a new demo generation and preserves prior audit records.
 
 Reset Demo Data is connected through `20261230170112_reset_demo_generation.sql`. After confirmation, a single transaction archives the previous operational state, clears the live market inputs and restores 30 IST days of base rates in Co-Pilot. It seeds three Standard bookings for 21 days out and selects that date for Flash Rush. New pricing versions invalidate earlier quotes, and booking pickup counts only reservations in the active generation. Isolated database tests covered the reset and retry. The connected Supabase project has the migration and its existing data has been left in place.
+
+Rate Undo is connected through `20261230170512_rate_publication_undo.sql`. The original Stitch toast offers Undo after an individual publication, and eligible rate changes in the Immutable Audit Log can reopen that toast. Undo covers manual, Sync All and Auto-Pilot publications recorded with a row version. It checks the current version, rate, lock, tier bounds and IST booking window before restoring the previous rate and appending a linked audit entry. Retries return the existing reversal. Older publications without a recorded row version remain visible in the audit log.
 
 ## 6. FastAPI contract
 
