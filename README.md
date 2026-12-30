@@ -97,4 +97,6 @@ To run the API boundary checks, install `httpx==0.28.1` in the development envir
 
 The React screens compile the checked-in Stitch export under `design/`: Executive Overview at `/`, Admin Control Center at `/admin`, Check-In & Arrival Calendar at `/admin/check-in`, Guest Booking Simulator at `/book`, and AI Rate Explainability at `/admin/explainability`. The browser loads the design fonts and photos locally. Prototype scripts and inline event handlers are excluded from the build. React handles navigation and actions, with prices and availability coming from FastAPI.
 
-The calendar roster, live bookings and audit tabs, event and competitor editors, bulk pricing, and historical CSV upload still need their backend workflows. The guest name and phone fields are visual demo fields and are not sent to the booking API.
+The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
+
+Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing, bulk pricing, and historical CSV upload still need backend integration.

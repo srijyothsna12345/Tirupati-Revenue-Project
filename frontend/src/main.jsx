@@ -80,14 +80,17 @@ async function api(path, { method = 'GET', body, signal } = {}) {
 function useSnapshot(path, revision) {
   const [state, setState] = useState({ data: null, error: '' });
   useEffect(() => {
+    if (!path) return;
     const controller = new AbortController();
     let timer;
     async function refresh() {
       try {
         const data = await api(path, { signal: controller.signal });
-        if (!controller.signal.aborted) setState({ data, error: '' });
+        if (!controller.signal.aborted) setState({ path, data, error: '' });
       } catch (error) {
-        if (!controller.signal.aborted) setState(previous => ({ ...previous, error: error.message }));
+        if (!controller.signal.aborted) setState(previous => ({
+          path, data: previous.path === path ? previous.data : null, error: error.message,
+        }));
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
       }
@@ -98,7 +101,7 @@ function useSnapshot(path, revision) {
       clearTimeout(timer);
     };
   }, [path, revision]);
-  return state;
+  return state.path === path ? state : { data: null, error: '' };
 }
 
 function Guest() {
@@ -238,6 +241,67 @@ function Guest() {
 
 const cell = 'py-gutter-sm px-gutter-md font-mono text-mono-md text-right tabular-nums';
 const pill = 'px-gutter-md py-gutter-xs rounded-full bg-obsidian text-on-obsidian font-label text-label-sm';
+const operationCell = 'py-gutter-sm px-gutter-md font-body text-body-sm whitespace-nowrap';
+const pageSize = 25;
+const statusLabels = { confirmed: 'Confirmed', checked_in: 'Checked In', cancelled: 'Cancelled' };
+const auditLabels = {
+  booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
+  manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
+};
+const istTimestamp = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short',
+});
+
+function useBookingActions(refresh) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  async function run(id, action) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await api(`/api/bookings/${encodeURIComponent(id)}/${action}`, { method: 'POST', body: {} });
+      setMessage(action === 'check-in' ? 'Checked in · Audit log updated.' : 'Booking cancelled · Inventory updated.');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  return { busy, message, run };
+}
+
+function BookingActions({ booking, businessDate, actions, error, cancelLabel = 'Cancel Booking' }) {
+  if (booking.status !== 'confirmed') return '—';
+  return <div className="inline-flex gap-gutter-xs">
+    <button className={pill} disabled={!!error || actions.busy || booking.check_in !== businessDate}
+      onClick={() => actions.run(booking.id, 'check-in')}>Check In</button>
+    <button className="px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm"
+      disabled={!!error || actions.busy} onClick={() => actions.run(booking.id, 'cancel')}>{cancelLabel}</button>
+  </div>;
+}
+
+function BookingStatus({ status }) {
+  const color = status === 'checked_in' ? 'bg-surge-container text-on-surge-container'
+    : status === 'cancelled' ? 'bg-discount-container text-on-discount-container'
+      : 'bg-light-surface-container text-light-on-surface';
+  return <span className={`rounded-full px-gutter-sm py-gutter-xs font-label text-label-sm ${color}`}>{statusLabels[status] || status}</span>;
+}
+
+function EmptyRow({ columns, children }) {
+  return <tr><td colSpan={columns} className="p-gutter-md font-body text-body-sm text-light-on-surface-variant">{children}</td></tr>;
+}
+
+function PageRow({ columns, offset, setOffset, next }) {
+  if (!offset && !next) return null;
+  return <tr><td colSpan={columns} className="p-gutter-md">
+    <div className="flex items-center gap-gutter-sm">
+      <button className={pill} disabled={!offset} onClick={() => setOffset(offset - pageSize)}>Previous</button>
+      <span className="font-mono text-mono-sm">Page {offset / pageSize + 1}</span>
+      <button className={pill} disabled={!next} onClick={() => setOffset(offset + pageSize)}>Next</button>
+    </div>
+  </td></tr>;
+}
 
 function Admin({ explain = false }) {
   const [revision, refresh] = useState(0);
@@ -245,6 +309,13 @@ function Admin({ explain = false }) {
   const params = new URLSearchParams(window.location.search);
   const [tier, setTier] = useState(tiers.includes(params.get('tier')) ? params.get('tier') : 'Deluxe');
   const [tab, setTab] = useState('bookings');
+  const [bookingOffset, setBookingOffset] = useState(0);
+  const [auditOffset, setAuditOffset] = useState(0);
+  const roster = useSnapshot(!explain && tab === 'bookings'
+    ? `/api/bookings?limit=${pageSize}&offset=${bookingOffset}` : null, revision);
+  const audit = useSnapshot(!explain && tab === 'audit'
+    ? `/api/audit-logs?limit=${pageSize + 1}&offset=${auditOffset}` : null, revision);
+  const bookingActions = useBookingActions(refresh);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const rows = data?.rows.filter(row => row.tier === tier) || [];
@@ -314,13 +385,42 @@ function Admin({ explain = false }) {
       </div></td>
     </tr>) },
     'sample-csv': { onClick: () => window.location.assign('/api/sample-csv') },
-    'tab-btn-bookings': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'bookings')} aria-selected={tab === 'bookings'} onClick={() => setTab('bookings')}>Live Bookings</button>,
+    'tab-btn-bookings': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'bookings')} aria-selected={tab === 'bookings'} onClick={() => setTab('bookings')}>Live Bookings{roster.data ? ` (${roster.data.total})` : ''}</button>,
     'tab-btn-audit': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'audit')} aria-selected={tab === 'audit'} onClick={() => setTab('audit')}>Immutable Audit Log</button>,
     'panel-bookings': { hidden: tab !== 'bookings' },
     'panel-audit': { hidden: tab !== 'audit' },
+    'booking-rows': { children: <>
+      {roster.data?.rows.map(booking => <tr key={booking.id}>
+        <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
+        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}>{display(booking.tier)}<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
+        <td className={operationCell}>{booking.guests}</td>
+        <td className={operationCell}>{money(booking.fee_total)}</td>
+        <td className={operationCell}>{money(booking.total_amount)}</td>
+        <td className={operationCell}><BookingStatus status={booking.status} /></td>
+        <td className={operationCell}><BookingActions booking={booking}
+          businessDate={roster.data.business_date} error={roster.error} actions={bookingActions} /></td>
+      </tr>)}
+      {!roster.data?.rows.length && <EmptyRow columns={8}>{roster.error || (roster.data ? 'No bookings to show.' : 'Loading bookings…')}</EmptyRow>}
+      <PageRow columns={8} offset={bookingOffset} setOffset={setBookingOffset}
+        next={bookingOffset + pageSize < (roster.data?.total || 0)} />
+    </> },
+    'audit-rows': { children: <>
+      {audit.data?.slice(0, pageSize).map(entry => <tr key={entry.id}>
+        <td className={operationCell}>{istTimestamp.format(new Date(entry.created_at))} IST</td>
+        <td className={operationCell}>{auditLabels[entry.trigger_event] || entry.trigger_event}<br />{display(entry.tier)}{entry.stay_date && ` · ${showDate(entry.stay_date)}`}</td>
+        <td className={operationCell}>{entry.old_rate == null || entry.new_rate == null ? '—' : `${money(entry.old_rate)} → ${money(entry.new_rate)}`}</td>
+        <td className={operationCell}>{entry.old_rate > 0 && entry.new_rate != null ? percent(entry.new_rate / entry.old_rate - 1) : '—'}</td>
+        <td className={operationCell}>{entry.mode === 'co_pilot' ? 'Co-Pilot' : entry.mode === 'auto_pilot' ? 'Auto-Pilot' : '—'}</td>
+        <td className="py-gutter-sm px-gutter-md font-body text-body-sm">{Object.entries(entry.driver_summary || {})
+          .map(([name, value]) => `${name.replaceAll('_', ' ')}: ${String(value)}`).join(' · ') || '—'}</td>
+      </tr>)}
+      {!audit.data?.length && <EmptyRow columns={6}>{audit.error || (audit.data ? 'No audit entries to show.' : 'Loading audit log…')}</EmptyRow>}
+      <PageRow columns={6} offset={auditOffset} setOffset={setAuditOffset} next={audit.data?.length > pageSize} />
+    </> },
     'floating-toast': { hidden: true },
   };
-  return <><Stitch page="admin" slots={slots} />{notice(error || message || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
+  return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
 }
 
 function Overview() {
@@ -367,23 +467,45 @@ function Overview() {
 function Calendar() {
   const { data, error } = useSnapshot('/api/availability', 0);
   const [date, setDate] = useState('');
-  const selected = date || data?.as_of;
+  const [offset, setOffset] = useState(0);
+  const [revision, refresh] = useState(0);
+  const selected = date === 'all' ? '' : date || data?.as_of;
+  const params = new URLSearchParams({ limit: pageSize, offset });
+  if (selected) params.set('check_in', selected);
+  const roster = useSnapshot(data ? `/api/bookings?${params}` : null, revision);
+  const actions = useBookingActions(refresh);
+  const select = value => { setDate(value); setOffset(0); };
   const slots = {
-    'calendar-date-jump': { value: selected || '', onChange: event => setDate(event.target.value) },
-    'stat-date-label': { children: showDate(selected) },
-    'stat-event-tag': { children: 'Arrival roster unavailable' },
-    'stat-arrivals': { children: '—' }, 'stat-pending': { children: '—' }, 'stat-checkedin': { children: '—' },
-    'roster-heading': { children: `Arrivals & Check-In List · ${showDate(selected)}` },
-    'roster-count-pill': { children: '—' },
-    'checkin-roster-body': { children: <tr><td colSpan="8" className="p-gutter-md">The check-in roster is awaiting its backend connection.</td></tr> },
+    'calendar-date-jump': { value: selected || '', onChange: event => select(event.target.value || 'all') },
+    'stat-date-label': { children: selected ? showDate(selected) : 'All Dates' },
+    'stat-event-tag': { children: roster.error ? 'Arrival roster unavailable' : 'Arrival roster · IST' },
+    'stat-arrivals': { children: roster.data?.arrivals ?? '—' },
+    'stat-pending': { children: roster.data?.confirmed ?? '—' },
+    'stat-checkedin': { children: roster.data?.checked_in ?? '—' },
+    'roster-heading': { children: `Arrivals & Check-In List · ${selected ? showDate(selected) : 'All Dates'}` },
+    'roster-count-pill': { children: roster.data ? `Showing ${roster.data.rows.length} of ${roster.data.total} bookings` : '—' },
+    'checkin-roster-body': { children: <>
+      {roster.data?.rows.map(booking => <tr key={booking.id}>
+        <td className={operationCell}>{showDate(booking.check_in)}</td>
+        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
+        <td className={operationCell}>{display(booking.tier)}<br />—</td>
+        <td className={operationCell}>{booking.guests} guests<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
+        <td className={operationCell}><BookingStatus status={booking.status} /></td>
+        <td className={operationCell}><BookingActions booking={booking} cancelLabel="Cancel"
+          businessDate={roster.data.business_date} error={roster.error} actions={actions} /></td>
+      </tr>)}
+      {!roster.data?.rows.length && <EmptyRow columns={7}>{roster.error || (roster.data ? 'No bookings for the selected dates.' : 'Loading arrivals…')}</EmptyRow>}
+      <PageRow columns={7} offset={offset} setOffset={setOffset} next={offset + pageSize < (roster.data?.total || 0)} />
+    </> },
   };
   for (let index = 0; index < 5; index++) {
     const option = [...new Set(data?.rows.map(row => row.date))][index - 1];
     slots[index ? `calendar-day-${index}` : 'calendar-day'] = (prop, key) => <button {...prop} key={key}
-      className={active(prop.className, index ? date === option : !date)} disabled={index > 0 && !option}
-      onClick={() => setDate(option || '')}>{index ? showDate(option) : 'All Dates'}</button>;
+      className={active(prop.className, index ? selected === option : date === 'all')} disabled={index > 0 && !option}
+      onClick={() => select(option || 'all')}>{index ? showDate(option) : 'All Dates'}</button>;
   }
-  return <><Stitch page="calendar" slots={slots} />{notice(error)}</>;
+  return <><Stitch page="calendar" slots={slots} />{notice(error || actions.message)}</>;
 }
 
 const page = window.location.pathname;
