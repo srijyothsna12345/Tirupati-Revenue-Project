@@ -34,11 +34,11 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | Phase | Implemented and verified | Still open |
 |---|---|---|
 | 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
-| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms. Versioned quotes, booking and cancellation, early-pickup recommendations, individual and bulk rate publication, rate locks, IST check-in, and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Auto-Pilot, Realtime, the remaining admin APIs, and a concurrent last-room test. |
+| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms through `20261230164854_auto_pilot.sql`. Versioned booking, early-pickup recommendations, manual and automatic rate publication, locks, IST check-in and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Realtime, the remaining admin APIs and a concurrent last-room test. |
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Connect the Auto-Pilot mode and publish qualifying recommendations using the existing lock, version, and rate guardrails.
+**Next implementation step:** Connect Realtime updates for the Admin and Guest views. The demo currently refreshes both views by polling.
 
 ### Suggested repository
 
@@ -276,7 +276,7 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 
 ### Phase 2 — API and persistence
 
-Co-Pilot can publish one current recommendation or lock a tier/date through the API. Sync All applies the ₹50 minimum nudge and 15% step cap to a versioned batch, skips locked and stale rows, and groups published changes in the audit log. New quotes use the published rate. Auto-Pilot and Realtime are pending.
+Co-Pilot is the default and supports individual publication, rate locks and Sync All. Auto-Pilot publishes eligible recommendations after bookings, cancellations, market edits or rate unlocks affect a tier and date. Both batch publication paths enforce the ₹50 minimum nudge, 15% step cap, tier bounds, locks and row versions. The Auto-Pilot worker polls Supabase about every five seconds while the local API is running. It consumes each demand event once and records successful publications in the audit log. Changing mode invalidates work queued under the previous mode. New quotes use the published rate and existing bookings keep their contracted rate. Realtime delivery and time-only repricing are pending.
 
 - [ ] Apply migrations and add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Configure Realtime and audit protections.
 - [ ] Implement the API contract, import validation and model promotion.

@@ -249,6 +249,8 @@ const auditLabels = {
   booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
   manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
   sync_all: 'Sync All to AI Recommended',
+  auto_pilot_apply: 'Auto-Pilot rate published',
+  pricing_mode_changed: 'Pricing mode changed',
   flash_rush: 'Simulate Flash Rush',
   event_added: 'Local Event Added', event_removed: 'Local Event Removed',
   competitor_change: 'Competitor Rate Updated',
@@ -420,6 +422,7 @@ function HistoricalUpload({ design, children, activeVersion, refresh }) {
 function Admin({ explain = false }) {
   const [revision, refresh] = useState(0);
   const { data, error } = useSnapshot('/api/pricing', revision);
+  const pilot = useSnapshot(!explain ? '/api/admin/pricing-mode' : null, revision);
   const params = new URLSearchParams(window.location.search);
   const [tier, setTier] = useState(tiers.includes(params.get('tier')) ? params.get('tier') : 'Deluxe');
   const [tab, setTab] = useState('bookings');
@@ -576,6 +579,17 @@ function Admin({ explain = false }) {
     }} />{notice(error || message)}</>;
   }
   const slots = {
+    ...Object.fromEntries([
+      ['mode-copilot', 'co_pilot', 'Co-Pilot'],
+      ['mode-autopilot', 'auto_pilot', 'Auto-Pilot'],
+    ].map(([id, mode, label]) => [id, (prop, key, children) => {
+      const selected = (pilot.data?.mode ?? 'co_pilot') === mode;
+      return <button {...prop} key={key} className={active(prop.className, selected)}
+        aria-pressed={selected} disabled={!enabled || !pilot.data?.epoch || Boolean(pilot.error)}
+        onClick={() => !selected && editMarket('/api/admin/pricing-mode', {
+          method: 'PATCH', body: { mode, epoch: pilot.data.epoch },
+        }, `${label} enabled`)}>{children()}</button>;
+    }])),
     'flash-rush': (prop, key, children) => <React.Fragment key={key}>
       <label className="inline-flex items-center gap-gutter-xs font-label text-label-sm">
         Flash Rush date
@@ -740,7 +754,7 @@ function Admin({ explain = false }) {
       },
     };
   });
-  return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
+  return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || pilot.error || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
 }
 
 function Overview() {

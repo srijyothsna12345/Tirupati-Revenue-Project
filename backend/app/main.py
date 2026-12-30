@@ -1,17 +1,22 @@
 ﻿"""Local HTTP interface for the trained Tirupati forecast."""
+import asyncio
 import csv
 import io
+import logging
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from backend.app.routes.bookings import router as bookings_router
 from backend.app.routes.market import router as market_router
@@ -24,7 +29,34 @@ from backend.scripts.dry_run import forecast
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "fixtures" / "model"
 IST = ZoneInfo("Asia/Kolkata")
-app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    stopped = asyncio.Event()
+
+    async def poll():
+        while not stopped.is_set():
+            try:
+                await run_in_threadpool(publish_auto_prices)
+            except Exception:
+                logger.exception("Auto-Pilot pricing cycle failed")
+            try:
+                await asyncio.wait_for(stopped.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                pass
+
+    worker = asyncio.create_task(poll()) if supabase_configured() else None
+    try:
+        yield
+    finally:
+        stopped.set()
+        if worker is not None:
+            await worker
+
+
+app = FastAPI(title="Tirupati Revenue API", version="0.1.0", lifespan=lifespan)
 app.include_router(bookings_router)
 app.include_router(market_router)
 app.include_router(model_router)
@@ -82,6 +114,13 @@ class SyncPricingRequest(BaseModel):
     rows: list[ApplyPricingRequest] = Field(min_length=1, max_length=120)
 
 
+class PricingModeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["co_pilot", "auto_pilot"]
+    epoch: UUID
+
+
 @lru_cache(maxsize=1)
 def forecast_for_day(day, directory):
     return forecast(day, directory)
@@ -101,6 +140,37 @@ def current_forecast():
             or {(row["date"], row["tier"]) for row in snapshot} != expected):
         raise HTTPException(502, "Supabase returned an incomplete pricing snapshot.")
     return forecast(day, directory, snapshot)
+
+
+def publish_auto_prices():
+    state = supabase_rpc("auto_pricing_state", {})
+    if state["mode"] != "auto_pilot" or not state["rows"]:
+        return
+    snapshot = {(row["tier"], row["date"]): row for row in current_forecast()["rows"]}
+    candidates = []
+    for job in state["rows"]:
+        row = snapshot.get((job["tier"], job["date"]))
+        if row is not None and row["version"] == job["version"]:
+            candidates.append({
+                "tier": job["tier"], "stay_date": job["date"], "version": job["version"],
+                "event_id": job["event_id"], "recommended_rate": row["recommended_rate"],
+                "drivers": row["adjustments_inr"],
+            })
+    if candidates:
+        supabase_rpc("publish_price_batch", {"p_rows": candidates, "p_epoch": state["epoch"]})
+
+
+@app.get("/api/admin/pricing-mode", tags=["Pricing"])
+def pricing_mode():
+    if not supabase_configured():
+        return {"mode": "co_pilot", "epoch": None}
+    state = supabase_rpc("auto_pricing_state", {})
+    return {"mode": state["mode"], "epoch": state["epoch"]}
+
+
+@app.patch("/api/admin/pricing-mode", tags=["Pricing"])
+def change_pricing_mode(request: PricingModeRequest):
+    return supabase_rpc("set_pricing_mode", {"p_mode": request.mode, "p_epoch": str(request.epoch)})
 
 
 @app.get("/api/health")
