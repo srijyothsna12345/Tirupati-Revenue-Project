@@ -84,3 +84,13 @@ With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` 
 New quotes use the published rate. Existing bookings retain their nightly snapshots. Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automatic publication, Realtime and the React client remain pending.
 
 Run the publication API checks after installing backend dependencies with `python -m unittest discover -s backend/integration -p test_rate_publication.py -v`.
+
+## Run the connected React demo
+
+Start FastAPI on `127.0.0.1:8000` as above. From `frontend/`, install the pinned dependencies with `npm ci` and start `npm run dev`. Open the loopback URL printed by Vite and visit `/book` or `/admin`. For a production build served locally, use `npm run build` and `npm run preview`.
+
+Both screens use the same FastAPI origin. They refetch after changes and poll every five seconds across tabs. Guest data includes published rates and availability. Rate and booking writes require a connected backend and validate against Supabase when submitted. Configure the Supabase key in the FastAPI process only.
+
+The loopback demo uses typed JSON requests, a trusted host list, cross-origin write checks, and service-role-only database writes. Keep both servers on loopback. A public deployment requires guest and admin authentication and authorization.
+
+To run the API boundary checks, install `httpx==0.28.1` in the development environment and run `python -m unittest discover -s backend/integration -v`.
