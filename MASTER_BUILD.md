@@ -29,7 +29,16 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 
 ### Current build status
 
-The repository contains the offline demo, Stitch exports under `design/`, synthetic history, a trained model with evaluation metrics and a forecast dry run. The applied Supabase migrations seed four room tiers and support quotes, transactional booking, cancellation and inventory audit records. When Supabase is configured, the forecast API refreshes recommendations from current bookings and pickup on each request. Automated rate publication, Realtime and the connected React app are pending. The release gates below define how to verify the remaining work.
+**Current phases:** Phase 2 API and persistence, and Phase 3 connected interface.
+
+| Phase | Implemented and verified | Still open |
+|---|---|---|
+| 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
+| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms. Versioned quotes, booking and cancellation, early-pickup recommendations, individual rate publication and locks, IST check-in, and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Auto-Pilot, Sync All, Realtime, the remaining admin APIs, and a concurrent last-room test. |
+| 3 — Connected interface | The five Stitch screens render in React. Guest booking, individual rate controls, explainability, the arrival calendar, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish event and competitor editing, bulk pricing, historical CSV upload, and the full Stitch interaction checklist. |
+| 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
+
+**Next implementation step:** Add versioned Sync All with per-row lock and guardrail checks, then verify it against a connected demo fixture.
 
 ### Suggested repository
 

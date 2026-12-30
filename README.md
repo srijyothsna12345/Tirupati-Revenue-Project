@@ -102,3 +102,7 @@ From `frontend/`, run `node --test tests/stitch-templates.test.js` to verify the
 The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
 
 Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing, bulk pricing, and historical CSV upload still need backend integration.
+
+## Review changes
+
+Submit development changes from a topic branch in a pull request targeting `main`. Run the pricing unit tests, backend integration tests, and frontend Stitch template tests described above. The connected-pricing regression test uses the saved model and a simulated inventory snapshot without Supabase credentials.
