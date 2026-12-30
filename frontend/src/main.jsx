@@ -32,6 +32,7 @@ const statusClasses = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-ful
 
 function Stitch({ page, slots = {} }) {
   const template = templates[page];
+  const [help, setHelp] = useState(false);
   useEffect(() => {
     document.title = template.title;
     document.body.className = template.body;
@@ -39,7 +40,13 @@ function Stitch({ page, slots = {} }) {
   function render(node, key) {
     if (typeof node === 'string') return node;
     const prop = node.props;
-    const slot = slots[prop['data-ui'] || prop.id];
+    const marker = prop['data-ui'] || prop.id;
+    let slot = slots[marker];
+    if (marker === 'help-button') {
+      slot = { 'aria-expanded': help, onClick: () => setHelp(open => !open) };
+    } else if (marker === 'help-panel' && help) {
+      slot = { className: prop.className.replace('opacity-0 translate-y-2 pointer-events-none', '') };
+    }
     if (typeof slot === 'function') return slot(prop, key, () => node.children.map(render));
     if (slot?.children !== undefined) {
       const { children, ...override } = slot;
@@ -116,7 +123,6 @@ function Guest() {
   const [message, setMessage] = useState('');
   const [confirmation, setConfirmation] = useState(null);
   const [pending, setPending] = useState(null);
-  const [help, setHelp] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
   const rows = data?.rows || [];
@@ -187,16 +193,11 @@ function Guest() {
     'guest-phone': { maxLength: 20, value: guestPhone, disabled: busy, onChange: event => setGuestPhone(event.target.value) },
     'gallery-up': { onClick: () => scroll(-1) },
     'gallery-down': { onClick: () => scroll(1) },
-    'help-button': { onClick: () => setHelp(open => !open), 'aria-expanded': help },
-    'help-panel': (prop, key, children) => <div {...prop} key={key}
-      className={help ? prop.className.replace('opacity-0 translate-y-2 pointer-events-none', '') : prop.className}>
-      {children()}
-    </div>,
     'help-step': { children: `1. Pick dates and adjust the guest count to see the fixed ${money(fee)}/night extra-person fee.` },
     'help-step-3': { children: '4. Use Cancel Booking on the confirmation to restore availability.' },
     'gallery-room-name': { children: `${display(tier)} · 4 photos (scroll)` },
-    'room-gallery-strip': { children: [photos[tier], '/images/image_5.png', '/images/image_6.png', '/images/image_7.png'].map((photo, index) =>
-      <img key={photo} className="w-full h-36 rounded-xl object-cover snap-start" src={photo} alt={index === 0 ? display(tier) : 'Tirupati Flagship gallery'} />) },
+    'gallery-hero': { src: photos[tier], alt: display(tier) },
+    'gallery-hero-label': tier === 'Deluxe' ? {} : { children: display(tier) },
     book: { onClick: book, disabled: busy || !!error || data?.inventory_source !== 'supabase' || available < 1 },
     'booking-confirm': { hidden: !confirmation },
     'confirm-id': { children: confirmation?.id || '' },
@@ -251,6 +252,28 @@ const auditLabels = {
 const istTimestamp = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short',
 });
+const driverLabels = {
+  forecast: 'Forecast Occupancy', occupancy: 'On-the-Books Occupancy', spillover: 'Room Tier Spillover',
+  competitor: 'Competitor Rates', velocity: 'Booking Velocity', early_pickup: 'Early Booking Pickup',
+  damping: 'Conflict Override', late_shortfall: 'Late Booking Shortfall',
+  floor: 'Floor Guardrail Protection', bounds: 'Rate Guardrail Protection', rounding: 'Rate Rounding',
+};
+const signed = value => `${value > 0 ? '+' : ''}${percent(value)}`;
+const rateDelta = row => row ? row.recommended_rate / row.base_rate - 1 : 0;
+const rateBadge = row => row ? `${rateDelta(row) < 0 ? '↓' : '↑'} ${signed(rateDelta(row))}` : '—';
+function DriverBar({ name, value, base }) {
+  const share = base ? value / base : 0;
+  const color = share < 0 ? 'bg-discount' : 'bg-surge';
+  return <div className="flex flex-col gap-1">
+    <div className="flex justify-between font-body text-body-sm">
+      <span className="text-light-on-surface">{driverLabels[name] || name.replaceAll('_', ' ')}</span>
+      <span className={`font-mono tabular-nums ${share < 0 ? 'text-discount' : 'text-surge'}`}>{signed(share)}</span>
+    </div>
+    <div className="w-full h-2.5 rounded-full bg-light-surface-container-high overflow-hidden">
+      <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(100, Math.abs(share) * 300)}%` }} />
+    </div>
+  </div>;
+}
 
 function useBookingActions(refresh) {
   const [busy, setBusy] = useState(false);
@@ -343,28 +366,46 @@ function Admin({ explain = false }) {
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [explain]);
-  if (explain) return <><Stitch page="drawer" slots={{
+  if (explain) {
+    const drivers = Object.entries(row?.adjustments_inr || {}).filter(([, value]) => value !== 0);
+    const upward = drivers.reduce((sum, [, value]) => sum + Math.max(value, 0), 0);
+    const downward = drivers.reduce((sum, [, value]) => sum + Math.min(value, 0), 0);
+    const total = upward - downward || 1;
+    const trough = rows.reduce((lowest, candidate) => rateDelta(candidate) < rateDelta(lowest) ? candidate : lowest, null);
+    const troughDrivers = Object.entries(trough?.adjustments_inr || {})
+      .filter(([, value]) => value !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const background = {};
+    for (let index = 0; index < 6; index++) {
+      const preview = rows[Math.floor(index / 2)];
+      background[index ? `drawer-background-value-${index}` : 'drawer-background-value'] = {
+        children: preview ? (index % 2
+          ? `${percent(preview.booked_rooms / preview.capacity)} Occ · ${money(preview.recommended_rate)}`
+          : `${showDate(preview.date)} · ${display(tier)}`) : '—',
+      };
+    }
+    return <><Stitch page="drawer" slots={{
+    ...background,
     'drawer-title': { children: `${showDate(row?.date)} · ${display(tier)}` },
-    'drawer-rate': { children: `Base ${money(row?.base_rate)} → AI Suggested ${money(row?.recommended_rate)}` },
-    'drawer-delta': { children: row ? percent((row.recommended_rate - row.base_rate) / row.base_rate) : '—' },
+    'drawer-rate': { children: <>Base {money(row?.base_rate)} → AI Suggested <span className="font-mono font-semibold text-light-on-surface tabular-nums">{money(row?.recommended_rate)}</span></> },
+    'drawer-delta': { children: rateBadge(row) },
     'drawer-action': (prop, key) => <button key={key} className={prop.className} disabled={!enabled || !row}
       onClick={() => update(row, true)}>{row?.locked ? 'Unlock Current Rate' : 'Lock Current Rate'}</button>,
     'drawer-action-1': (prop, key) => <button key={key} className={prop.className}
       disabled={!enabled || !row || row.locked || row.live_rate === row.recommended_rate}
       onClick={() => update(row, false)}>Apply AI Rate ({money(row?.recommended_rate)})</button>,
-    'drawer-content': { children: <div className="flex flex-col gap-gutter-lg">
-      <section className="p-gutter-md rounded-xl bg-light-surface-container-low/80 border border-light-outline-variant/50">
-        <h3 className="font-title text-title-sm">Upward vs. Downward Net Pressure</h3>
-        <p className="font-mono text-mono-md mt-gutter-sm">Net Delta: {row ? money(row.recommended_rate - row.base_rate) : '—'}</p>
-        {!!row?.adjustments_inr.damping && <p className="text-discount">Conflict Override: Event boost damped: actual pickup behind expected curve</p>}
-      </section>
-      <section className="p-gutter-md rounded-xl bg-light-surface-container-low/80 border border-light-outline-variant/50">
-        <h3 className="font-title text-title-sm">Peak Demand Driver Breakdown</h3>
-        {Object.entries(row?.adjustments_inr || {}).map(([key, value]) => <div className="flex justify-between py-gutter-xs border-b border-light-outline-variant/40" key={key}><span>{key.replaceAll('_', ' ')}</span><span className={value >= 0 ? 'text-surge' : 'text-discount'}>{money(value)}</span></div>)}
-      </section>
-    </div> },
-    'drawer-content-1': { hidden: true },
-  }} />{notice(error || message)}</>;
+    'net-delta': { children: `Net Delta: ${row ? signed(rateDelta(row)) : '—'}` },
+    'pressure-bar': { style: { width: `${upward / total * 100}%` } },
+    'pressure-bar-1': { style: { width: `${-downward / total * 100}%` } },
+    'pressure-total': { children: `Upward Drivers: ${row ? signed(upward / row.base_rate) : '—'}` },
+    'pressure-total-1': { children: `Downward Drivers: ${row ? signed(downward / row.base_rate) : '—'}` },
+    conflict: { hidden: !row?.adjustments_inr.damping },
+    'peak-drivers': { children: drivers.map(([name, value]) => <DriverBar key={name} name={name} value={value} base={row.base_rate} />) },
+    'trough-delta': { children: rateBadge(trough) },
+    'trough-caption': { children: trough ? `${showDate(trough.date)} · ${display(tier)} (${money(trough.base_rate)} → ${money(trough.recommended_rate)})` : 'No lower-rate date in this forecast.' },
+    'trough-driver': (prop, key) => troughDrivers[0] && <DriverBar key={key} name={troughDrivers[0][0]} value={troughDrivers[0][1]} base={trough.base_rate} />,
+    'trough-driver-1': (prop, key) => troughDrivers[1] && <DriverBar key={key} name={troughDrivers[1][0]} value={troughDrivers[1][1]} base={trough.base_rate} />,
+    }} />{notice(error || message)}</>;
+  }
   const slots = {
     'tier-picker': { children: <label><span className="sr-only">Room tier</span><select value={tier} onChange={event => setTier(event.target.value)}>{tiers.map(name => <option key={name} value={name}>{display(name)}</option>)}</select> · Base {money(rows[0]?.base_rate)}</label> },
     'guardrail-fee': { children: `Fixed Extra-Person Fee: ${money(data?.room_tiers?.[tier]?.fee)} / night (Flat)` },
@@ -426,36 +467,98 @@ function Admin({ explain = false }) {
 function Overview() {
   const [tier, setTier] = useState('all');
   const [mode, setMode] = useState('dynamic');
-  const [competitor, setCompetitor] = useState(0);
-  const [event, setEvent] = useState(0);
+  const [competitor, setCompetitor] = useState(5);
+  const [event, setEvent] = useState(20);
+  const [hovered, setHovered] = useState(null);
   const { data, error } = useSnapshot(`/api/overview?${new URLSearchParams({
     tier, competitor_delta: competitor, event_boost: event,
   })}`, 0);
   const values = data ? Object.values(Object.groupBy(data.rows, row => row.date)).map(rows => ({
+    date: rows[0].date,
     live: rows.reduce((sum, row) => sum + (mode === 'dynamic' ? row.recommended_rate : row.base_rate), 0) / rows.length,
     base: rows.reduce((sum, row) => sum + row.base_rate, 0) / rows.length,
     occupancy: rows.reduce((sum, row) => sum + row.forecast_rooms, 0) / rows.reduce((sum, row) => sum + row.capacity, 0),
   })) : [];
-  const maxRate = Math.max(1, ...values.map(row => Math.max(row.live, row.base)));
-  const points = field => values.map((row, index) => `${67 + index * 22.2},${220 - row[field] / maxRate * 170}`).join(' ');
+  const maxRate = Math.ceil(Math.max(1, ...values.map(row => Math.max(row.live, row.base))) / 1000) * 1000;
+  const step = 644 / Math.max(1, values.length - 1);
+  const x = index => 67 + step * index;
+  const y = rate => 245 - rate / maxRate * 215;
+  function curve(field) {
+    if (!values.length) return '';
+    return values.slice(1).reduce((path, row, index) => {
+      const midpoint = x(index) + step / 2;
+      return `${path} C ${midpoint} ${y(values[index][field])}, ${midpoint} ${y(row[field])}, ${x(index + 1)} ${y(row[field])}`;
+    }, `M ${x(0)} ${y(values[0][field])}`);
+  }
+  const dynamicCurve = curve('live');
+  const hoveredRow = hovered == null ? null : values[hovered];
+  const ranked = values.map((row, index) => ({ ...row, index })).sort((a, b) => a.live - b.live);
+  const callouts = [ranked.at(-1), ranked[0], ranked.at(-2)];
+  const capacity = data?.rows.reduce((sum, row) => sum + row.capacity, 0) || 0;
+  const keys = capacity / 30;
+  const staticRevpar = data && capacity ? data.static_revenue / capacity : null;
+  const staticAdr = data?.static_occupancy && capacity ? data.static_revenue / (data.static_occupancy * capacity) : null;
+  const relative = (value, baseline) => value == null || !baseline ? '—' : signed(value / baseline - 1);
+  const occDifference = data ? (data.occupancy - data.static_occupancy) * 100 : null;
   const slots = {
-    'kpi-uplift': { children: money(mode === 'dynamic' ? data?.uplift : 0) },
-    'kpi-revpar': { children: money(mode === 'dynamic' ? data?.revpar : data && data.static_revenue / data.rows.reduce((sum, row) => sum + row.capacity, 0)) },
-    'kpi-adr': { children: money(mode === 'dynamic' ? data?.adr : data && data.static_revenue / (data.static_occupancy * data.rows.reduce((sum, row) => sum + row.capacity, 0)) || null) },
+    'overview-subtitle': { children: `Tirupati Flagship · ${keys || '—'} Keys · 30-Day Dynamic Revenue Forecast` },
+    'engine-label': { children: `IST (Asia/Kolkata) · ${error ? 'Connection interrupted' : data?.inventory_source === 'supabase' ? 'Engine Live' : 'Offline forecast'}` },
+    'kpi-uplift': { children: mode === 'dynamic' && data?.uplift > 0 ? `+${money(data.uplift)}` : money(mode === 'dynamic' ? data?.uplift : 0) },
+    'kpi-revpar': { children: money(mode === 'dynamic' ? data?.revpar : staticRevpar) },
+    'kpi-adr': { children: money(mode === 'dynamic' ? data?.adr : staticAdr) },
     'kpi-occ': { children: percent(mode === 'dynamic' ? data?.occupancy : data?.static_occupancy) },
-    'demand-svg': { children: <>
-      <line x1="56" x2="728" y1="220" y2="220" stroke="#CBD5E1" />
-      {values.map((row, index) => <rect key={index} x={61 + index * 22.2} y={220 - row.occupancy * 120} width="12" height={row.occupancy * 120} fill="#047857" fillOpacity=".22"><title>{money(row.live)} · {percent(row.occupancy)}</title></rect>)}
-      <polyline points={points('base')} fill="none" stroke="#64748B" strokeDasharray="5 5" />
-      <polyline points={points('live')} fill="none" stroke="#111317" strokeWidth="2.75" />
-    </> },
+    'kpi-uplift-badge': { children: data?.uplift_pct == null ? '—' : signed(data.uplift_pct / 100) },
+    'kpi-revpar-badge': { children: relative(data?.revpar, staticRevpar) },
+    'kpi-adr-badge': { children: relative(data?.adr, staticAdr) },
+    'kpi-occ-badge': { children: occDifference == null ? '—' : `${occDifference > 0 ? '+' : ''}${occDifference.toFixed(1)} pts` },
+    'kpi-revpar-note': { children: `Static baseline: ${money(staticRevpar)} / key` },
+    'kpi-adr-note': { children: `Static baseline: ${money(staticAdr)}` },
+    'kpi-occ-note': { children: data ? `${Math.round((mode === 'dynamic' ? data.occupancy : data.static_occupancy) * keys)} of ${keys} keys avg booked / night` : '—' },
+    'chart-bars': { children: values.map((row, index) => <rect key={row.date}
+      x={x(index) - 7} y={245 - row.occupancy * 145} width="14" height={row.occupancy * 145} rx="3"
+      fill={row.occupancy < .45 ? '#B45309' : '#047857'}
+      fillOpacity={row.occupancy < .45 ? '.32' : row.occupancy > .80 ? '.55' : '.22'} />) },
+    'dynamic-curve': { d: dynamicCurve },
+    'chart-area': { d: dynamicCurve ? `${dynamicCurve} L ${x(values.length - 1)} 245 L ${x(0)} 245 Z` : '' },
+    'chart-baseline': { d: curve('base') },
+    'demand-svg': {
+      tabIndex: 0,
+      onPointerMove: change => {
+        if (!values.length) return;
+        const bounds = change.currentTarget.getBoundingClientRect();
+        const chartX = (change.clientX - bounds.left) / bounds.width * 760;
+        setHovered(Math.min(values.length - 1, Math.max(0, Math.round((chartX - 67) / step))));
+      },
+      onPointerLeave: () => setHovered(null),
+      onBlur: () => setHovered(null),
+      onKeyDown: event => {
+        if (!values.length || !['ArrowLeft', 'ArrowRight', 'Escape'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'Escape') { setHovered(null); return; }
+        const offset = event.key === 'ArrowRight' ? 1 : -1;
+        setHovered(current => current == null ? 0 : Math.min(values.length - 1, Math.max(0, current + offset)));
+      },
+    },
+    'chart-tooltip': { hidden: !hoveredRow },
+    'tt-date': { children: showDate(hoveredRow?.date) },
+    'tt-rate': { children: money(hoveredRow?.live) },
+    'tt-occ': { children: percent(hoveredRow?.occupancy) },
     export: { onClick: () => window.location.assign('/api/export.csv') },
     'slider-comp': { value: competitor, onChange: change => setCompetitor(Number(change.target.value)) },
     'slider-event': { value: event, onChange: change => setEvent(Number(change.target.value)) },
-    'val-comp': { children: `${competitor}%` }, 'val-event': { children: `${event}%` },
+    'val-comp': { children: `${competitor >= 0 ? '+' : ''}${competitor}%` }, 'val-event': { children: `+${event}%` },
     'sim-badge': { children: data?.scenario.uplift_pct == null ? '—' : percent(data.scenario.uplift_pct / 100) },
     'sim-revenue': { children: money(data?.scenario.uplift) }, 'sim-revpar': { children: money(data?.scenario.revpar) },
   };
+  [30, 90, 150, 210].forEach((plotY, index) => {
+    slots[index ? `chart-y-${index}` : 'chart-y'] = { children: values.length ? money(maxRate * (245 - plotY) / 215) : '—' };
+  });
+  [0, 5, 11, 17, 23, 29].forEach((dayIndex, index) => {
+    slots[index ? `chart-x-${index}` : 'chart-x'] = { children: showDate(values[dayIndex]?.date) };
+  });
+  callouts.forEach((row, index) => {
+    slots[index ? `chart-dot-${index}` : 'chart-dot'] = { cx: row && x(row.index), cy: row && y(row.live), hidden: !row };
+  });
   ['all', ...tiers].forEach((name, index) => {
     slots[index ? `tier-${index}` : 'tier'] = (prop, key) => <button {...prop} key={key} className={active(prop.className, tier === name)} aria-selected={tier === name} onClick={() => setTier(name)}>{name === 'all' ? 'All' : name}</button>;
   });

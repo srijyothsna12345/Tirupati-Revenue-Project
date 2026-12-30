@@ -23,7 +23,7 @@ const attributes = {
   class: 'className', for: 'htmlFor', tabindex: 'tabIndex', viewBox: 'viewBox', viewbox: 'viewBox',
   'stroke-width': 'strokeWidth', 'stroke-dasharray': 'strokeDasharray', 'stroke-linecap': 'strokeLinecap',
   'fill-opacity': 'fillOpacity', 'stroke-opacity': 'strokeOpacity', 'stop-color': 'stopColor',
-  'stop-opacity': 'stopOpacity', 'text-anchor': 'textAnchor', 'font-size': 'fontSize',
+  'stop-opacity': 'stopOpacity', 'text-anchor': 'textAnchor', 'font-size': 'fontSize', 'font-family': 'fontFamily',
 };
 const allowed = new Set(('id role title type min max step placeholder alt scope accept colspan width height x y x1 x2 y1 y2 ' +
   'cx cy r rx ry d points fill stroke offset hidden href src value checked').split(' '));
@@ -42,6 +42,11 @@ function compile(file, page) {
     if (node) node.attrs.push({ name: 'data-ui', value: index ? `${name}-${index}` : name });
   });
   const action = name => find(body, node => attr(node, 'onclick')?.startsWith(name));
+  const help = by('aria-label', 'Quick help')[0];
+  if (help) {
+    mark([help], 'help-button');
+    mark([children(help.parentNode)[0]], 'help-panel');
+  }
   if (page === 'guest') {
     const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
     const cards = find(body, node => hasClass(node, 'room-card'));
@@ -56,11 +61,10 @@ function compile(file, page) {
     mark(by('aria-label', 'Remove guest'), 'guest-down');
     mark(by('aria-label', 'Scroll photos up'), 'gallery-up');
     mark(by('aria-label', 'Scroll photos down'), 'gallery-down');
-    const help = by('aria-label', 'Quick help')[0];
-    mark([help], 'help-button');
-    mark([children(help.parentNode)[0]], 'help-panel');
     mark(tag('li', children(help.parentNode)[0]), 'help-step');
     mark(action('simulateBooking'), 'book');
+    mark(tag('img', by('id', 'room-gallery-strip')[0]).slice(0, 1), 'gallery-hero');
+    mark(tag('span', by('id', 'room-gallery-strip')[0]).slice(0, 1), 'gallery-hero-label');
   } else if (page === 'admin') {
     const pricing = by('aria-label', '30-Day Dynamic Pricing Table')[0];
     const guardrails = by('aria-label', 'Room Tier Guardrails')[0];
@@ -79,10 +83,38 @@ function compile(file, page) {
   } else if (page === 'overview') {
     mark(action('export'), 'export');
     mark(action('selectTier'), 'tier');
+    mark(tag('p', tag('header', tag('main')[0])[0]).slice(0, 1), 'overview-subtitle');
+    mark(find(body, node => node.tagName === 'span' && node.childNodes[0]?.value?.includes('Engine Live')), 'engine-label');
+    ['uplift', 'revpar', 'adr', 'occ'].forEach(name => {
+      const value = by('id', `kpi-${name}`)[0];
+      const card = value.parentNode.parentNode;
+      const badge = find(children(card)[0], node => attr(node, 'data-design-text-token') === 'mono-sm');
+      mark(badge, `kpi-${name}-badge`);
+      if (name !== 'uplift') mark(children(value.parentNode).slice(1), `kpi-${name}-note`);
+    });
+    const chart = by('id', 'demand-svg')[0];
+    mark(by('fill', 'url(#priceArea)', chart), 'chart-area');
+    mark(by('stroke-dasharray', '6 5', chart), 'chart-baseline');
+    mark(tag('circle', chart), 'chart-dot');
+    mark(tag('text', chart).slice(0, 4), 'chart-y');
+    mark(tag('text', chart).slice(4), 'chart-x');
   } else if (page === 'drawer') {
     const drawer = by('role', 'dialog')[0];
+    const backdropRows = tag('span', tag('main')[0]);
+    mark(backdropRows, 'drawer-background-value');
     const header = tag('header', drawer)[0];
-    mark(children(drawer).filter(node => node.tagName === 'div'), 'drawer-content');
+    const content = children(drawer).find(node => node.tagName === 'div');
+    const [summary, peak, trough] = children(content);
+    const [summaryHeader, summaryBar, summaryTotals, conflict] = children(summary);
+    mark(tag('span', summaryHeader).slice(1), 'net-delta');
+    mark(children(summaryBar), 'pressure-bar');
+    mark(tag('span', summaryTotals), 'pressure-total');
+    mark([conflict], 'conflict');
+    mark([children(peak)[1]], 'peak-drivers');
+    const [troughHeader, troughBody] = children(trough);
+    mark(tag('span', troughHeader), 'trough-delta');
+    mark(tag('p', troughBody), 'trough-caption');
+    mark(children(troughBody).filter(node => node.tagName === 'div'), 'trough-driver');
     mark(tag('p', header), 'drawer-rate');
     mark(tag('span', children(header)[1]).slice(0, 1), 'drawer-delta');
     mark(tag('a', tag('footer', drawer)[0]), 'drawer-action');

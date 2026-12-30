@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { stitchTemplates } from '../stitch-templates.js';
+
+const plugin = stitchTemplates();
+const serialized = plugin.load.call({ addWatchFile() {} }, plugin.resolveId('virtual:stitch-templates'));
+const screens = JSON.parse(serialized.slice('export default '.length));
+
+function elements(nodes) {
+  return nodes.flatMap(node => typeof node === 'string' ? [] : [node, ...elements(node.children)]);
+}
+
+test('Stitch chart keeps the source axes, gradient, tooltip and data slots', () => {
+  const chart = elements(screens.overview.nodes).find(node => node.props.id === 'demand-svg');
+  assert.equal(chart.props.viewBox, '0 0 760 280');
+  const nodes = elements(chart.children);
+  assert.equal(nodes.filter(node => node.tag === 'line').length, 5);
+  assert.equal(nodes.filter(node => node.tag === 'text').length, 10);
+  assert.equal(nodes.filter(node => node.tag === 'circle').length, 3);
+  assert.ok(nodes.some(node => node.props.id === 'priceArea'));
+  assert.ok(nodes.some(node => node.props['data-ui'] === 'chart-area'));
+  assert.ok(elements(screens.overview.nodes).some(node => node.props.id === 'chart-tooltip'));
+});
+
+test('Stitch drawer and gallery retain their original composition', () => {
+  const drawer = elements(screens.drawer.nodes).find(node => node.props.role === 'dialog');
+  assert.equal(drawer.props['aria-labelledby'], 'drawer-title');
+  for (const marker of ['pressure-bar', 'pressure-bar-1', 'peak-drivers', 'trough-caption', 'drawer-action-1']) {
+    assert.ok(elements(drawer.children).some(node => node.props['data-ui'] === marker), marker);
+  }
+  const gallery = elements(screens.guest.nodes).find(node => node.props.id === 'room-gallery-strip');
+  assert.equal(elements(gallery.children).filter(node => node.tag === 'img').length, 4);
+  assert.ok(JSON.stringify(gallery).includes('Private Balcony'));
+  assert.ok(JSON.stringify(gallery).includes('Tirumala Hills Morning'));
+});
+
+test('compiled screens contain no scripts or source event handlers', () => {
+  for (const screen of Object.values(screens)) {
+    for (const node of elements(screen.nodes)) {
+      assert.notEqual(node.tag, 'script');
+      assert.ok(Object.keys(node.props).every(name => !/^on/i.test(name)));
+    }
+  }
+});
