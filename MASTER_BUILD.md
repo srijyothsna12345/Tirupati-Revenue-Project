@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Wire Simulate Flash Rush to a capacity-checked inventory transaction and verify the resulting velocity signal and audit entry.
+**Next implementation step:** Connect the Auto-Pilot mode and publish qualifying recommendations using the existing lock, version, and rate guardrails.
 
 ### Suggested repository
 
@@ -233,6 +233,8 @@ Use /api as the prefix below. Document payloads and example responses in OpenAPI
 | GET /audit-logs and POST /audit-logs/{id}/undo | Paginate history and safely reverse eligible changes |
 
 Flash rush adds ceil(25% × confirmed bookings), capped by availability. For a zero-booking fixture, add one if available. Report actual additions. Seed a separate low-occupancy fixture with enough bookings to trigger the velocity threshold. A cancellation prompts recalculation. A lower rate depends on remaining pressure, locks and thresholds.
+
+The Flash Rush control creates one-night, flagged bookings at the published nightly rate. Supabase serializes the tier/date update, records booking events for the normal pickup windows, and writes one summary audit entry per request key. The low-occupancy test uses three Standard bookings, one already within the last hour. One additional rush booking crosses the two-room threshold at 18.4% effective occupancy. Co-Pilot recalculates the recommendation while the published rate stays in place.
 
 ## 7. Screens and visual handoff
 

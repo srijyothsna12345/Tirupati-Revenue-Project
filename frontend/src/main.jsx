@@ -249,6 +249,7 @@ const auditLabels = {
   booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
   manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
   sync_all: 'Sync All to AI Recommended',
+  flash_rush: 'Simulate Flash Rush',
   event_added: 'Local Event Added', event_removed: 'Local Event Removed',
   competitor_change: 'Competitor Rate Updated',
 };
@@ -433,9 +434,12 @@ function Admin({ explain = false }) {
   const [busy, setBusy] = useState(false);
   const [eventForm, setEventForm] = useState(false);
   const [marketDate, setMarketDate] = useState('');
+  const [rushDate, setRushDate] = useState('');
+  const pendingRush = useRef(null);
   const [drafts, setDrafts] = useState({});
   const rows = data?.rows.filter(row => row.tier === tier) || [];
   const pending = data?.rows.filter(row => row.sync_pending).length || 0;
+  const rushRow = rows.find(row => row.date === rushDate) || rows[0];
   const enabled = data?.inventory_source === 'supabase' && !error && !busy;
   const marketDays = [...new Set(rows.map(row => row.date))];
   const selectedMarketDate = marketDays.includes(marketDate) ? marketDate : marketDays[0];
@@ -454,6 +458,30 @@ function Admin({ explain = false }) {
     } catch (failure) {
       setMessage(failure.message);
       return false;
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  async function simulateRush() {
+    if (!rushRow || !enabled) return;
+    const sameTarget = pendingRush.current?.tier === tier && pendingRush.current?.stay_date === rushRow.date;
+    const body = sameTarget ? pendingRush.current : {
+      tier, stay_date: rushRow.date, version: rushRow.version, request_key: crypto.randomUUID(),
+    };
+    pendingRush.current = body;
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await api('/api/admin/flash-rush', { method: 'POST', body });
+      pendingRush.current = null;
+      const rooms = result.added === 1 ? 'room' : 'rooms';
+      setMessage(result.added
+        ? `${display(result.tier)} · ${showDate(result.date)} · ${result.added} simulated ${rooms} booked · ${result.available} available`
+        : `${display(result.tier)} · ${showDate(result.date)} · No rooms available for Flash Rush`);
+    } catch (failure) {
+      if (failure.status >= 400 && failure.status < 500) pendingRush.current = null;
+      setMessage(failure.message);
     } finally {
       setBusy(false);
       refresh(value => value + 1);
@@ -548,6 +576,16 @@ function Admin({ explain = false }) {
     }} />{notice(error || message)}</>;
   }
   const slots = {
+    'flash-rush': (prop, key, children) => <React.Fragment key={key}>
+      <label className="inline-flex items-center gap-gutter-xs font-label text-label-sm">
+        Flash Rush date
+        <select className="rounded-full font-mono text-mono-sm" value={rushRow?.date || ''}
+          disabled={!enabled || !rows.length} onChange={change => setRushDate(change.target.value)}>
+          {rows.map(row => <option key={row.date} value={row.date}>{showDate(row.date)}</option>)}
+        </select>
+      </label>
+      <button {...prop} onClick={simulateRush} disabled={!enabled || !rushRow}>{children()}</button>
+    </React.Fragment>,
     'add-event': { onClick: () => setEventForm(open => !open), disabled: !enabled, 'aria-expanded': eventForm },
     'event-list': { children: <>
       {eventForm && <form className="flex flex-col gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant/50"
@@ -635,7 +673,7 @@ function Admin({ explain = false }) {
     'booking-rows': { children: <>
       {roster.data?.rows.map(booking => <tr key={booking.id}>
         <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
-        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}>{booking.simulated_rush ? 'Flash Rush' : 'Demo guest'}</td>
         <td className={operationCell}>{display(booking.tier)}<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
         <td className={operationCell}>{booking.guests}</td>
         <td className={operationCell}>{money(booking.fee_total)}</td>
@@ -831,7 +869,7 @@ function Calendar() {
     'checkin-roster-body': { children: <>
       {roster.data?.rows.map(booking => <tr key={booking.id}>
         <td className={operationCell}>{showDate(booking.check_in)}</td>
-        <td className={operationCell}>Demo guest</td>
+        <td className={operationCell}>{booking.simulated_rush ? 'Flash Rush' : 'Demo guest'}</td>
         <td className={operationCell}><span className="font-mono" title={booking.id}>#{booking.id.slice(0, 8)}</span></td>
         <td className={operationCell}>{display(booking.tier)}<br />—</td>
         <td className={operationCell}>{booking.guests} guests<br />{showDate(booking.check_in)} – {showDate(booking.check_out)}</td>
