@@ -88,6 +88,9 @@ function compile(file, page) {
       && node.childNodes[0]?.value?.startsWith('Sync All to AI Recommended'));
     mark(syncLabel, 'sync-all-label');
     mark(syncLabel.map(node => node.parentNode), 'sync-all');
+    const resetLabel = find(body, node => node.tagName === 'span'
+      && node.childNodes[0]?.value === 'Reset Demo Data');
+    mark(resetLabel.map(node => node.parentNode), 'reset-demo');
     mark(tag('tbody', by('id', 'panel-bookings')[0]), 'booking-rows');
     mark(tag('tbody', by('id', 'panel-audit')[0]), 'audit-rows');
     for (const node of [...by('id', 'event-list'), ...tag('tbody', by('id', 'panel-bookings')[0]),

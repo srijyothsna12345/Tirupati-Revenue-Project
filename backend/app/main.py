@@ -121,6 +121,13 @@ class PricingModeRequest(BaseModel):
     epoch: UUID
 
 
+class ResetDemoRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    generation: UUID
+    epoch: UUID
+
+
 @lru_cache(maxsize=1)
 def forecast_for_day(day, directory):
     return forecast(day, directory)
@@ -171,6 +178,13 @@ def pricing_mode():
 @app.patch("/api/admin/pricing-mode", tags=["Pricing"])
 def change_pricing_mode(request: PricingModeRequest):
     return supabase_rpc("set_pricing_mode", {"p_mode": request.mode, "p_epoch": str(request.epoch)})
+
+
+@app.post("/api/admin/reset-demo", tags=["Demo"])
+def reset_demo(request: ResetDemoRequest):
+    return supabase_rpc("reset_demo", {
+        "p_generation": str(request.generation), "p_epoch": str(request.epoch),
+    })
 
 
 @app.get("/api/health")

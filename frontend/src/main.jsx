@@ -254,6 +254,7 @@ const auditLabels = {
   auto_pilot_apply: 'Auto-Pilot rate published',
   pricing_mode_changed: 'Pricing mode changed',
   flash_rush: 'Simulate Flash Rush',
+  demo_reset: 'Reset Demo Data',
   event_added: 'Local Event Added', event_removed: 'Local Event Removed',
   competitor_change: 'Competitor Rate Updated',
 };
@@ -441,6 +442,7 @@ function Admin({ explain = false }) {
   const [marketDate, setMarketDate] = useState('');
   const [rushDate, setRushDate] = useState('');
   const pendingRush = useRef(null);
+  const pendingReset = useRef(null);
   const [drafts, setDrafts] = useState({});
   const rows = data?.rows.filter(row => row.tier === tier) || [];
   const pending = data?.rows.filter(row => row.sync_pending).length || 0;
@@ -486,6 +488,32 @@ function Admin({ explain = false }) {
         : `${display(result.tier)} · ${showDate(result.date)} · No rooms available for Flash Rush`);
     } catch (failure) {
       if (failure.status >= 400 && failure.status < 500) pendingRush.current = null;
+      setMessage(failure.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  async function resetDemo() {
+    if (!enabled || !pilot.data?.epoch || pilot.error) return;
+    if (!window.confirm('Reset demo bookings, rates, and market inputs? Audit history will be preserved.')) return;
+    const body = pendingReset.current ?? { generation: crypto.randomUUID(), epoch: pilot.data.epoch };
+    pendingReset.current = body;
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await api('/api/admin/reset-demo', { method: 'POST', body });
+      pendingReset.current = null;
+      pendingRush.current = null;
+      setBookingOffset(0);
+      setAuditOffset(0);
+      setDrafts({});
+      setEventForm(false);
+      setTier('Standard');
+      setRushDate(result.flash_rush_date);
+      setMessage('Demo data reset');
+    } catch (failure) {
+      if (failure.status >= 400 && failure.status < 500) pendingReset.current = null;
       setMessage(failure.message);
     } finally {
       setBusy(false);
@@ -659,6 +687,7 @@ function Admin({ explain = false }) {
       {marketRates.error && <span role="status">{marketRates.error}</span>}
     </> },
     'sync-all': { onClick: syncAll, disabled: !enabled || !pending },
+    'reset-demo': { onClick: resetDemo, disabled: !enabled || !pilot.data?.epoch || Boolean(pilot.error) },
     'sync-all-label': { children: `Sync All to AI Recommended (${pending} pending)` },
     'tier-picker': { children: <label><span className="sr-only">Room tier</span><select value={tier} onChange={event => setTier(event.target.value)}>{tiers.map(name => <option key={name} value={name}>{display(name)}</option>)}</select> · Base {money(rows[0]?.base_rate)}</label> },
     'guardrail-fee': { children: `Fixed Extra-Person Fee: ${money(data?.room_tiers?.[tier]?.fee)} / night (Flat)` },
