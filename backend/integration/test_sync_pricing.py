@@ -1,9 +1,9 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from fastapi.testclient import TestClient
 
-from backend.app.main import app
+from backend.app.main import app, publish_auto_prices
 
 
 class SyncPricingTests(unittest.TestCase):
@@ -58,3 +58,24 @@ class SyncPricingTests(unittest.TestCase):
         forecast.return_value = self.snapshot
         self.assertEqual([row["sync_pending"] for row in self.client.get("/api/pricing").json()["rows"]],
                          [True, False, False])
+
+    @patch("backend.app.main.supabase_rpc")
+    @patch("backend.app.main.current_forecast")
+    def test_auto_worker_polls_for_due_work_and_publishes_current_versions(self, forecast, rpc):
+        forecast.return_value = self.snapshot
+        rpc.side_effect = [
+            {"mode": "auto_pilot", "epoch": "epoch", "rows": [
+                {"tier": "Standard", "date": "2026-12-31", "version": 1, "event_id": "current"},
+                {"tier": "Deluxe", "date": "2026-12-30", "version": 1, "event_id": "stale"},
+            ]},
+            {"rows": [{"status": "locked"}]},
+        ]
+
+        publish_auto_prices()
+
+        self.assertEqual(rpc.call_args_list, [
+            call("poll_auto_pricing", {}),
+            call("publish_price_batch", {"p_epoch": "epoch", "p_rows": [
+                {**self.second, "event_id": "current", "drivers": {}},
+            ]}),
+        ])
