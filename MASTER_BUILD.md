@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Verify the weak-pace event and check-in walkthroughs.
+**Next implementation step:** Finish the README handoff and time the full demo walkthrough from a clean checkout.
 
 ### Suggested repository
 
@@ -309,6 +309,8 @@ Two browser tabs on the isolated database confirmed that a two-night Deluxe book
 An empty Broadcast sent directly on the live Supabase refresh channel reached both browser tabs in the isolated demo. A separate hosted test verified the database trigger itself. A committed Standard booking through the live Supabase booking routine triggered both browser requests in 271 ms. Admin showed Confirmed and Guest availability went from 20 to 19. Cancellation triggered Admin in 260 ms and Guest in 259 ms. Admin showed Cancelled and Guest availability returned to 20. A database read confirmed both synthetic trials were cancelled, availability was restored and the live rate stayed at ₹2,800. The browser harness supplied the test booking and availability from the connector because the local FastAPI process had no service-role credentials.
 
 With the local FastAPI process connected to hosted Supabase, a Guest tab created a one-night Standard booking through the normal quote and booking routes. Admin refetched its roster 269 ms after the live notification and showed Confirmed. Guest availability went from 20 to 19. The Admin tab cancelled through FastAPI, then the Guest tab refetched availability 256 ms after the notification and showed 20 rooms again. An independent hosted database read confirmed Cancelled status, the unchanged ₹2,800 rate, and one audit entry each for booking and cancellation. Both tabs used the normal FastAPI endpoints throughout this run.
+
+The reset migration had dropped market inputs from the pricing snapshot. Migration `20261231072248_restore_market_pricing_snapshot.sql` restores event boosts and competitor medians and retains the active-booking filter for pickup. A hosted read verified both market fields are present in all 120 rows and anonymous execution is denied. In the isolated weak-pace walkthrough, a 40% event boost produced a ₹26 downward damping adjustment, the drawer showed Conflict Override, and the Standard recommendation held at its ₹1,950 floor. The isolated check-in walkthrough confirmed that Calendar and Admin both show Checked In, future arrivals are rejected, and retries retain a single audit entry.
 
 - [ ] Test cold start from a clean checkout using only README instructions.
 - [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.
