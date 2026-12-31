@@ -33,6 +33,12 @@ Apply the [numbered migrations](supabase/migrations/) in order on a new demo dat
 
 For Realtime, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the ignored `frontend/.env.local`, then rebuild and restart preview. The browser receives empty notifications and refetches through FastAPI. Polling covers disconnected and unconfigured clients. Keep the server key on the backend and both servers on loopback. A public deployment requires guest and admin authentication and authorization.
 
+To initialize a **fresh disposable Supabase database**, apply the migrations first and use an env file with that project's URL and server key. The seed creates 30 IST dates across all four tiers and three Standard bookings for the Flash Rush fixture. Rerunning reports the same generation without changing it. An unseeded database with existing demo data is rejected.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m backend.scripts.seed_supabase --env-file backend/.env.local
+~~~
+
 ## Walk through the demo
 
 1. On a **disposable demo database**, use **Reset Demo Data**. It archives the previous operational state, preserves the audit log, restores base rates in Co-Pilot, and selects the seeded Standard Flash Rush date 21 days out. Add a 40% event for today's IST date in **Local Event Injector**, then return to the overview.
