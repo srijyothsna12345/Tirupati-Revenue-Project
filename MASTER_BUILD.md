@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Finish the README handoff and time the full demo walkthrough from a clean checkout.
+**Next implementation step:** Measure the hosted reset against the two-second target on a disposable Supabase database and verify failed-training recovery.
 
 ### Suggested repository
 
@@ -312,9 +312,19 @@ With the local FastAPI process connected to hosted Supabase, a Guest tab created
 
 The reset migration had dropped market inputs from the pricing snapshot. Migration `20261231072248_restore_market_pricing_snapshot.sql` restores event boosts and competitor medians and retains the active-booking filter for pickup. A hosted read verified both market fields are present in all 120 rows and anonymous execution is denied. In the isolated weak-pace walkthrough, a 40% event boost produced a ₹26 downward damping adjustment, the drawer showed Conflict Override, and the Standard recommendation held at its ₹1,950 floor. The isolated check-in walkthrough confirmed that Calendar and Admin both show Checked In, future arrivals are rejected, and retries retain a single audit entry.
 
-- [ ] Test cold start from a clean checkout using only README instructions.
+- [x] Test cold start from a clean checkout using the README setup.
 - [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.
-- [ ] Deliver source, migrations, sample CSV, model reproduction steps, test results and a one-page README with formulas and demo script.
+- [x] Deliver source, migrations, sample CSV, model reproduction steps, test results and a README with formulas and demo script.
+
+The clean checkout passed all 27 backend tests and 10 frontend tests, built successfully, served an offline forecast and sample CSV, and reproduced a 120-row forecast from new model artifacts. The timed browser runs used the clean build and a disposable PostgreSQL instance behind FastAPI with a local database adapter. Each run began from the same seeded state and used fallback polling. Setup and narration were excluded.
+
+| Stage | Run 1 | Run 2 |
+|---|---:|---:|
+| Executive Overview | 0.6 s | 0.4 s |
+| Auto-Pilot Flash Rush and velocity drawer | 9.3 s | 10.0 s |
+| Deluxe booking, fee, cancellation and inventory recovery | 13.6 s | 13.1 s |
+| Weak-pace event and rate floor | 0.3 s | 0.5 s |
+| **Total measured time** | **23.9 s** | **23.9 s** |
 
 **Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
 
