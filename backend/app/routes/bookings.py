@@ -64,6 +64,11 @@ def list_audit(
     return supabase_rpc("recent_pricing_audit", {"p_limit": limit, "p_offset": offset})
 
 
+@router.post("/audit-logs/{audit_id}/undo", tags=["Pricing"])
+def undo_price(audit_id: UUID):
+    return supabase_rpc("undo_published_rate", {"p_audit_id": str(audit_id)})
+
+
 @router.post("/quotes")
 def create_quote(request: QuoteRequest):
     return supabase_rpc("quote_or_book", {

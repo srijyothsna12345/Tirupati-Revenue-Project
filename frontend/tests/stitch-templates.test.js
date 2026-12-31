@@ -81,3 +81,11 @@ test('Reset Demo Data retains its original Stitch button and label', () => {
   assert.equal(button.props['data-component-variant'], 'secondary');
   assert.ok(JSON.stringify(button).includes('Reset Demo Data'));
 });
+
+test('Undo uses the original Stitch toast control', () => {
+  const toast = elements(screens.admin.nodes).find(node => node.props.id === 'floating-toast');
+  const undo = elements(toast.children).find(node => node.props['data-ui'] === 'undo-rate');
+  assert.equal(toast.props.role, 'status');
+  assert.equal(undo.tag, 'button');
+  assert.ok(JSON.stringify(undo).includes('Undo'));
+});

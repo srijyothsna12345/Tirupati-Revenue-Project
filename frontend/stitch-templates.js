@@ -80,6 +80,7 @@ function compile(file, page) {
     mark(tag('p', uploadLabel.parentNode).slice(1), 'csv-caption');
     mark(action('addEventRow'), 'add-event');
     mark(action('simulateFlashRush'), 'flash-rush');
+    mark(tag('button', by('id', 'floating-toast')[0]), 'undo-rate');
     const competitorInputs = find(body, node =>
       node.tagName === 'input' && /^(Marasa Sarovar Premiere|Fortune Select Grand Ridge|Taj Tirupati) rate$/.test(attr(node, 'aria-label')));
     mark(competitorInputs, 'competitor');
