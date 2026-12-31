@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Verify the connected walkthrough from a fresh demo generation, including Realtime reconnect, Undo conflicts, and concurrent booking of the last room.
+**Next implementation step:** Finish the two-tab browser walkthrough and compare all five Stitch screens at desktop and mobile widths.
 
 ### Suggested repository
 
@@ -299,6 +299,10 @@ The React interface uses the checked-in Stitch layouts for Executive Overview, A
 **Gate:** Complete a multi-night booking, inspect the explanation, cancel, then check in a different arrival. Verify totals and status across both tabs.
 
 ### Phase 4 — Integration and presentation
+
+Two runs against a disposable PostgreSQL 17 database verified the seeded reset, the ₹800 Deluxe extra-guest fee, cancellation inventory restoration, and last-room contention. The second connection waited for the first transaction, then received a sold-out conflict. A rejected multi-night booking left the other nights untouched, and retrying the winning request returned the original booking.
+
+Two FastAPI runs using the trained model and the disposable PostgreSQL database published the Standard Flash Rush fixture from ₹2,800 to ₹3,006 and restored ₹2,800 through Undo. The live Supabase Realtime client rejoined after a forced socket close. The production preview now permits the configured HTTPS and WebSocket origins, and all five routes served from a clean checkout alongside the offline forecast API. The manual two-tab walkthrough and the weak-pace event demonstration are still pending.
 
 - [ ] Test cold start from a clean checkout using only README instructions.
 - [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.
