@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Verify the weak-pace event and check-in walkthroughs, then exercise live Supabase cross-tab delivery with a disposable project.
+**Next implementation step:** Verify the weak-pace event and check-in walkthroughs.
 
 ### Suggested repository
 
@@ -304,7 +304,9 @@ Two runs against a disposable PostgreSQL 17 database verified the seeded reset, 
 
 Two FastAPI runs using the trained model and the disposable PostgreSQL database published the Standard Flash Rush fixture from ₹2,800 to ₹3,006 and restored ₹2,800 through Undo. The live Supabase Realtime client rejoined after a forced socket close. The production preview now permits the configured HTTPS and WebSocket origins, and all five routes served from a clean checkout alongside the offline forecast API.
 
-Two browser tabs on the isolated database confirmed that a two-night Deluxe booking for three guests appeared in Admin, and Admin cancellation restored Guest availability from 15 to 16 without a manual reload. The browser run used polling. All five layouts fit at 1440 and 390 pixels after the Overview action row was allowed to wrap, keeping Export CSV visible on mobile. Live cross-tab notification delivery and the weak-pace event demonstration remain pending.
+Two browser tabs on the isolated database confirmed that a two-night Deluxe booking for three guests appeared in Admin, and Admin cancellation restored Guest availability from 15 to 16 without a manual reload. The browser run used polling. All five layouts fit at 1440 and 390 pixels after the Overview action row was allowed to wrap, keeping Export CSV visible on mobile.
+
+An empty Broadcast sent on the live Supabase refresh channel reached both browser tabs. Admin refetched its booking roster in 266 ms and showed the new confirmed booking. Guest refetched availability in 270 ms and showed Deluxe stock fall from 16 to 15. The booking and snapshot reads used isolated PostgreSQL, and the test signal was sent directly through Supabase. A write originating from a hosted booking table remains untested.
 
 - [ ] Test cold start from a clean checkout using only README instructions.
 - [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.
