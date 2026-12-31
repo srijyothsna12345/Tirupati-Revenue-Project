@@ -284,7 +284,7 @@ Co-Pilot is the default and supports individual publication, rate locks and Sync
 
 Migration `20261231083736_auto_pilot_clock.sql` is applied. A disposable PostgreSQL run verified all three expiry windows and a 120-row IST rollover. A timed Standard publication capped ₹2,800 to ₹3,220 on an upward move and ₹2,380 on a downward move. A locked date stayed at ₹2,800 and repeat polls and publication retries produced no duplicate change. The hosted project stayed in Co-Pilot and no hosted reset or timed publication was run.
 
-- [ ] Add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Realtime and audit protections are configured in Supabase.
+- [x] Add `backend/scripts/seed_supabase.py` to initialize an empty demo database idempotently using the IST business date. Two CLI runs against disposable PostgreSQL returned the same generation and identical persisted data: 120 rate rows across 30 IST dates, three Standard bookings and nightly records, and one seed audit entry. The seed RPC is applied to hosted Supabase and remains unused there.
 - [ ] Implement the API contract, import validation and model promotion.
 - [ ] Race two requests for the final room. Verify exactly one succeeds. Retry both booking and cancellation safely.
 
