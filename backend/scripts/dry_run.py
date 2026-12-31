@@ -50,8 +50,10 @@ def forecast(as_of, directory, live_snapshot=None):
         for lead in range(30) for tier_index, name in enumerate(TIERS)
     ]
     columns = metadata["features"]
+    daily_history = metadata.get("model_kind") == "daily_history"
     data = pd.DataFrame([
-        signals(stay, lead, tier_index, live.get((stay.isoformat(), name), {}).get("booked_rooms", 0))
+        {**signals(stay, lead, tier_index, live.get((stay.isoformat(), name), {}).get("booked_rooms", 0)),
+         "price_ratio": 1.0}
         for stay, lead, tier_index, name in entries
     ])[columns]
     effects = explainer(data)
@@ -62,7 +64,7 @@ def forecast(as_of, directory, live_snapshot=None):
     lower_tier_occ = 0.0
     curves = expected_booked(
         date.fromisoformat(metadata["as_of"]), metadata["seed"], metadata["validation_start"]
-    ) if live else {}
+    ) if live and not daily_history else {}
     for index, (stay, lead, tier_index, name) in enumerate(entries):
         snapshot = live.get((stay.isoformat(), name), {})
         tier = replace(TIERS[name], rooms=snapshot["capacity"]) if snapshot else TIERS[name]
@@ -71,7 +73,7 @@ def forecast(as_of, directory, live_snapshot=None):
         if tier_index == 0:
             lower_tier_occ = 0.0
         pace = {}
-        if snapshot:
+        if snapshot and not daily_history:
             curve = curves[tier_index, stay.weekday()]
             expected, yesterday, last_week = (
                 float(value) * tier.rooms / TIERS[name].rooms
@@ -111,6 +113,7 @@ def forecast(as_of, directory, live_snapshot=None):
                      "shap_rooms": dict(zip(columns, effects.values[index].astype(float).tolist())),
                      "base_rate": tier.base, "recommended_rate": price, "adjustments_inr": ledger})
     return {"as_of": as_of.isoformat(), "timezone": "Asia/Kolkata",
+            "model_version": metadata.get("version", "synthetic-seed"),
             "inventory_source": "supabase" if live_snapshot is not None else "offline", "rows": rows}
 
 

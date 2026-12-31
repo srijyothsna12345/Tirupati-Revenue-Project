@@ -73,6 +73,11 @@ function compile(file, page) {
     mark(tag('span', tag('header', guardrails)[0]), 'guardrail-fee');
     mark(children(tag('header', pricing)[0]).filter(node => node.tagName === 'span'), 'tier-picker');
     mark(action('showToast'), 'sample-csv');
+    const uploadLabel = find(body, node => node.tagName === 'p'
+      && node.childNodes[0]?.value === 'Drop PMS booking export (.csv)')[0];
+    mark([uploadLabel.parentNode], 'csv-dropzone');
+    mark([uploadLabel], 'csv-picker-label');
+    mark(tag('p', uploadLabel.parentNode).slice(1), 'csv-caption');
     mark(action('addEventRow'), 'add-event');
     const competitorInputs = find(body, node =>
       node.tagName === 'input' && /^(Marasa Sarovar Premiere|Fortune Select Grand Ridge|Taj Tirupati) rate$/.test(attr(node, 'aria-label')));

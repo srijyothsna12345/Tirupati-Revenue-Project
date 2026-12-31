@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import templates from 'virtual:stitch-templates';
 import '@fontsource/red-hat-display/600.css';
@@ -66,20 +66,20 @@ function notice(text) {
   return text && <p role="status" className={statusClasses}>{text}</p>;
 }
 
-async function api(path, { method = 'GET', body, signal } = {}) {
-  const timeout = AbortSignal.timeout(15000);
+async function api(path, { method = 'GET', body, signal, timeoutMs = 15000 } = {}) {
+  const timeout = AbortSignal.timeout(timeoutMs);
   const response = await fetch(path, {
     method, signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     cache: 'no-store', credentials: 'same-origin',
-    ...(body === undefined ? {} : {
+    ...(body === undefined ? {} : body instanceof FormData ? { body } : {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
   });
   const result = await response.json().catch(() => null);
   if (!response.ok || result === null) {
-    const message = typeof result?.detail === 'string' ? result.detail : 'The API could not complete the request.';
-    throw Object.assign(new Error(message), { status: response.status });
+    const message = typeof result?.detail === 'string' ? result.detail : result?.detail?.message || 'The API could not complete the request.';
+    throw Object.assign(new Error(message), { status: response.status, details: result?.detail });
   }
   return result;
 }
@@ -330,6 +330,92 @@ function PageRow({ columns, offset, setOffset, next }) {
   </td></tr>;
 }
 
+function HistoricalUpload({ design, children, activeVersion, refresh }) {
+  const picker = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [message, setMessage] = useState('');
+
+  async function upload(file) {
+    if (!file || busy) return;
+    setPreview(null);
+    setFailure(null);
+    setMessage('');
+    if (!file.name.toLowerCase().endsWith('.csv') || file.size > 2 * 1024 * 1024) {
+      setFailure({ message: 'Choose one CSV file of at most 2 MiB.' });
+      return;
+    }
+    const form = new FormData();
+    form.append('file', file);
+    setBusy(true);
+    try {
+      setPreview(await api('/api/upload-csv', { method: 'POST', body: form, timeoutMs: 120000 }));
+      setMessage('Candidate trained. Review the validation results before activating.');
+    } catch (error) {
+      setFailure(typeof error.details === 'object' && error.details ? error.details : { message: error.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function activate() {
+    setBusy(true);
+    setFailure(null);
+    setMessage('');
+    try {
+      await api('/api/model-runs/' + encodeURIComponent(preview.version) + '/activate', { method: 'POST' });
+      setMessage('Model activated · Recommendations refreshed.');
+      refresh(value => value + 1);
+    } catch (error) {
+      setFailure({ message: error.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const metrics = preview?.metrics;
+  const coverage = metrics?.coverage || failure?.coverage;
+  return <div {...design} onDragOver={event => event.preventDefault()} onDrop={event => {
+    event.preventDefault();
+    if (event.dataTransfer.files.length === 1) upload(event.dataTransfer.files[0]);
+    else setFailure({ message: 'Drop one CSV file at a time.' });
+  }}>
+    {children}
+    <input type="file" ref={picker} accept=".csv,text/csv" className="hidden" onChange={event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      upload(file);
+    }} />
+    <button type="button" className={pill} disabled={busy} onClick={() => picker.current?.click()}>
+      {busy ? 'Processing…' : 'Choose CSV'}
+    </button>
+    {failure && <div role="alert" className="w-full text-left font-body text-body-sm text-light-error">
+      <p>{failure.message}</p>
+      <ul>{failure.errors?.slice(0, 8).map(item => <li key={item.row}>Row {item.row}: {item.message}</li>)}</ul>
+    </div>}
+    {message && <p role="status" className="font-body text-body-sm text-light-on-surface">{message}</p>}
+    {metrics && <div className="w-full text-left font-body text-body-sm">
+      <p className="font-title text-title-sm">Validation and forecast preview</p>
+      <p>History: {metrics.history_start} – {metrics.history_end}</p>
+      <p>XGBoost MAE: {metrics.xgboost.mae_rooms.toFixed(2)} rooms · WAPE: {percent(metrics.xgboost.wape)}</p>
+      <p>Weekday baseline MAE: {metrics.weekday_baseline.mae_rooms.toFixed(2)} rooms</p>
+    </div>}
+    {coverage && <div className="w-full overflow-x-auto text-left"><table className="w-full font-body text-body-sm">
+      <thead><tr><th>Tier</th><th>Days</th><th>Gaps</th><th>Train / validation / test</th>{metrics && <th>Forecast occupancy</th>}</tr></thead>
+      <tbody>{Object.entries(coverage).map(([name, item]) => {
+        const projection = preview?.forecast_preview?.[name];
+        return <tr key={name}><td>{display(name)}</td><td>{item.days}</td><td>{item.gaps}</td>
+          <td>{item.train} / {item.validation} / {item.test}</td>
+          {metrics && <td>{percent(projection ? projection.room_nights / projection.capacity : null)}</td>}
+        </tr>;
+      })}</tbody>
+    </table></div>}
+    {preview && <button type="button" className={pill} disabled={busy || activeVersion === preview.version}
+      onClick={activate}>{activeVersion === preview.version ? 'Active model' : 'Activate Model'}</button>}
+  </div>;
+}
+
 function Admin({ explain = false }) {
   const [revision, refresh] = useState(0);
   const { data, error } = useSnapshot('/api/pricing', revision);
@@ -539,6 +625,9 @@ function Admin({ explain = false }) {
       </div></td>
     </tr>) },
     'sample-csv': { onClick: () => window.location.assign('/api/sample-csv') },
+    'csv-caption': { children: 'Preview a 30-day demand model' },
+    'csv-dropzone': (prop, key, children) => <HistoricalUpload key={key} design={prop}
+      activeVersion={data?.model_version} refresh={refresh}>{children()}</HistoricalUpload>,
     'tab-btn-bookings': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'bookings')} aria-selected={tab === 'bookings'} onClick={() => setTab('bookings')}>Live Bookings{roster.data ? ` (${roster.data.total})` : ''}</button>,
     'tab-btn-audit': (prop, key) => <button {...prop} key={key} className={active(prop.className, tab === 'audit')} aria-selected={tab === 'audit'} onClick={() => setTab('audit')}>Immutable Audit Log</button>,
     'panel-bookings': { hidden: tab !== 'bookings' },
