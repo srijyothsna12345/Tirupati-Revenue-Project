@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.routes.bookings import router as bookings_router
+from backend.app.routes.market import router as market_router
 from backend.app.services.pricing import TIERS, automatic_rate
 from backend.app.services.supabase import supabase_configured, supabase_rpc
 from backend.scripts.dry_run import forecast
@@ -23,6 +24,7 @@ MODEL = ROOT / "fixtures" / "model"
 IST = ZoneInfo("Asia/Kolkata")
 app = FastAPI(title="Tirupati Revenue API", version="0.1.0")
 app.include_router(bookings_router)
+app.include_router(market_router)
 
 
 @app.middleware("http")

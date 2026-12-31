@@ -50,3 +50,12 @@ test('Sync All uses the original Stitch action and label', () => {
   const label = elements(button.children).find(node => node.props['data-ui'] === 'sync-all-label');
   assert.match(label.children.join(''), /^Sync All to AI Recommended/);
 });
+
+test('market editor bindings retain the original competitor names and Add Event action', () => {
+  const nodes = elements(screens.admin.nodes);
+  assert.ok(nodes.some(node => node.props['data-ui'] === 'add-event'));
+  assert.deepEqual(nodes.filter(node => /^competitor(?:-\d+)?$/.test(node.props['data-ui']))
+    .map(node => node.props['aria-label']), [
+      'Marasa Sarovar Premiere rate', 'Fortune Select Grand Ridge rate', 'Taj Tirupati rate',
+    ]);
+});

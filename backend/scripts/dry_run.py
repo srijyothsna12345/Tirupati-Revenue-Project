@@ -83,7 +83,10 @@ def forecast(as_of, directory, live_snapshot=None):
                         normal_pickup_24h=max(0.0, expected - yesterday),
                         normal_pickup_7d=max(0.0, expected - last_week))
         raw = float(predictions[index])
-        rooms = float(np.clip(raw, booked, tier.rooms))
+        baseline_rooms = float(np.clip(raw, booked, tier.rooms))
+        event_boost = snapshot.get("event_boost_pct", 0)
+        rooms = min(tier.rooms, booked + (baseline_rooms - booked) * (1 + event_boost / 100))
+        local_lift = (rooms - baseline_rooms) / tier.rooms
         price, ledger = recommend(tier, PricingSnapshot(
             booked=booked, forecast_occ=rooms/tier.rooms,
             expected_occ=(pace.get("expected_booked_rooms", 0) / tier.rooms
@@ -92,7 +95,9 @@ def forecast(as_of, directory, live_snapshot=None):
             normal_pickup=pace.get("normal_pickup_24h", 0) / 24,
             **pace,
             lower_tier_occ=lower_tier_occ,
-            event_forecast_lift=max(0, raw - float(without_events[index]))/tier.rooms))
+            competitor_rate=snapshot.get("competitor_rate"),
+            local_event_lift=local_lift,
+            event_forecast_lift=max(0, raw - float(without_events[index])) / tier.rooms + local_lift))
         lower_tier_occ = effective_occ
         rows.append({"date": stay.isoformat(), "tier": name, "available": available,
                      "capacity": tier.rooms, "booked_rooms": booked,
@@ -100,6 +105,7 @@ def forecast(as_of, directory, live_snapshot=None):
                      "live_rate": snapshot.get("live_rate", tier.base),
                      "locked": snapshot.get("locked", False), "version": snapshot.get("version"),
                      "forecast_rooms": rooms, "raw_prediction": raw,
+                     "event_boost_pct": event_boost, "competitor_rate": snapshot.get("competitor_rate"),
                      "booking_pace": pace or None,
                      "shap_base": float(effects.base_values[index]),
                      "shap_rooms": dict(zip(columns, effects.values[index].astype(float).tolist())),

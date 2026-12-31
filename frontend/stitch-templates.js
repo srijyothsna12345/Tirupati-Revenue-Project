@@ -73,6 +73,11 @@ function compile(file, page) {
     mark(tag('span', tag('header', guardrails)[0]), 'guardrail-fee');
     mark(children(tag('header', pricing)[0]).filter(node => node.tagName === 'span'), 'tier-picker');
     mark(action('showToast'), 'sample-csv');
+    mark(action('addEventRow'), 'add-event');
+    const competitorInputs = find(body, node =>
+      node.tagName === 'input' && /^(Marasa Sarovar Premiere|Fortune Select Grand Ridge|Taj Tirupati) rate$/.test(attr(node, 'aria-label')));
+    mark(competitorInputs, 'competitor');
+    mark(tag('p', competitorInputs[0].parentNode.parentNode.parentNode).slice(0, 1), 'competitor-caption');
     const syncLabel = find(body, node => node.tagName === 'span'
       && node.childNodes[0]?.value?.startsWith('Sync All to AI Recommended'));
     mark(syncLabel, 'sync-all-label');

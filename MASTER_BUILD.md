@@ -35,10 +35,10 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 |---|---|---|
 | 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
 | 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms. Versioned quotes, booking and cancellation, early-pickup recommendations, individual and bulk rate publication, rate locks, IST check-in, and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Auto-Pilot, Realtime, the remaining admin APIs, and a concurrent last-room test. |
-| 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, explainability, the arrival calendar, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish event and competitor editing, historical CSV upload, and the full Stitch interaction checklist. |
+| 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish historical CSV upload and the full Stitch interaction checklist. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Add the Tirupati event and competitor editors to Admin Control Center, then verify that they affect recommendations without changing published rates in Co-Pilot.
+**Next implementation step:** Connect Historical CSV Upload to the validation and model-promotion workflow. Keep the prior model active if validation or training fails.
 
 ### Suggested repository
 
@@ -151,10 +151,11 @@ Implement recalculate_prices(snapshot, model_version, policy_version). Keep the 
 3. Compute velocity_ratio = net_rooms_booked_last_hour / max(normal_rooms_per_hour, 0.25). Compare the same tier and comparable lead times. Recalculate on cancellation and when the rolling hour expires.
 4. Use a smooth occupancy contribution of 0.40 × (effective_occ ^ 1.8 - 0.60 ^ 1.8). Add a forecast contribution of 0.30 × (forecast_occ - 0.65). Apply calendar signals once through the forecast.
 5. At effective occupancy ≥ 90%, add 5–12% pressure to the next higher tier, scaling linearly up to 100% occupancy. Never move a confirmed reservation automatically.
-6. Limit competitor pull to ±15% of base. Start with half the relative difference between median competitor and base. With no current competitor data, apply zero and flag the missing signal.
+6. Limit competitor pull to ±15% of base. Use half the relative difference between the recorded median competitor rate for the same tier and stay date and the tier base. With no observation for that tier and date, apply zero.
 7. At velocity_ratio ≥ 2 with at least two net new bookings, add 10% of base even at 15–20% occupancy. Reassess after the window. Avoid repeatedly compounding identical signals.
    At 20+ days to check-in, compare on-the-books rooms to synthetic training snapshots for the same tier, weekday and lead time. When at least two rooms ahead of that curve, add 7% of base if net pickup reaches at least three rooms in 24 hours or five in seven days and is at least double normal for that window. Subtract cancellations from pickup. Apply the hourly boost alone if both rules qualify. Recompute from base as pickup expires, and keep the publication limits in step 10.
 8. When pace_gap < -0.20, retain only 25% of positive calendar pressure. Estimate calendar uplift by comparing forecasts with and without event features. Log the removed amount as Reality-Check Damping. Keep genuine rush pressure separate.
+   Manual local events boost forecast remaining demand by the sum of their percentages, capped at 100% and by physical capacity. Track their price contribution separately from the saved model's SHAP explanation. Apply the same pace damping to the added event pressure.
 9. During days 0–7, apply a late adjustment of min(0, pace_gap) × (8 - lead_days) / 8 × 0.50. At 20+ days avoid discounts caused solely by low bookings. Hold base when no other signal justifies a change.
 10. Sum adjustments against base and clamp to floor and ceiling. Round once, then clamp again. Ignore automatic changes under ₹50 and limit each automatic move to ±15% of the currently published rate. Hard bounds always win. Require explicit manual approval for larger changes within bounds.
 11. In Co-Pilot, update recommendations only. In Auto-Pilot, publish eligible unlocked rates. Locked dates still show the latest recommendation. Sync All skips locks and reports the affected count. Prevent duplicate processing of the same event.
@@ -281,7 +282,7 @@ Co-Pilot can publish one current recommendation or lock a tier/date through the 
 
 ### Phase 3 — Connected interface
 
-The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, rate controls, Sync All, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. Event and competitor editing and CSV upload remain open. This local demo needs authentication and authorization before public deployment.
+The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, rate controls, Sync All, market editors, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. CSV upload remains open. This local demo needs authentication and authorization before public deployment.
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
 - [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.

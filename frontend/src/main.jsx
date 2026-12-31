@@ -249,12 +249,15 @@ const auditLabels = {
   booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
   manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
   sync_all: 'Sync All to AI Recommended',
+  event_added: 'Local Event Added', event_removed: 'Local Event Removed',
+  competitor_change: 'Competitor Rate Updated',
 };
 const istTimestamp = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short',
 });
 const driverLabels = {
   forecast: 'Forecast Occupancy', occupancy: 'On-the-Books Occupancy', spillover: 'Room Tier Spillover',
+  local_event: 'Local Event Boost',
   competitor: 'Competitor Rates', velocity: 'Booking Velocity', early_pickup: 'Early Booking Pickup',
   damping: 'Conflict Override', late_shortfall: 'Late Booking Shortfall',
   floor: 'Floor Guardrail Protection', bounds: 'Rate Guardrail Protection', rounding: 'Rate Rounding',
@@ -342,9 +345,34 @@ function Admin({ explain = false }) {
   const bookingActions = useBookingActions(refresh);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [eventForm, setEventForm] = useState(false);
+  const [marketDate, setMarketDate] = useState('');
+  const [drafts, setDrafts] = useState({});
   const rows = data?.rows.filter(row => row.tier === tier) || [];
   const pending = data?.rows.filter(row => row.sync_pending).length || 0;
   const enabled = data?.inventory_source === 'supabase' && !error && !busy;
+  const marketDays = [...new Set(rows.map(row => row.date))];
+  const selectedMarketDate = marketDays.includes(marketDate) ? marketDate : marketDays[0];
+  const marketConnected = !explain && data?.inventory_source === 'supabase';
+  const events = useSnapshot(marketConnected ? '/api/events' : null, revision);
+  const marketRates = useSnapshot(marketConnected && selectedMarketDate
+    ? `/api/competitors?${new URLSearchParams({ tier, stay_date: selectedMarketDate })}` : null, revision);
+
+  async function editMarket(path, options, success) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await api(path, options);
+      setMessage(success);
+      return true;
+    } catch (failure) {
+      setMessage(failure.message);
+      return false;
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
   async function update(row, lock) {
     setBusy(true);
     try {
@@ -434,6 +462,62 @@ function Admin({ explain = false }) {
     }} />{notice(error || message)}</>;
   }
   const slots = {
+    'add-event': { onClick: () => setEventForm(open => !open), disabled: !enabled, 'aria-expanded': eventForm },
+    'event-list': { children: <>
+      {eventForm && <form className="flex flex-col gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant/50"
+        onSubmit={async change => {
+          change.preventDefault();
+          const fields = new FormData(change.currentTarget);
+          if (await editMarket('/api/events', { method: 'POST', body: {
+            title: fields.get('title'), start: fields.get('start'), end: fields.get('end'), boost: Number(fields.get('boost')),
+          } }, 'Event added · Recommendations refreshed.')) setEventForm(false);
+        }}>
+        <label className="flex flex-col font-label text-label-sm">Event name
+          <input name="title" type="text" required maxLength={80} className="mt-1 rounded-sm" disabled={!enabled} />
+        </label>
+        <div className="grid grid-cols-2 gap-gutter-sm">
+          <label className="flex flex-col font-label text-label-sm">Start date
+            <input name="start" type="date" defaultValue={selectedMarketDate} min={marketDays[0]} max={marketDays.at(-1)}
+              required className="mt-1 w-full rounded-sm" disabled={!enabled} />
+          </label>
+          <label className="flex flex-col font-label text-label-sm">End date
+            <input name="end" type="date" defaultValue={selectedMarketDate} min={marketDays[0]} max={marketDays.at(-1)}
+              required className="mt-1 w-full rounded-sm" disabled={!enabled} />
+          </label>
+        </div>
+        <label className="flex flex-col font-label text-label-sm">Demand boost (%)
+          <input name="boost" type="number" min="1" max="100" required defaultValue={20} className="mt-1 rounded-sm" disabled={!enabled} />
+        </label>
+        <div className="flex gap-gutter-xs">
+          <button className={pill} disabled={!enabled}>Add Event</button>
+          <button type="button" className="px-gutter-sm font-label text-label-sm" onClick={() => setEventForm(false)}>Cancel</button>
+        </div>
+      </form>}
+      {events.data?.map(item => <div key={item.id} className="flex items-center justify-between p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant/50">
+        <div>
+          <p className="font-label text-label-lg text-light-on-surface">{item.title}</p>
+          <p className="font-body text-body-sm text-light-on-surface-variant">{showDate(item.start_date)} – {showDate(item.end_date)} · {item.start_date <= data.as_of ? 'Active' : 'Scheduled'}</p>
+        </div>
+        <div className="flex items-center gap-gutter-xs">
+          <span className="px-gutter-sm py-gutter-xs rounded-full bg-surge-container text-on-surge-container font-mono text-mono-sm tabular-nums">+{item.demand_boost_pct}%</span>
+          <button type="button" aria-label="Remove event" title={item.title} disabled={!enabled}
+            className="w-7 h-7 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container inline-flex items-center justify-center"
+            onClick={() => editMarket('/api/events/' + encodeURIComponent(item.id), { method: 'DELETE' }, 'Event removed · Recommendations refreshed.')}>
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>)}
+      {!events.data?.length && !eventForm && <p className="font-body text-body-sm text-light-on-surface-variant">{events.error || (marketConnected ? 'No active or scheduled events.' : 'Connect Supabase to manage events.')}</p>}
+    </> },
+    'competitor-caption': { children: <>Nearby Tirupati comp-set live ADR
+      <label className="mt-gutter-xs flex items-center justify-between gap-gutter-xs">Stay date
+        <select className="rounded-sm font-mono text-mono-sm" value={selectedMarketDate || ''}
+          disabled={!marketDays.length || busy} onChange={change => setMarketDate(change.target.value)}>
+          {marketDays.map(day => <option key={day} value={day}>{showDate(day)}</option>)}
+        </select>
+      </label>
+      {marketRates.error && <span role="status">{marketRates.error}</span>}
+    </> },
     'sync-all': { onClick: syncAll, disabled: !enabled || !pending },
     'sync-all-label': { children: `Sync All to AI Recommended (${pending} pending)` },
     'tier-picker': { children: <label><span className="sr-only">Room tier</span><select value={tier} onChange={event => setTier(event.target.value)}>{tiers.map(name => <option key={name} value={name}>{display(name)}</option>)}</select> · Base {money(rows[0]?.base_rate)}</label> },
@@ -445,7 +529,7 @@ function Admin({ explain = false }) {
       </tr>) },
     'pricing-rows': { children: rows.map(row => <tr key={row.date} className="hover:bg-light-surface-container-low/80">
       <td className="py-gutter-sm px-gutter-md font-body text-body-md"><a className="hover:underline" href={`/admin/explainability?${new URLSearchParams({ tier, date: row.date })}`}>{showDate(row.date)}</a></td>
-      <td className="py-gutter-sm px-gutter-md"><span className="rounded-full bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-sm whitespace-nowrap">{row.available === 0 ? 'Sold Out' : (row.adjustments_inr.early_pickup || row.adjustments_inr.velocity) ? 'Booking Rush' : 'Forecast'}</span></td>
+      <td className="py-gutter-sm px-gutter-md"><span className="rounded-full bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-sm whitespace-nowrap">{row.available === 0 ? 'Sold Out' : (row.adjustments_inr.early_pickup || row.adjustments_inr.velocity) ? 'Booking Rush' : row.event_boost_pct > 0 ? 'Local Event' : 'Forecast'}</span></td>
       <td className={cell}>{percent(row.booked_rooms / row.capacity)}</td>
       <td className={cell}>{money(row.live_rate)}</td>
       <td className={cell}>{money(row.recommended_rate)} <span className="rounded-full bg-surge-container px-gutter-sm py-gutter-xs">{percent(row.recommended_rate / row.live_rate - 1)}</span></td>
@@ -490,6 +574,45 @@ function Admin({ explain = false }) {
     </> },
     'floating-toast': { hidden: true },
   };
+  ['Marasa Sarovar Premiere', 'Fortune Select Grand Ridge', 'Taj Tirupati'].forEach((competitor, index) => {
+    const observation = marketRates.data?.find(item => item.competitor === competitor);
+    const key = JSON.stringify([tier, selectedMarketDate, competitor]);
+    const draft = drafts[key];
+    const clear = () => setDrafts(previous => {
+      const next = { ...previous };
+      delete next[key];
+      return next;
+    });
+    const save = async () => {
+      if (!draft || busy) return;
+      const rate = Number(draft.value);
+      if (rate === observation?.rate) { clear(); return; }
+      if (!Number.isInteger(rate) || rate < 1 || rate > 100000) {
+        setMessage('Enter a competitor rate between ₹1 and ₹100,000.');
+        return;
+      }
+      await editMarket('/api/competitors', { method: 'PUT', body: {
+        tier, stay_date: selectedMarketDate, competitor, rate, observed_at: draft.observedAt,
+      } }, 'Competitor rate saved · Recommendations refreshed.');
+      clear();
+    };
+    slots[index ? `competitor-${index}` : 'competitor'] = {
+      inputMode: 'numeric', maxLength: 6, placeholder: '—',
+      disabled: !enabled || !marketRates.data || !!marketRates.error,
+      value: draft?.value ?? (observation ? String(observation.rate) : ''),
+      onChange: change => {
+        const value = change.target.value;
+        setDrafts(previous => ({ ...previous, [key]: {
+          value, observedAt: previous[key] ? previous[key].observedAt : observation?.observed_at ?? null,
+        } }));
+      },
+      onBlur: save,
+      onKeyDown: change => {
+        if (change.key === 'Enter') { change.preventDefault(); change.target.blur(); }
+        if (change.key === 'Escape') { change.preventDefault(); clear(); }
+      },
+    };
+  });
   return <><Stitch page="admin" slots={slots} />{notice(error || message || bookingActions.message || (data?.inventory_source === 'offline' ? 'Offline forecast · Rate updates unavailable' : ''))}</>;
 }
 

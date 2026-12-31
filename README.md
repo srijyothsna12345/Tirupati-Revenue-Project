@@ -103,7 +103,9 @@ From `frontend/`, run `node --test tests/stitch-templates.test.js` to verify the
 
 The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
 
-Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing and historical CSV upload still need backend integration.
+Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Historical CSV upload still needs backend integration.
+
+In **Local Event Injector**, choose **Add Event**, enter the date range and a demand boost, and save. Overlapping boosts add up to a maximum of 100% of forecast remaining demand. In **Competitor Rate Editor**, choose the room tier and stay date, then enter a nightly rate and press Enter or leave the field to save. The recommendation uses the median of recorded competitor rates and caps the competitor contribution at 15% of base. Both panels record audit entries and refresh recommendations. Guest quotes continue to use published rates.
 
 ## Review changes
 
