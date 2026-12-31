@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import templates from 'virtual:stitch-templates';
+import { RealtimeRefresh, RefreshContext } from './realtime';
 import '@fontsource/red-hat-display/600.css';
 import '@fontsource/red-hat-display/700.css';
 import '@fontsource/commissioner/400.css';
@@ -85,6 +86,7 @@ async function api(path, { method = 'GET', body, signal, timeoutMs = 15000 } = {
 }
 
 function useSnapshot(path, revision) {
+  const { revision: liveRevision, connected } = useContext(RefreshContext);
   const [state, setState] = useState({ data: null, error: '' });
   useEffect(() => {
     if (!path) return;
@@ -99,7 +101,7 @@ function useSnapshot(path, revision) {
           path, data: previous.path === path ? previous.data : null, error: error.message,
         }));
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, 5000);
+        if (!controller.signal.aborted) timer = setTimeout(refresh, connected ? 30000 : 5000);
       }
     }
     refresh();
@@ -107,7 +109,7 @@ function useSnapshot(path, revision) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [path, revision]);
+  }, [path, revision, liveRevision, connected]);
   return state.path === path ? state : { data: null, error: '' };
 }
 
@@ -906,8 +908,10 @@ function Calendar() {
 
 const page = window.location.pathname;
 createRoot(document.getElementById('root')).render(
-  page === '/book' ? <Guest /> :
-  page === '/admin/check-in' ? <Calendar /> :
-  page === '/admin/explainability' ? <Admin explain /> :
-  page === '/admin' ? <Admin /> : <Overview />,
+  <RealtimeRefresh>
+    {page === '/book' ? <Guest /> :
+      page === '/admin/check-in' ? <Calendar /> :
+      page === '/admin/explainability' ? <Admin explain /> :
+      page === '/admin' ? <Admin /> : <Overview />}
+  </RealtimeRefresh>,
 );

@@ -1,4 +1,4 @@
-﻿# MASTER_BUILD.md — AI-Based Hotel Revenue Optimization
+# MASTER_BUILD.md — AI-Based Hotel Revenue Optimization
 
 **Tirupati flagship · 50 rooms · 30-day planning horizon · Asia/Kolkata · INR**
 
@@ -34,11 +34,11 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | Phase | Implemented and verified | Still open |
 |---|---|---|
 | 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
-| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms through `20261230164854_auto_pilot.sql`. Versioned booking, early-pickup recommendations, manual and automatic rate publication, locks, IST check-in and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Realtime, the remaining admin APIs and a concurrent last-room test. |
-| 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
+| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms through `20261230165536_realtime_refresh.sql`. Versioned booking, early-pickup recommendations, manual and automatic rate publication, locks, IST check-in and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add the remaining admin APIs and a concurrent last-room test. |
+| 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Connect Realtime updates for the Admin and Guest views. The demo currently refreshes both views by polling.
+**Next implementation step:** Implement Reset Demo Data with a fresh demo generation and retained audit history.
 
 ### Suggested repository
 
@@ -202,7 +202,7 @@ For booking, lock all affected daily rows in stable date/tier order within one P
 
 Cancel confirmed stays once, release each night once and recalculate affected tiers including spillover. Check-in changes status without decrementing inventory again. Reject invalid state transitions. Recompute from committed snapshots and reject stale writes using row versions.
 
-Enable Realtime for daily_prices, bookings and audit_logs with restricted read policies. Expose only sanitized change notifications to the UI. Refetch after reconnect. Deny client writes to database tables. Prohibit audit updates and deletes for application roles. Undo creates a compensating entry only if the rate version still matches. Reset creates a new demo generation and preserves prior audit records.
+The Realtime migration adds an empty Broadcast notification after writes to daily_prices, bookings and audit_logs. A topic-scoped receive policy lets the browser refetch authorized API snapshots on updates and reconnect. Clients have no channel send policy or write access to the source tables. Prohibit audit updates and deletes for application roles. Undo creates a compensating entry only if the rate version still matches. Reset creates a new demo generation and preserves prior audit records.
 
 ## 6. FastAPI contract
 
@@ -276,9 +276,9 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 
 ### Phase 2 — API and persistence
 
-Co-Pilot is the default and supports individual publication, rate locks and Sync All. Auto-Pilot publishes eligible recommendations after bookings, cancellations, market edits or rate unlocks affect a tier and date. Both batch publication paths enforce the ₹50 minimum nudge, 15% step cap, tier bounds, locks and row versions. The Auto-Pilot worker polls Supabase about every five seconds while the local API is running. It consumes each demand event once and records successful publications in the audit log. Changing mode invalidates work queued under the previous mode. New quotes use the published rate and existing bookings keep their contracted rate. Realtime delivery and time-only repricing are pending.
+Co-Pilot is the default and supports individual publication, rate locks and Sync All. Auto-Pilot publishes eligible recommendations after bookings, cancellations, market edits or rate unlocks affect a tier and date. Both batch publication paths enforce the ₹50 minimum nudge, 15% step cap, tier bounds, locks and row versions. The Auto-Pilot worker polls Supabase about every five seconds while the local API is running. It consumes each demand event once and records successful publications in the audit log. Changing mode invalidates work queued under the previous mode. New quotes use the published rate and existing bookings keep their contracted rate. Time-only repricing is pending.
 
-- [ ] Apply migrations and add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Configure Realtime and audit protections.
+- [ ] Add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Realtime and audit protections are configured in Supabase.
 - [ ] Implement the API contract, import validation and model promotion.
 - [ ] Race two requests for the final room. Verify exactly one succeeds. Retry both booking and cancellation safely.
 
