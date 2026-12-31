@@ -74,3 +74,10 @@ test('Flash Rush retains its original Stitch action and label', () => {
   assert.equal(button.tag, 'button');
   assert.ok(JSON.stringify(button).includes('Simulate Flash Rush (+25% Bookings)'));
 });
+
+test('Reset Demo Data retains its original Stitch button and label', () => {
+  const button = elements(screens.admin.nodes).find(node => node.props['data-ui'] === 'reset-demo');
+  assert.equal(button.tag, 'button');
+  assert.equal(button.props['data-component-variant'], 'secondary');
+  assert.ok(JSON.stringify(button).includes('Reset Demo Data'));
+});
