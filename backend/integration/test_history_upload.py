@@ -64,7 +64,22 @@ class HistoryUploadTests(unittest.TestCase):
         self.assertEqual(len(active["rows"]), 120)
         self.assertEqual([row["live_rate"] for row in active["rows"]],
                          [row["live_rate"] for row in baseline["rows"]])
-        with patch("backend.app.routes.models.train_history", side_effect=ValueError("test failure")), \
+        store = Path(self.directory.name)
+        files_before = {path.relative_to(store): path.read_bytes()
+                        for path in store.rglob("*") if path.is_file()}
+        entries_before = set(store.iterdir())
+        with patch("backend.ml.history.XGBRegressor.fit", side_effect=RuntimeError("test failure")) as fit, \
              patch("backend.app.routes.models.logger"):
-            self.assertEqual(self.upload(SAMPLE.read_bytes()).status_code, 500)
+            failure = self.upload(SAMPLE.read_bytes())
+        fit.assert_called_once()
+        self.assertEqual(failure.status_code, 500)
+        self.assertEqual(failure.json()["detail"], "Training failed. The active model is unchanged.")
+        self.assertEqual(set(store.iterdir()), entries_before)
+        self.assertEqual({path.relative_to(store): path.read_bytes()
+                          for path in store.rglob("*") if path.is_file()}, files_before)
+        self.assertEqual(self.client.get("/api/pricing").json(), active)
+
+        retry = self.upload(SAMPLE.read_bytes())
+        self.assertEqual(retry.status_code, 201, retry.text)
+        self.assertNotEqual(retry.json()["version"], candidate["version"])
         self.assertEqual(self.client.get("/api/health").json()["model_version"], candidate["version"])

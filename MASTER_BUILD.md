@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Measure the hosted reset against the two-second target on a disposable Supabase database and verify failed-training recovery.
+**Next implementation step:** Measure the hosted reset against the two-second target when a disposable Supabase database is available.
 
 ### Suggested repository
 
@@ -325,6 +325,8 @@ The clean checkout passed all 27 backend tests and 10 frontend tests, built succ
 | Deluxe booking, fee, cancellation and inventory recovery | 13.6 s | 13.1 s |
 | Weak-pace event and rate floor | 0.3 s | 0.5 s |
 | **Total measured time** | **23.9 s** | **23.9 s** |
+
+The failed-training integration test activates a real candidate and injects an error at XGBoost's fit step on the next upload. FastAPI returns 500, the active pointer and model files stay byte-for-byte identical, and all 120 forecast rows remain unchanged. A subsequent upload trains a new candidate while the original model stays active. All 21 backend integration tests passed. Hosted reset timing remains pending.
 
 **Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
 
