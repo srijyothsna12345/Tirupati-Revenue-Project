@@ -38,7 +38,7 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, event and competitor editors, Historical CSV Upload, explainability, arrivals, Live Bookings, and Immutable Audit Log are wired to FastAPI. Supabase Realtime broadcasts trigger snapshot refreshes across tabs, with polling during reconnects. | Finish the remaining Stitch interactions and verify the complete connected walkthrough. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Finish the two-tab browser walkthrough and compare all five Stitch screens at desktop and mobile widths.
+**Next implementation step:** Verify the weak-pace event and check-in walkthroughs, then exercise live Supabase cross-tab delivery with a disposable project.
 
 ### Suggested repository
 
@@ -293,7 +293,7 @@ Co-Pilot is the default and supports individual publication, rate locks and Sync
 The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, rate controls, Sync All, market editors, historical CSV upload and activation, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. This local demo needs authentication and authorization before public deployment.
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
-- [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.
+- [x] Test guest and admin tabs side by side. Verify updates without manual refresh.
 - [ ] Compare each screen with its reference at desktop and mobile widths. Check scenario isolation and CSV totals.
 
 **Gate:** Complete a multi-night booking, inspect the explanation, cancel, then check in a different arrival. Verify totals and status across both tabs.
@@ -302,7 +302,9 @@ The React interface uses the checked-in Stitch layouts for Executive Overview, A
 
 Two runs against a disposable PostgreSQL 17 database verified the seeded reset, the ₹800 Deluxe extra-guest fee, cancellation inventory restoration, and last-room contention. The second connection waited for the first transaction, then received a sold-out conflict. A rejected multi-night booking left the other nights untouched, and retrying the winning request returned the original booking.
 
-Two FastAPI runs using the trained model and the disposable PostgreSQL database published the Standard Flash Rush fixture from ₹2,800 to ₹3,006 and restored ₹2,800 through Undo. The live Supabase Realtime client rejoined after a forced socket close. The production preview now permits the configured HTTPS and WebSocket origins, and all five routes served from a clean checkout alongside the offline forecast API. The manual two-tab walkthrough and the weak-pace event demonstration are still pending.
+Two FastAPI runs using the trained model and the disposable PostgreSQL database published the Standard Flash Rush fixture from ₹2,800 to ₹3,006 and restored ₹2,800 through Undo. The live Supabase Realtime client rejoined after a forced socket close. The production preview now permits the configured HTTPS and WebSocket origins, and all five routes served from a clean checkout alongside the offline forecast API.
+
+Two browser tabs on the isolated database confirmed that a two-night Deluxe booking for three guests appeared in Admin, and Admin cancellation restored Guest availability from 15 to 16 without a manual reload. The browser run used polling. All five layouts fit at 1440 and 390 pixels after the Overview action row was allowed to wrap, keeping Export CSV visible on mobile. Live cross-tab notification delivery and the weak-pace event demonstration remain pending.
 
 - [ ] Test cold start from a clean checkout using only README instructions.
 - [ ] Verify reset restores the seeded demo in under two seconds on the demo environment. Verify the rush changes the published rate in the prepared Auto-Pilot fixture and produces a toast, audit entry and visible velocity contribution. Test Undo conflicts, malformed CSV, failed training and reconnect.

@@ -100,6 +100,7 @@ function compile(file, page) {
     by('id', 'checkin-roster-body')[0].childNodes = [];
     mark(action('filterByDate'), 'calendar-day');
   } else if (page === 'overview') {
+    mark(action('exportCsvNotice').map(node => node.parentNode), 'overview-actions');
     mark(action('export'), 'export');
     mark(action('selectTier'), 'tier');
     mark(tag('p', tag('header', tag('main')[0])[0]).slice(0, 1), 'overview-subtitle');

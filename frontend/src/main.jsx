@@ -864,6 +864,8 @@ function Overview() {
   const occDifference = data ? (data.occupancy - data.static_occupancy) * 100 : null;
   const slots = {
     'overview-subtitle': { children: `Tirupati Flagship · ${keys || '—'} Keys · 30-Day Dynamic Revenue Forecast` },
+    'overview-actions': (prop, key, children) => <div {...prop} key={key}
+      className={`${prop.className} min-w-0 max-w-full flex-wrap`}>{children()}</div>,
     'engine-label': { children: `IST (Asia/Kolkata) · ${error ? 'Connection interrupted' : data?.inventory_source === 'supabase' ? 'Engine Live' : 'Offline forecast'}` },
     'kpi-uplift': { children: mode === 'dynamic' && data?.uplift > 0 ? `+${money(data.uplift)}` : money(mode === 'dynamic' ? data?.uplift : 0) },
     'kpi-revpar': { children: money(mode === 'dynamic' ? data?.revpar : staticRevpar) },
