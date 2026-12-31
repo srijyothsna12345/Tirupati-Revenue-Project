@@ -68,3 +68,9 @@ test('historical upload keeps the Stitch drop area and sample download placement
   const download = nodes.find(node => node.props['data-ui'] === 'sample-csv');
   assert.ok(JSON.stringify(download).includes('Download Sample CSV'));
 });
+
+test('Flash Rush retains its original Stitch action and label', () => {
+  const button = elements(screens.admin.nodes).find(node => node.props['data-ui'] === 'flash-rush');
+  assert.equal(button.tag, 'button');
+  assert.ok(JSON.stringify(button).includes('Simulate Flash Rush (+25% Bookings)'));
+});

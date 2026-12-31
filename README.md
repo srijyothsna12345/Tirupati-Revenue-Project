@@ -113,6 +113,12 @@ Use **Download Sample CSV** for the full training example. Upload a UTF-8 file w
 
 Choose **Activate Model** after reviewing the candidate. The active model changes only after successful activation. Candidate artifacts and the active pointer live in the ignored `.model-runs/` directory on the API host. Set `TIRUPATI_MODEL_STORE` to use another local directory. Uploaded CSV contents are not retained. The daily model uses calendar and price observations for training. The pricing engine still reads actual hourly pickup when connected.
 
+### Simulate Flash Rush
+
+Select the tier and **Flash Rush date** in Admin Control Center. **Simulate Flash Rush (+25% Bookings)** adds one-night demo reservations equal to 25% of confirmed bookings for that tier and date, rounded up. It adds one if there are no confirmed bookings and rooms remain. Capacity limits the actual count. The rate table refreshes, and Flash Rush bookings and the summary event appear in **Live Bookings** and **Immutable Audit Log**.
+
+The control requires the connected Supabase backend. Retries reuse the request key and cannot add the same batch twice. The new bookings count toward the usual velocity rule, which still requires two net room bookings in the last hour. Review recommendations before publishing in Co-Pilot.
+
 ## Review changes
 
 Submit development changes from a topic branch in a pull request targeting `main`. Run the pricing unit tests, backend integration tests, and frontend Stitch template tests described above. The connected-pricing regression test uses the saved model and a simulated inventory snapshot without Supabase credentials.

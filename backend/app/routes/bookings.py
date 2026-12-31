@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from backend.app.services.pricing import TIERS
@@ -33,6 +33,15 @@ class BookingRequest(QuoteRequest):
     request_key: UUID
     versions: list[Annotated[int, Field(ge=1, le=2**53 - 1, strict=True)]] = Field(min_length=1, max_length=30)
     total: int = Field(gt=0, le=2**31 - 1, strict=True)
+
+
+class FlashRushRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tier: str = Field(min_length=1, max_length=40)
+    stay_date: date
+    version: int | None = Field(ge=1, le=2**53 - 1, strict=True)
+    request_key: UUID
 
 
 @router.get("/bookings")
@@ -77,3 +86,12 @@ def cancel_booking(booking_id: UUID):
 @router.post("/bookings/{booking_id}/check-in")
 def check_in_booking(booking_id: UUID):
     return supabase_rpc("check_in_booking", {"p_booking_id": str(booking_id)})
+
+
+@router.post("/admin/flash-rush", tags=["Pricing"])
+def flash_rush(request: FlashRushRequest):
+    if request.tier not in TIERS:
+        raise HTTPException(422, "Unknown room tier.")
+    return supabase_rpc("simulate_flash_rush", {
+        f"p_{key}": value for key, value in request.model_dump(mode="json").items()
+    })
