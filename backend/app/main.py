@@ -150,7 +150,7 @@ def current_forecast():
 
 
 def publish_auto_prices():
-    state = supabase_rpc("auto_pricing_state", {})
+    state = supabase_rpc("poll_auto_pricing", {})
     if state["mode"] != "auto_pilot" or not state["rows"]:
         return
     snapshot = {(row["tier"], row["date"]): row for row in current_forecast()["rows"]}
