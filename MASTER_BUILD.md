@@ -294,7 +294,8 @@ The React interface uses the checked-in Stitch layouts for Executive Overview, A
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
 - [x] Test guest and admin tabs side by side. Verify updates without manual refresh.
-- [ ] Compare each screen with its reference at desktop and mobile widths. Check scenario isolation and CSV totals.
+- [ ] Compare each screen with its reference at desktop and mobile widths.
+- [x] Verify that the Overview and CSV use the same selected tier and What-If settings, reconcile projected totals, and preserve published rates.
 
 **Gate:** Complete a multi-night booking, inspect the explanation, cancel, then check in a different arrival. Verify totals and status across both tabs.
 
@@ -327,6 +328,8 @@ The clean checkout passed all 27 backend tests and 10 frontend tests, built succ
 | **Total measured time** | **23.9 s** | **23.9 s** |
 
 The failed-training integration test activates a real candidate and injects an error at XGBoost's fit step on the next upload. FastAPI returns 500, the active pointer and model files stay byte-for-byte identical, and all 120 forecast rows remain unchanged. A subsequent upload trains a new candidate while the original model stays active. All 21 backend integration tests passed. Hosted reset timing remains pending.
+
+Export CSV uses the same tier and What-If parameters as Executive Overview, with shared nightly projection calculations. An isolated fixture verified contracted revenue and rate bounds. A browser download backed by live Supabase selected Deluxe with −20% competitor change and +40% event boost. All 30 exported rows matched the selection, and static, dynamic, and scenario revenue, uplift, and scenario RevPAR reconciled with the Overview. This was a read-only check.
 
 **Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
 

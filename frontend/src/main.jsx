@@ -832,9 +832,10 @@ function Overview() {
   const [competitor, setCompetitor] = useState(5);
   const [event, setEvent] = useState(20);
   const [hovered, setHovered] = useState(null);
-  const { data, error } = useSnapshot(`/api/overview?${new URLSearchParams({
+  const scenarioQuery = new URLSearchParams({
     tier, competitor_delta: competitor, event_boost: event,
-  })}`, 0);
+  });
+  const { data, error } = useSnapshot(`/api/overview?${scenarioQuery}`, 0);
   const values = data ? Object.values(Object.groupBy(data.rows, row => row.date)).map(rows => ({
     date: rows[0].date,
     live: rows.reduce((sum, row) => sum + (mode === 'dynamic' ? row.recommended_rate : row.base_rate), 0) / rows.length,
@@ -907,7 +908,8 @@ function Overview() {
     'tt-date': { children: showDate(hoveredRow?.date) },
     'tt-rate': { children: money(hoveredRow?.live) },
     'tt-occ': { children: percent(hoveredRow?.occupancy) },
-    export: { onClick: () => window.location.assign('/api/export.csv') },
+    export: { disabled: !data || Boolean(error),
+      onClick: () => window.location.assign(`/api/export.csv?${scenarioQuery}`) },
     'slider-comp': { value: competitor, onChange: change => setCompetitor(Number(change.target.value)) },
     'slider-event': { value: event, onChange: change => setEvent(Number(change.target.value)) },
     'val-comp': { children: `${competitor >= 0 ? '+' : ''}${competitor}%` }, 'val-event': { children: `+${event}%` },

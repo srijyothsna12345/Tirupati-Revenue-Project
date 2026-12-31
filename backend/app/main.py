@@ -289,38 +289,49 @@ def sync_prices(request: SyncPricingRequest):
             "capped": sum(row["capped"] for row in outcomes), "rows": outcomes}
 
 
-@app.get("/api/overview")
-def overview(
-    tier: str = "all",
-    competitor_delta: Annotated[int, Query(ge=-20, le=20)] = 0,
-    event_boost: Annotated[int, Query(ge=0, le=40)] = 0,
-):
+CompetitorDelta = Annotated[int, Query(ge=-20, le=20)]
+EventBoost = Annotated[int, Query(ge=0, le=40)]
+
+
+def projection_rows(tier: str, competitor_delta: int, event_boost: int):
     if tier != "all" and tier not in TIERS:
         raise HTTPException(422, "Unknown room tier.")
     source = current_forecast()
     rows = [r for r in source["rows"] if tier == "all" or r["tier"] == tier]
+    projections = []
+    for row in rows:
+        demand = max(0, row["forecast_rooms"] - row["booked_rooms"])
+        tier_config = TIERS[row["tier"]]
+        scenario_rate = min(tier_config.ceiling, max(tier_config.floor,
+                            round(row["recommended_rate"] * (1 + competitor_delta / 200))))
+        projection = {"competitor_delta_pct": competitor_delta, "event_boost_pct": event_boost,
+                      "scenario_rate": scenario_rate}
+        for label, rate, remaining_demand in (
+            ("static", row["base_rate"], demand),
+            ("dynamic", row["recommended_rate"], demand),
+            ("scenario", scenario_rate, demand * (1 + event_boost / 100)),
+        ):
+            pickup = min(row["available"], remaining_demand * (rate / row["base_rate"]) ** -1.2)
+            projection[f"{label}_room_nights"] = row["booked_rooms"] + pickup
+            projection[f"{label}_revenue"] = row["contracted_room_revenue"] + rate * pickup
+        projection["scenario_uplift"] = projection["scenario_revenue"] - projection["static_revenue"]
+        projections.append(projection)
+    return source, rows, projections
+
+
+@app.get("/api/overview")
+def overview(
+    tier: str = "all",
+    competitor_delta: CompetitorDelta = 0,
+    event_boost: EventBoost = 0,
+):
+    source, rows, projections = projection_rows(tier, competitor_delta, event_boost)
     capacity = sum(row["capacity"] for row in rows)
-    booked = sum(row["booked_rooms"] for row in rows)
-    contracted = sum(row["contracted_room_revenue"] for row in rows)
-
-    def project(rate_field, *, scenario=False):
-        room_nights = booked
-        room_revenue = contracted
-        for row in rows:
-            rate = row[rate_field]
-            demand = max(0, row["forecast_rooms"] - row["booked_rooms"])
-            if scenario:
-                tier_config = TIERS[row["tier"]]
-                rate = min(tier_config.ceiling, max(tier_config.floor, round(rate * (1 + competitor_delta / 200))))
-                demand *= 1 + event_boost / 100
-            pickup = min(row["available"], demand * (rate / row["base_rate"]) ** -1.2)
-            room_nights += pickup
-            room_revenue += rate * pickup
-        return room_nights, room_revenue
-
-    static_rooms, static_revenue = project("base_rate")
-    occupied, revenue = project("recommended_rate")
-    _, scenario_revenue = project("recommended_rate", scenario=True)
+    static_rooms = sum(row["static_room_nights"] for row in projections)
+    static_revenue = sum(row["static_revenue"] for row in projections)
+    occupied = sum(row["dynamic_room_nights"] for row in projections)
+    revenue = sum(row["dynamic_revenue"] for row in projections)
+    scenario_revenue = sum(row["scenario_revenue"] for row in projections)
     return {"as_of": source["as_of"], "timezone": source["timezone"],
             "tier": tier, "simulation": True, "elasticity": 1.2,
             "inventory_source": source["inventory_source"],
@@ -337,14 +348,21 @@ def overview(
 
 
 @app.get("/api/export.csv")
-def export():
-    rows = current_forecast()["rows"]
+def export(
+    tier: str = "all",
+    competitor_delta: CompetitorDelta = 0,
+    event_boost: EventBoost = 0,
+):
+    _, rows, projections = projection_rows(tier, competitor_delta, event_boost)
     fields = ("date", "tier", "available", "forecast_rooms", "base_rate", "recommended_rate",
-              "capacity", "booked_rooms", "live_rate", "contracted_room_revenue")
+              "capacity", "booked_rooms", "live_rate", "contracted_room_revenue",
+              "competitor_delta_pct", "event_boost_pct", "scenario_rate", "static_room_nights",
+              "dynamic_room_nights", "scenario_room_nights", "static_revenue", "dynamic_revenue",
+              "scenario_revenue", "scenario_uplift")
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows({**row, **projection} for row, projection in zip(rows, projections))
     return Response(buffer.getvalue(), media_type="text/csv",
                     headers={"Content-Disposition": 'attachment; filename="forecast.csv"'})
 

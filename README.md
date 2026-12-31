@@ -46,6 +46,8 @@ Two clean-checkout browser runs took **23.9 seconds each** after fixture prepara
 
 Physical availability equals capacity minus booked rooms. Effective occupancy discounts booked rooms by each tier's cancellation estimate. Rate recommendations add the signed demand, pace, competitor and event adjustments to the base rate, then apply tier bounds. Auto-Pilot and Sync All skip locked rows, use a ₹50 minimum change and cap each step at 15%. Guest quotes use published rates and confirmed bookings preserve the quoted nightly rate. Revenue projections add contracted revenue to expected remaining room revenue. RevPAR divides projected room revenue by available room-nights.
 
+**Export CSV** uses the selected room tier and What-If slider values. Sum the nightly revenue and uplift columns for the displayed period. Scenario RevPAR is total scenario revenue divided by the sum of nightly capacity.
+
 For model reproduction, run the commands below from the project root. The synthetic forecast's festival dates are illustrative. Download the historical sample in Admin or from [the CSV endpoint](http://127.0.0.1:8000/api/sample-csv). Uploads use `date,room_type,occupancy,price`, with occupancy as a percentage and at least 90 dates per tier.
 
 ~~~powershell
