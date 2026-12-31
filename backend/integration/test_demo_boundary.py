@@ -1,3 +1,5 @@
+import csv
+import io
 import unittest
 from unittest.mock import patch
 
@@ -59,3 +61,33 @@ class DemoBoundaryTests(unittest.TestCase):
         self.assertEqual(preview["scenario"]["uplift"], 5600)
         self.assertEqual(preview["rows"][0]["live_rate"], 2800)
         self.assertEqual(self.client.get("/api/overview?event_boost=41").status_code, 422)
+
+    @patch("backend.app.main.current_forecast")
+    def test_export_matches_filtered_scenario_and_preserves_contracted_revenue(self, forecast):
+        standard = dict(tier="Standard", date="2026-12-30", available=2, capacity=20,
+                        base_rate=2800, recommended_rate=2800, live_rate=2700, forecast_rooms=19,
+                        booked_rooms=18, contracted_room_revenue=48000)
+        second_night = dict(standard, date="2026-12-31", available=20, booked_rooms=0,
+                            contracted_room_revenue=0, forecast_rooms=10, recommended_rate=5600)
+        deluxe = dict(standard, tier="Deluxe", base_rate=4200, recommended_rate=4200)
+        forecast.return_value = dict(as_of=standard["date"], timezone="Asia/Kolkata",
+                                     inventory_source="supabase", rows=[standard, deluxe, second_night])
+        options = {"tier": "Standard", "competitor_delta": 20, "event_boost": 40}
+        overview = self.client.get("/api/overview", params=options).json()
+        response = self.client.get("/api/export.csv", params=options)
+        self.assertEqual(response.status_code, 200)
+        rows = list(csv.DictReader(io.StringIO(response.text)))
+        self.assertEqual([(row["tier"], row["date"]) for row in rows],
+                         [("Standard", "2026-12-30"), ("Standard", "2026-12-31")])
+        self.assertEqual({(row["competitor_delta_pct"], row["event_boost_pct"]) for row in rows}, {("20", "40")})
+        self.assertEqual([int(row["scenario_rate"]) for row in rows], [3080, 5600])
+        self.assertAlmostEqual(float(rows[0]["scenario_revenue"]), 48000 + 3080 * 1.4 * 1.1 ** -1.2)
+        self.assertEqual(int(rows[0]["live_rate"]), 2700)
+        self.assertAlmostEqual(sum(float(row["static_revenue"]) for row in rows), overview["static_revenue"])
+        self.assertAlmostEqual(sum(float(row["dynamic_revenue"]) for row in rows), overview["dynamic_revenue"])
+        self.assertAlmostEqual(sum(float(row["scenario_uplift"]) for row in rows), overview["scenario"]["uplift"])
+        self.assertAlmostEqual(sum(float(row["scenario_revenue"]) for row in rows) / 40,
+                               overview["scenario"]["revpar"])
+        self.assertEqual(len(list(csv.DictReader(io.StringIO(self.client.get("/api/export.csv").text)))), 3)
+        for invalid in ({"tier": "unknown"}, {"competitor_delta": -21}, {"event_boost": 41}):
+            self.assertEqual(self.client.get("/api/export.csv", params=invalid).status_code, 422)
