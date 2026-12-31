@@ -248,6 +248,7 @@ const statusLabels = { confirmed: 'Confirmed', checked_in: 'Checked In', cancell
 const auditLabels = {
   booking: 'Booking Confirmed', cancellation: 'Booking Cancelled', check_in: 'Guest Checked In',
   manual_apply: 'AI Rate Applied', rate_lock: 'Rate Locked', rate_unlock: 'Rate Unlocked',
+  sync_all: 'Sync All to AI Recommended',
 };
 const istTimestamp = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short',
@@ -342,6 +343,7 @@ function Admin({ explain = false }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const rows = data?.rows.filter(row => row.tier === tier) || [];
+  const pending = data?.rows.filter(row => row.sync_pending).length || 0;
   const enabled = data?.inventory_source === 'supabase' && !error && !busy;
   async function update(row, lock) {
     setBusy(true);
@@ -352,6 +354,31 @@ function Admin({ explain = false }) {
           ...(lock ? { locked: !row.locked } : { recommended_rate: row.recommended_rate }) },
       });
       setMessage(lock ? (row.locked ? 'Rate unlocked' : 'Rate locked') : 'Rate published');
+    } catch (failure) {
+      setMessage(failure.message);
+    } finally {
+      setBusy(false);
+      refresh(value => value + 1);
+    }
+  }
+  async function syncAll() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const candidates = data.rows.filter(row => row.live_rate !== row.recommended_rate || row.sync_pending);
+      const result = await api('/api/pricing/sync-all', {
+        method: 'POST',
+        body: { rows: candidates.map(row => ({
+          tier: row.tier, stay_date: row.date, version: row.version, recommended_rate: row.recommended_rate,
+        })) },
+      });
+      const counts = {};
+      for (const row of result.rows) {
+        if (row.status !== 'published') counts[row.status] = (counts[row.status] || 0) + 1;
+      }
+      const skipped = Object.entries(counts).map(([reason, count]) => `${count} ${reason.replaceAll('_', ' ')}`).join(', ');
+      const label = result.published === 1 ? 'rate' : 'rates';
+      setMessage(`${result.published} ${label} published${result.capped ? ` · ${result.capped} capped` : ''}${result.skipped ? ` · ${result.skipped} skipped (${skipped})` : ''}`);
     } catch (failure) {
       setMessage(failure.message);
     } finally {
@@ -407,6 +434,8 @@ function Admin({ explain = false }) {
     }} />{notice(error || message)}</>;
   }
   const slots = {
+    'sync-all': { onClick: syncAll, disabled: !enabled || !pending },
+    'sync-all-label': { children: `Sync All to AI Recommended (${pending} pending)` },
     'tier-picker': { children: <label><span className="sr-only">Room tier</span><select value={tier} onChange={event => setTier(event.target.value)}>{tiers.map(name => <option key={name} value={name}>{display(name)}</option>)}</select> · Base {money(rows[0]?.base_rate)}</label> },
     'guardrail-fee': { children: `Fixed Extra-Person Fee: ${money(data?.room_tiers?.[tier]?.fee)} / night (Flat)` },
     'guardrail-rows': { children: Object.entries(data?.room_tiers || {}).map(([name, rule]) =>

@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.app.routes.bookings import router as bookings_router
-from backend.app.services.pricing import TIERS
+from backend.app.services.pricing import TIERS, automatic_rate
 from backend.app.services.supabase import supabase_configured, supabase_rpc
 from backend.scripts.dry_run import forecast
 
@@ -52,15 +52,21 @@ class PricingRowRequest(BaseModel):
 
     tier: str = Field(min_length=1, max_length=40)
     stay_date: date
-    version: int | None = Field(ge=1, strict=True)
+    version: int | None = Field(ge=1, le=2**53 - 1, strict=True)
 
 
 class ApplyPricingRequest(PricingRowRequest):
-    recommended_rate: int = Field(gt=0, strict=True)
+    recommended_rate: int = Field(gt=0, le=2**31 - 1, strict=True)
 
 
 class LockPricingRequest(PricingRowRequest):
     locked: bool = Field(strict=True)
+
+
+class SyncPricingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rows: list[ApplyPricingRequest] = Field(min_length=1, max_length=120)
 
 
 @lru_cache(maxsize=1)
@@ -93,7 +99,12 @@ def health():
 @app.get("/api/pricing")
 def pricing():
     source = current_forecast()
-    return {**source, "room_tiers": {name: asdict(tier) for name, tier in TIERS.items()}}
+    rows = []
+    for row in source["rows"]:
+        tier = TIERS[row["tier"]]
+        target = automatic_rate(tier, row["live_rate"], row["recommended_rate"])
+        rows.append({**row, "sync_pending": not row.get("locked", False) and target != row["live_rate"]})
+    return {**source, "rows": rows, "room_tiers": {name: asdict(tier) for name, tier in TIERS.items()}}
 
 
 @app.get("/api/availability", tags=["Bookings"])
@@ -141,6 +152,42 @@ def lock_price(request: LockPricingRequest):
         "p_tier": request.tier, "p_stay_date": request.stay_date.isoformat(),
         "p_version": request.version, "p_locked": request.locked,
     })
+
+
+@app.post("/api/pricing/sync-all", tags=["Pricing"])
+def sync_prices(request: SyncPricingRequest):
+    keys = [(row.tier, row.stay_date.isoformat()) for row in request.rows]
+    if len(set(keys)) != len(keys) or any(tier not in TIERS for tier, _ in keys):
+        raise HTTPException(422, "Select distinct dates and known room tiers.")
+    source = current_forecast()
+    if source["inventory_source"] != "supabase":
+        raise HTTPException(503, "Configure Supabase to publish rates.")
+
+    snapshot = {(row["tier"], row["date"]): row for row in source["rows"]}
+    confirmed = []
+    skipped = []
+    for requested, key in zip(request.rows, keys):
+        row = snapshot.get(key)
+        if row is None:
+            reason = "outside_window"
+        elif row["locked"]:
+            reason = "locked"
+        elif (row["version"], row["recommended_rate"]) != (requested.version, requested.recommended_rate):
+            reason = "stale"
+        else:
+            confirmed.append({**requested.model_dump(mode="json"), "drivers": row["adjustments_inr"]})
+            continue
+        skipped.append({"tier": key[0], "date": key[1], "status": reason,
+                        "live_rate": None, "capped": False, "audit_id": None})
+
+    result = supabase_rpc("sync_published_prices", {"p_rows": confirmed}) if confirmed else {
+        "correlation_id": None, "rows": [],
+    }
+    outcomes = sorted([*result["rows"], *skipped], key=lambda row: (row["date"], row["tier"]))
+    published = sum(row["status"] == "published" for row in outcomes)
+    return {"correlation_id": result["correlation_id"], "published": published,
+            "skipped": len(outcomes) - published,
+            "capped": sum(row["capped"] for row in outcomes), "rows": outcomes}
 
 
 @app.get("/api/overview")

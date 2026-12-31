@@ -81,7 +81,9 @@ With Supabase configured, `/api/pricing`, `/api/overview` and `/api/export.csv` 
 2. In `POST /api/pricing/apply`, send `tier`, `stay_date`, `version` and the row's `recommended_rate`. The response includes the published rate, new row version and audit ID when a change is made.
 3. To lock or unlock a date, send `tier`, `stay_date`, `version` and a `locked` boolean to `PATCH /api/pricing/lock`. Refresh pricing after a 409 for a stale recommendation, row version or locked date.
 
-New quotes use the published rate. Existing bookings retain their nightly snapshots. Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automatic publication, Realtime and the React client remain pending.
+New quotes use the published rate. Existing bookings retain their nightly snapshots. Without either Supabase environment variable, the forecast endpoints use the offline model snapshot. Automatic publication and Realtime remain pending.
+
+In **Admin Control Center**, **Sync All to AI Recommended** publishes eligible changes across all four tiers and the current 30-day horizon. The API accepts up to 120 distinct rows with their observed versions and recommendations. Supabase skips locked, stale, and below-threshold rows, limits each move to 15% of its current rate within the tier's bounds, and records each successful change under one audit correlation ID. The response lists the outcome of each row.
 
 Run the publication API checks after installing backend dependencies with `python -m unittest discover -s backend/integration -p test_rate_publication.py -v`.
 
@@ -101,7 +103,7 @@ From `frontend/`, run `node --test tests/stitch-templates.test.js` to verify the
 
 The Check-In & Arrival Calendar and Live Bookings read the same Supabase roster. Check In is available for confirmed same-day IST arrivals and records an audit entry without consuming a second room. Cancel Booking restores inventory for confirmed bookings. The Immutable Audit Log shows persisted events in IST. These operations require the configured loopback backend.
 
-Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing, bulk pricing, and historical CSV upload still need backend integration.
+Guest names and phone numbers remain local to the booking confirmation. The roster shows “Demo guest” and room tier without assigning a physical key. Event and competitor editing and historical CSV upload still need backend integration.
 
 ## Review changes
 

@@ -34,11 +34,11 @@ Keep this a private simulation using fictional guests. Exclude payment processin
 | Phase | Implemented and verified | Still open |
 |---|---|---|
 | 1 — Forecasting and pricing | Synthetic history, saved XGBoost model and evaluation metrics, SHAP explanations, a 120-row IST dry run, and pricing unit tests. | Complete the full pricing and edge-case test matrix in the Phase 1 gate below. |
-| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms. Versioned quotes, booking and cancellation, early-pickup recommendations, individual rate publication and locks, IST check-in, and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Auto-Pilot, Sync All, Realtime, the remaining admin APIs, and a concurrent last-room test. |
-| 3 — Connected interface | The five Stitch screens render in React. Guest booking, individual rate controls, explainability, the arrival calendar, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish event and competitor editing, bulk pricing, historical CSV upload, and the full Stitch interaction checklist. |
+| 2 — API and persistence | Applied Supabase migrations for four tiers and 50 rooms. Versioned quotes, booking and cancellation, early-pickup recommendations, individual and bulk rate publication, rate locks, IST check-in, and audit queries are implemented. | Verify the full browser-to-Supabase flow with server credentials. Add Auto-Pilot, Realtime, the remaining admin APIs, and a concurrent last-room test. |
+| 3 — Connected interface | The five Stitch screens render in React. Guest booking, rate controls, Sync All, explainability, the arrival calendar, Live Bookings, and Immutable Audit Log are wired to FastAPI. Screens refetch after actions and poll across tabs. | Finish event and competitor editing, historical CSV upload, and the full Stitch interaction checklist. |
 | 4 — Integration and presentation | The one-minute walkthrough is specified below. | Verify reset, flash rush, the walkthrough, and cold start from a clean checkout. |
 
-**Next implementation step:** Add versioned Sync All with per-row lock and guardrail checks, then verify it against a connected demo fixture.
+**Next implementation step:** Add the Tirupati event and competitor editors to Admin Control Center, then verify that they affect recommendations without changing published rates in Co-Pilot.
 
 ### Suggested repository
 
@@ -271,7 +271,7 @@ Support keyboard navigation, visible focus, accessible chart alternatives, drawe
 
 ### Phase 2 — API and persistence
 
-Co-Pilot can publish one current recommendation or lock a tier/date through the API. Each action checks the pricing row version, and each actual change writes an audit entry in the same transaction. New quotes use the published rate. Auto-Pilot, Sync All, and Realtime are pending.
+Co-Pilot can publish one current recommendation or lock a tier/date through the API. Sync All applies the ₹50 minimum nudge and 15% step cap to a versioned batch, skips locked and stale rows, and groups published changes in the audit log. New quotes use the published rate. Auto-Pilot and Realtime are pending.
 
 - [ ] Apply migrations and add `backend/scripts/seed_supabase.py` to seed the 30-day demo idempotently using the IST business date. Configure Realtime and audit protections.
 - [ ] Implement the API contract, import validation and model promotion.
@@ -281,7 +281,7 @@ Co-Pilot can publish one current recommendation or lock a tier/date through the 
 
 ### Phase 3 — Connected interface
 
-The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, individual rate controls, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. Event and competitor editing, bulk pricing, and CSV upload remain open. This local demo needs authentication and authorization before public deployment.
+The React interface uses the checked-in Stitch layouts for Executive Overview, Admin Control Center, Check-In & Arrival Calendar, Guest Booking Simulator, and AI Rate Explainability. Rates and availability refresh from FastAPI every five seconds and after local actions. The overview, rate controls, Sync All, explainability, guest booking, arrivals, and audit listings are connected. The calendar and Live Bookings share the same roster and check-in/cancellation transactions. Guest contact fields remain local to the confirmation, and the hotel uses tier inventory without assigning physical room keys. Event and competitor editing and CSV upload remain open. This local demo needs authentication and authorization before public deployment.
 
 - [ ] Build React routes from Stitch and wire all controls to FastAPI.
 - [ ] Test guest and admin tabs side by side. Verify updates without manual refresh.

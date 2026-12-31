@@ -42,3 +42,11 @@ test('compiled screens contain no scripts or source event handlers', () => {
     }
   }
 });
+
+test('Sync All uses the original Stitch action and label', () => {
+  const button = elements(screens.admin.nodes).find(node => node.props['data-ui'] === 'sync-all');
+  assert.equal(button.tag, 'button');
+  assert.ok(button.props.className.includes('bg-obsidian'));
+  const label = elements(button.children).find(node => node.props['data-ui'] === 'sync-all-label');
+  assert.match(label.children.join(''), /^Sync All to AI Recommended/);
+});
