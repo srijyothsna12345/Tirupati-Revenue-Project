@@ -17,10 +17,11 @@ export default function PricingCalendar({ data, error, checkIn, checkOut, onSele
   const last = days.at(-1)?.date;
   const dates = last ? [...days, { date: dayAfter(last) }] : [];
   const leading = days.length ? (new Date(days[0].date).getUTCDay() + 6) % 7 : 0;
+  const choosingCheckout = Boolean(anchor && anchor === checkIn);
 
   function choose(day) {
     setMessage('');
-    if (anchor === checkIn && anchor && day.date > anchor) {
+    if (choosingCheckout && day.date > anchor) {
       const nights = days.filter(night => night.date >= anchor && night.date < day.date);
       const expected = (Date.parse(day.date) - Date.parse(anchor)) / 86400000;
       if (nights.length !== expected || nights.some(night => !night.available)) {
@@ -38,7 +39,7 @@ export default function PricingCalendar({ data, error, checkIn, checkOut, onSele
   }
 
   return <section aria-label="30-Day Dynamic Pricing Calendar" className="grid gap-gutter-sm">
-    <p className="font-body text-body-sm">{anchor ? 'Choose your checkout date.' : 'Choose check-in, then checkout.'}</p>
+    <p className="font-body text-body-sm">{choosingCheckout ? 'Choose your checkout date. Checkout night is excluded.' : 'Choose check-in, then checkout.'}</p>
     {error && <p role="status">{error}</p>}
     {!data && !error && <p role="status">Loading calendar prices…</p>}
     {best && <button type="button" className="justify-self-start rounded-full bg-surge-container px-3 py-2 text-on-surge-container"
@@ -50,7 +51,8 @@ export default function PricingCalendar({ data, error, checkIn, checkOut, onSele
       {Array.from({ length: leading }, (_, index) => <span key={index} />)}
       {dates.map(day => {
         const selected = day.date >= checkIn && day.date < checkOut;
-        const label = day.band ? day.available ? formatRate(day.live_rate) : 'Sold out' : 'Checkout';
+        const checkoutOnly = choosingCheckout && day.date > anchor && !day.available;
+        const label = checkoutOnly || !day.band ? 'Checkout' : day.available ? formatRate(day.live_rate) : 'Sold out';
         return <button key={day.date} type="button" aria-pressed={selected}
           aria-label={`${day.date}, ${label}${day.available ? `, ${day.available} rooms left` : ''}`}
           className={`min-w-0 rounded-md px-0.5 py-2 text-center text-xs leading-tight ${selected

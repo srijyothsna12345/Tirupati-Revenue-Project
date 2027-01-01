@@ -137,7 +137,7 @@ function Guest() {
   const [pending, setPending] = useState(null);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(true);
   const calendar = useSnapshot(calendarOpen ? `/api/calendar-prices?tier=${encodeURIComponent(tier)}` : null, revision);
   const rows = data?.rows || [];
   const dates = [...new Set(rows.map(row => row.date))];
@@ -195,7 +195,7 @@ function Guest() {
   const slots = {
     'guest-date-controls': (prop, key, children) => <React.Fragment key={key}>
       <section {...prop}>{children()}</section>
-      <details className="rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest/80 p-gutter-sm"
+      <details open={calendarOpen} className="rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest/80 p-gutter-sm"
         onToggle={event => setCalendarOpen(event.currentTarget.open)}>
         <summary className="cursor-pointer font-label text-label-lg">30-Day Dynamic Pricing Calendar</summary>
         {calendarOpen && <div className="mt-gutter-sm"><PricingCalendar key={tier}
