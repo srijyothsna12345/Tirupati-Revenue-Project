@@ -4,6 +4,8 @@ Tirupati RevAI is a loopback demo for 50 rooms across four tiers. It combines an
 
 **[Open the hosted Vercel demo](https://tirupati-revenue-demo.vercel.app/).** The hosted app uses a fixed synthetic forecast dated 2026-12-30. It provides the Overview, What-If controls, CSV export, rate explanations and the Guest calendar. Use the connected loopback setup below for live Supabase bookings, check-in, model training, rate publication and reset. The public deployment has no Supabase server credentials. It was deployed via Vercel MCP file upload and does not auto-deploy from GitHub.
 
+GitHub Actions runs backend tests and the frontend tests and build on pull requests and pushes to `main`. For automatic deployment, connect the existing Vercel project to this repository after the hosted configuration reaches `main`. Set `main` as the Production Branch, `frontend` as the Root Directory, Node.js 24, and allow source files outside the root directory so Vite can read `design/`. Vercel can then build pull request previews and deploy `main` to production.
+
 ## Start from a clean checkout
 
 Use Python 3.11 or 3.12 and Node.js 22.12 or newer. From the project root, start FastAPI in PowerShell.
