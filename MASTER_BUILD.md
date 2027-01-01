@@ -337,6 +337,10 @@ The supplied V2 audit and patch bundle were reconciled with the current Supabase
 
 The five Stitch references were rendered alongside the app at 390 px and 1440 px. Follow-up browser checks confirmed the drawer fits within both viewports, all five routes render without page-level horizontal overflow, and selecting the calendar's three-night window preserves the existing extra-guest fee. The available local photos follow room selection. The V2 archive contained no replacement gallery assets, and an original remote gallery URL returned HTML. All 37 backend tests, 11 frontend tests, and the production build passed. MCP request forwarding was tested with a stub at the HTTP boundary. The optional protocol runtime could not be installed in the verification environment.
 
+The Monte Carlo evaluation uses 10,000 paired trials per scenario and seed 2027. The checked-in report reproduced byte for byte from the synthetic 120-row forecast. The reference scenario increased mean net revenue by ₹87,098 and reduced mean estimated operating profit by ₹1,194. The conservative and strong-demand scenarios produced profit changes of −₹1,34,021 and +₹1,44,997 respectively. The README and machine-readable report document the cost assumptions and uncertainty. The two simulation invariant tests and all 39 backend tests, 11 frontend tests and the production build passed.
+
+The [public Vercel demo](https://tirupati-revenue-demo.vercel.app/) uses a read-only synthetic snapshot. Vercel MCP reported Ready. All five public routes returned successfully, the exported Deluxe scenario matched its Overview totals, and a booking POST returned 405. Live Supabase operations remain on the connected loopback app. GitHub auto-deployment is pending a Vercel GitHub login connection. Hosted reset timing remains pending.
+
 **Gate:** Run the walkthrough twice from the same seed. Record any unverified checks and known limitations. Do not claim production readiness or measured business gains from simulations.
 
 ## 9. One-minute interview walkthrough

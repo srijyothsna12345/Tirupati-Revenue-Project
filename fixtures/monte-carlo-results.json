@@ -1,0 +1,93 @@
+{
+  "as_of": "2026-12-30",
+  "model_version": "synthetic-seed",
+  "trials": 10000,
+  "seed": 2027,
+  "room_nights": 1500,
+  "scenarios": {
+    "conservative": {
+      "demand_factor": 0.85,
+      "elasticity_mean": 0.75,
+      "cancellation_shift": 0.03,
+      "variable_cost_mean_inr": 850,
+      "fixed_cost_inr": 600000,
+      "static": {
+        "mean_net_revenue_inr": 1590079,
+        "mean_occupancy_pct": 22.09,
+        "mean_revpar_inr": 1060.05,
+        "mean_contribution_inr": 1308741,
+        "mean_estimated_profit_inr": 708741
+      },
+      "dynamic": {
+        "mean_net_revenue_inr": 1507961,
+        "mean_occupancy_pct": 26.16,
+        "mean_revpar_inr": 1005.31,
+        "mean_contribution_inr": 1174719,
+        "mean_estimated_profit_inr": 574719
+      },
+      "mean_revenue_delta_inr": -82117,
+      "mean_profit_delta_inr": -134021,
+      "profit_delta_p05_p95_inr": [
+        -215200,
+        -50981
+      ],
+      "probability_dynamic_profit_higher": 0.0048
+    },
+    "reference": {
+      "demand_factor": 1.0,
+      "elasticity_mean": 1.2,
+      "cancellation_shift": 0.0,
+      "variable_cost_mean_inr": 700,
+      "fixed_cost_inr": 600000,
+      "static": {
+        "mean_net_revenue_inr": 1929705,
+        "mean_occupancy_pct": 26.8,
+        "mean_revpar_inr": 1286.47,
+        "mean_contribution_inr": 1648688,
+        "mean_estimated_profit_inr": 1048688
+      },
+      "dynamic": {
+        "mean_net_revenue_inr": 2016803,
+        "mean_occupancy_pct": 35.22,
+        "mean_revpar_inr": 1344.54,
+        "mean_contribution_inr": 1647494,
+        "mean_estimated_profit_inr": 1047494
+      },
+      "mean_revenue_delta_inr": 87098,
+      "mean_profit_delta_inr": -1194,
+      "profit_delta_p05_p95_inr": [
+        -117651,
+        119154
+      ],
+      "probability_dynamic_profit_higher": 0.4847
+    },
+    "strong_demand": {
+      "demand_factor": 1.15,
+      "elasticity_mean": 1.5,
+      "cancellation_shift": -0.02,
+      "variable_cost_mean_inr": 600,
+      "fixed_cost_inr": 600000,
+      "static": {
+        "mean_net_revenue_inr": 2264595,
+        "mean_occupancy_pct": 31.45,
+        "mean_revpar_inr": 1509.73,
+        "mean_contribution_inr": 1982005,
+        "mean_estimated_profit_inr": 1382005
+      },
+      "dynamic": {
+        "mean_net_revenue_inr": 2525115,
+        "mean_occupancy_pct": 44.3,
+        "mean_revpar_inr": 1683.41,
+        "mean_contribution_inr": 2127002,
+        "mean_estimated_profit_inr": 1527002
+      },
+      "mean_revenue_delta_inr": 260520,
+      "mean_profit_delta_inr": 144997,
+      "profit_delta_p05_p95_inr": [
+        -6885,
+        300670
+      ],
+      "probability_dynamic_profit_higher": 0.9421
+    }
+  }
+}
