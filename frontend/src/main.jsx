@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import templates from 'virtual:stitch-templates';
 import { RealtimeRefresh, RefreshContext } from './realtime';
+import PricingCalendar from './components/PricingCalendar';
 import '@fontsource/red-hat-display/600.css';
 import '@fontsource/red-hat-display/700.css';
 import '@fontsource/commissioner/400.css';
@@ -20,6 +21,15 @@ const photos = {
   'Temple-View Suite': '/images/image_4.png',
 };
 const tiers = Object.keys(photos);
+const hillView = ['/images/image_7.png', 'Tirumala Hills Morning'];
+const marbleBath = '/images/image_6.png';
+const galleries = {
+  Standard: [[photos.Standard, 'Queen Bedroom'], hillView],
+  Deluxe: [[photos.Deluxe, 'King Bedroom'], ['/images/image_5.png', 'Private Balcony'],
+    [marbleBath, 'Marble Rain Bath'], hillView],
+  'Executive Family': [[photos['Executive Family'], 'Two Queen Beds'], [marbleBath, 'Marble Family Bath'], hillView],
+  'Temple-View Suite': [[photos['Temple-View Suite'], 'Panoramic Suite Lounge'], hillView],
+};
 const names = { Standard: 'Standard Room', Deluxe: 'Deluxe Room' };
 const display = name => names[name] || name;
 const money = (value) => value == null ? '—' : rupees.format(value);
@@ -127,6 +137,8 @@ function Guest() {
   const [pending, setPending] = useState(null);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendar = useSnapshot(calendarOpen ? `/api/calendar-prices?tier=${encodeURIComponent(tier)}` : null, revision);
   const rows = data?.rows || [];
   const dates = [...new Set(rows.map(row => row.date))];
   const checkIn = dates.includes(first) ? first : dates[0];
@@ -173,9 +185,24 @@ function Guest() {
       refresh(value => value + 1);
     }
   }
-  const scroll = direction => document.getElementById('room-gallery-strip')?.scrollBy({ top: direction * 180, behavior: 'smooth' });
+  const scroll = direction => document.getElementById('room-gallery-strip')?.scrollBy({ top: direction * 168, behavior: 'smooth' });
+  const gallery = galleries[tier];
+  useEffect(() => {
+    const strip = document.getElementById('room-gallery-strip');
+    if (strip) strip.scrollTop = 0;
+  }, [tier]);
   const presets = [['peak', combinations.at(-1), 'Peak'], ['offpeak', combinations[0], 'Off-Peak']];
   const slots = {
+    'guest-date-controls': (prop, key, children) => <React.Fragment key={key}>
+      <section {...prop}>{children()}</section>
+      <details className="rounded-2xl border border-light-outline-variant/60 bg-light-surface-container-lowest/80 p-gutter-sm"
+        onToggle={event => setCalendarOpen(event.currentTarget.open)}>
+        <summary className="cursor-pointer font-label text-label-lg">30-Day Dynamic Pricing Calendar</summary>
+        {calendarOpen && <div className="mt-gutter-sm"><PricingCalendar key={tier}
+          data={calendar.data} error={calendar.error} checkIn={checkIn} checkOut={checkOut}
+          formatRate={money} onSelect={(start, end) => { setFirst(start); setLast(end); }} /></div>}
+      </details>
+    </React.Fragment>,
     'guest-up': { onClick: () => setGuests(value => Math.min(maximum, value + 1)), disabled: busy || guests >= maximum },
     'guest-down': { onClick: () => setGuests(value => Math.max(1, value - 1)), disabled: busy || guests <= 1 },
     'guest-display': { children: `${guests} Guests${extraGuests ? ` (+${extraGuests} extra)` : ''}` },
@@ -197,9 +224,7 @@ function Guest() {
     'gallery-down': { onClick: () => scroll(1) },
     'help-step': { children: `1. Pick dates and adjust the guest count to see the fixed ${money(fee)}/night extra-person fee.` },
     'help-step-3': { children: '4. Use Cancel Booking on the confirmation to restore availability.' },
-    'gallery-room-name': { children: `${display(tier)} · 4 photos (scroll)` },
-    'gallery-hero': { src: photos[tier], alt: display(tier) },
-    'gallery-hero-label': tier === 'Deluxe' ? {} : { children: display(tier) },
+    'gallery-room-name': { children: `${display(tier)} · ${gallery.length} photos (scroll)` },
     book: { onClick: book, disabled: busy || !!error || data?.inventory_source !== 'supabase' || available < 1 },
     'booking-confirm': { hidden: !confirmation },
     'confirm-id': { children: confirmation?.id || '' },
@@ -215,6 +240,16 @@ function Guest() {
       }}>Cancel Booking</button>
     </> },
   };
+  for (let index = 0; index < galleries.Deluxe.length; index++) {
+    const suffix = index ? `-${index}` : '';
+    const photo = gallery[index];
+    slots[`gallery-item${suffix}`] = { hidden: !photo };
+    if (photo) {
+      const [src, caption] = photo;
+      slots[`gallery-photo${suffix}`] = { src, alt: caption };
+      slots[`gallery-caption${suffix}`] = { children: caption };
+    }
+  }
   for (const [value, choice, label] of presets) {
     slots[`season-${value}`] = (prop, key) => <button key={key} {...prop} className={active(prop.className, season === value)}
       onClick={() => chooseSeason(value, choice)} disabled={busy || !choice}>{choice ? `${showDate(choice.start)} – ${showDate(choice.end)} (${label})` : label}</button>;
@@ -268,6 +303,7 @@ const driverLabels = {
   competitor: 'Competitor Rates', velocity: 'Booking Velocity', early_pickup: 'Early Booking Pickup',
   damping: 'Conflict Override', late_shortfall: 'Late Booking Shortfall',
   floor: 'Floor Guardrail Protection', bounds: 'Rate Guardrail Protection', rounding: 'Rate Rounding',
+  tier_ladder: 'Room Tier Price Ladder', shock: 'Demand Shock', dynamic_cap: 'Demand Adjustment Cap',
 };
 const signed = value => `${value > 0 ? '+' : ''}${percent(value)}`;
 const rateDelta = row => row ? row.recommended_rate / row.base_rate - 1 : 0;
@@ -288,21 +324,22 @@ function DriverBar({ name, value, base }) {
 
 function useBookingActions(refresh) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [outcome, setOutcome] = useState(null);
   async function run(id, action) {
     setBusy(true);
-    setMessage('');
+    setOutcome(null);
     try {
       await api(`/api/bookings/${encodeURIComponent(id)}/${action}`, { method: 'POST', body: {} });
-      setMessage(action === 'check-in' ? 'Checked in · Audit log updated.' : 'Booking cancelled · Inventory updated.');
+      setOutcome({ success: true, message: action === 'check-in'
+        ? 'Checked in · Audit log updated.' : 'Booking cancelled · Inventory updated.' });
     } catch (error) {
-      setMessage(error.message);
+      setOutcome({ success: false, message: error.message });
     } finally {
       setBusy(false);
       refresh(value => value + 1);
     }
   }
-  return { busy, message, run };
+  return { busy, message: outcome?.message, success: outcome?.success, dismiss: () => setOutcome(null), run };
 }
 
 function BookingActions({ booking, businessDate, actions, error, cancelLabel = 'Cancel Booking' }) {
@@ -591,9 +628,26 @@ function Admin({ explain = false }) {
   const row = rows.find(item => item.date === params.get('date')) || rows[0];
   useEffect(() => {
     if (!explain) return;
-    const close = event => { if (event.key === 'Escape') window.location.assign('/admin'); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    const drawer = document.querySelector('[data-ui="rate-drawer"]');
+    drawer.querySelector('[aria-label="Close drawer"]').focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = event => {
+      if (event.key === 'Escape') window.location.assign('/admin');
+      if (event.key !== 'Tab') return;
+      const controls = [...drawer.querySelectorAll('a[href], button:not(:disabled)')];
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [explain]);
   if (explain) {
     const drivers = Object.entries(row?.adjustments_inr || {}).filter(([, value]) => value !== 0);
@@ -603,6 +657,9 @@ function Admin({ explain = false }) {
     const trough = rows.reduce((lowest, candidate) => rateDelta(candidate) < rateDelta(lowest) ? candidate : lowest, null);
     const troughDrivers = Object.entries(trough?.adjustments_inr || {})
       .filter(([, value]) => value !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const modelDrivers = Object.entries(row?.shap_rooms || {})
+      .filter(([, value]) => Math.abs(value) >= 0.01)
+      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
     const background = {};
     for (let index = 0; index < 6; index++) {
       const preview = rows[Math.floor(index / 2)];
@@ -614,6 +671,22 @@ function Admin({ explain = false }) {
     }
     return <><Stitch page="drawer" slots={{
     ...background,
+    'rate-drawer': { style: { width: 'calc(100% - 2rem)' } },
+    'drawer-background-nav': { inert: true },
+    'drawer-content': (prop, key, children) => <div {...prop} key={key}>{children()}
+      {modelDrivers.length > 0 && <details className="rounded-xl border border-light-outline-variant/60 p-gutter-md">
+        <summary className="cursor-pointer font-title text-title-sm">Model forecast factors</summary>
+        <p className="mt-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+          Largest contributions to predicted rooms at the model input rate
+        </p>
+        <dl className="mt-gutter-sm grid grid-cols-[1fr_auto] gap-gutter-xs font-body text-body-sm">
+          {modelDrivers.map(([name, value]) => <React.Fragment key={name}>
+            <dt className="capitalize">{name.replaceAll('_', ' ')}</dt>
+            <dd className="font-mono tabular-nums">{value > 0 ? '+' : ''}{value.toFixed(2)} rooms</dd>
+          </React.Fragment>)}
+        </dl>
+      </details>}
+    </div>,
     'drawer-title': { children: `${showDate(row?.date)} · ${display(tier)}` },
     'drawer-rate': { children: <>Base {money(row?.base_rate)} → AI Suggested <span className="font-mono font-semibold text-light-on-surface tabular-nums">{money(row?.recommended_rate)}</span></> },
     'drawer-delta': { children: rateBadge(row) },
@@ -725,7 +798,7 @@ function Admin({ explain = false }) {
       </tr>) },
     'pricing-rows': { children: rows.map(row => <tr key={row.date} className="hover:bg-light-surface-container-low/80">
       <td className="py-gutter-sm px-gutter-md font-body text-body-md"><a className="hover:underline" href={`/admin/explainability?${new URLSearchParams({ tier, date: row.date })}`}>{showDate(row.date)}</a></td>
-      <td className="py-gutter-sm px-gutter-md"><span className="rounded-full bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-sm whitespace-nowrap">{row.available === 0 ? 'Sold Out' : (row.adjustments_inr.early_pickup || row.adjustments_inr.velocity) ? 'Booking Rush' : row.event_boost_pct > 0 ? 'Local Event' : 'Forecast'}</span></td>
+      <td className="py-gutter-sm px-gutter-md"><span className="rounded-full bg-light-surface-container px-gutter-sm py-gutter-xs font-label text-label-sm whitespace-nowrap">{row.available === 0 ? 'Sold Out' : (row.adjustments_inr.early_pickup > 0 || row.adjustments_inr.velocity > 0) ? 'Booking Rush' : row.event_boost_pct > 0 ? 'Local Event' : 'Forecast'}</span></td>
       <td className={cell}>{percent(row.booked_rooms / row.capacity)}</td>
       <td className={cell}>{money(row.live_rate)}</td>
       <td className={cell}>{money(row.recommended_rate)} <span className="rounded-full bg-surge-container px-gutter-sm py-gutter-xs">{percent(row.recommended_rate / row.live_rate - 1)}</span></td>
@@ -734,6 +807,9 @@ function Admin({ explain = false }) {
         <button className="w-8 h-8 rounded-full border border-light-outline-variant/70 inline-flex items-center justify-center" aria-label={row.locked ? 'Unlock rate' : 'Lock rate'} disabled={!enabled} onClick={() => update(row, true)}><span className="material-symbols-outlined" aria-hidden="true">{row.locked ? 'lock' : 'lock_open'}</span></button>
       </div></td>
     </tr>) },
+    'pricing-scroll': { tabIndex: 0, role: 'region', 'aria-label': 'Nightly rates',
+      className: 'w-full max-h-60 overflow-auto outline-offset-[-2px]' },
+    'pricing-head': { className: 'sticky top-0 z-10 bg-light-surface-container' },
     'sample-csv': { onClick: () => window.location.assign('/api/sample-csv') },
     'csv-caption': { children: 'Preview a 30-day demand model' },
     'csv-dropzone': (prop, key, children) => <HistoricalUpload key={key} design={prop}
@@ -904,9 +980,13 @@ function Overview() {
         setHovered(current => current == null ? 0 : Math.min(values.length - 1, Math.max(0, current + offset)));
       },
     },
-    'chart-tooltip': { hidden: !hoveredRow },
+    'chart-tooltip': { hidden: !hoveredRow, style: hoveredRow
+      ? { left: `clamp(0px, ${x(hovered) / 760 * 100}%, calc(100% - 11rem))` } : undefined },
     'tt-date': { children: showDate(hoveredRow?.date) },
-    'tt-rate': { children: money(hoveredRow?.live) },
+    'tt-rate': { children: hoveredRow && <>{money(hoveredRow.live)}{' '}
+      <span className={hoveredRow.live >= hoveredRow.base ? 'text-surge-container' : 'text-discount-container'}>
+        {signed(hoveredRow.live / hoveredRow.base - 1)}
+      </span></> },
     'tt-occ': { children: percent(hoveredRow?.occupancy) },
     export: { disabled: !data || Boolean(error),
       onClick: () => window.location.assign(`/api/export.csv?${scenarioQuery}`) },
@@ -953,6 +1033,9 @@ function Calendar() {
     'stat-checkedin': { children: roster.data?.checked_in ?? '—' },
     'roster-heading': { children: `Arrivals & Check-In List · ${selected ? showDate(selected) : 'All Dates'}` },
     'roster-count-pill': { children: roster.data ? `Showing ${roster.data.rows.length} of ${roster.data.total} bookings` : '—' },
+    'floating-toast': { hidden: !actions.success },
+    'toast-message': { children: actions.message || '' },
+    'close-arrival-toast': { onClick: actions.dismiss },
     'checkin-roster-body': { children: <>
       {roster.data?.rows.map(booking => <tr key={booking.id}>
         <td className={operationCell}>{showDate(booking.check_in)}</td>
@@ -968,13 +1051,17 @@ function Calendar() {
       <PageRow columns={7} offset={offset} setOffset={setOffset} next={offset + pageSize < (roster.data?.total || 0)} />
     </> },
   };
+  const dates = [...new Set(data?.rows.map(row => row.date))];
+  const selectedIndex = dates.indexOf(selected);
+  const start = selectedIndex < 4 ? 0 : Math.min(selectedIndex, dates.length - 4);
   for (let index = 0; index < 5; index++) {
-    const option = [...new Set(data?.rows.map(row => row.date))][index - 1];
+    const option = index ? dates[start + index - 1] : '';
+    const pressed = index ? Boolean(option && selected === option) : date === 'all';
     slots[index ? `calendar-day-${index}` : 'calendar-day'] = (prop, key) => <button {...prop} key={key}
-      className={active(prop.className, index ? selected === option : date === 'all')} disabled={index > 0 && !option}
+      className={active(prop.className, pressed)} aria-pressed={pressed} disabled={index > 0 && !option}
       onClick={() => select(option || 'all')}>{index ? showDate(option) : 'All Dates'}</button>;
   }
-  return <><Stitch page="calendar" slots={slots} />{notice(error || actions.message)}</>;
+  return <><Stitch page="calendar" slots={slots} />{notice(error || (!actions.success && actions.message))}</>;
 }
 
 const page = window.location.pathname;

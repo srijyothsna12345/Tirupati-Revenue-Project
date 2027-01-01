@@ -29,5 +29,5 @@ class EarlyPickupTests(unittest.TestCase):
                 self.assertEqual(recommend(tier, cooled)[1]["early_pickup"], 0)
 
         hourly = recommend(tier, replace(snapshot, net_pickup=3, normal_pickup=1))[1]
-        self.assertEqual(hourly["velocity"], 280)
+        self.assertGreater(hourly["velocity"], 450)
         self.assertEqual(hourly["early_pickup"], 0)

@@ -10,7 +10,7 @@ from fastapi import HTTPException
 
 def supabase_configured() -> bool:
     return bool(os.getenv("SUPABASE_URL", "").strip()
-                or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip())
+                and os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip())
 
 
 def supabase_rpc(function: str, payload: dict):

@@ -25,13 +25,22 @@ test('Stitch chart keeps the source axes, gradient, tooltip and data slots', () 
 test('Stitch drawer and gallery retain their original composition', () => {
   const drawer = elements(screens.drawer.nodes).find(node => node.props.role === 'dialog');
   assert.equal(drawer.props['aria-labelledby'], 'drawer-title');
+  assert.equal(drawer.props['data-ui'], 'rate-drawer');
   for (const marker of ['pressure-bar', 'pressure-bar-1', 'peak-drivers', 'trough-caption', 'drawer-action-1']) {
     assert.ok(elements(drawer.children).some(node => node.props['data-ui'] === marker), marker);
   }
   const gallery = elements(screens.guest.nodes).find(node => node.props.id === 'room-gallery-strip');
   assert.equal(elements(gallery.children).filter(node => node.tag === 'img').length, 4);
+  assert.equal(elements(gallery.children).filter(node => node.props['data-ui']?.startsWith('gallery-item')).length, 4);
   assert.ok(JSON.stringify(gallery).includes('Private Balcony'));
   assert.ok(JSON.stringify(gallery).includes('Tirumala Hills Morning'));
+});
+
+test('the original Admin table exposes its scroll region and header separately', () => {
+  const nodes = elements(screens.admin.nodes);
+  const scroll = nodes.find(node => node.props['data-ui'] === 'pricing-scroll');
+  assert.equal(scroll.props['data-component-type'], 'table');
+  assert.ok(elements(scroll.children).some(node => node.tag === 'thead' && node.props['data-ui'] === 'pricing-head'));
 });
 
 test('compiled screens contain no scripts or source event handlers', () => {

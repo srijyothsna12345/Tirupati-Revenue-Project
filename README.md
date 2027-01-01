@@ -46,13 +46,19 @@ To initialize a **fresh disposable Supabase database**, apply the migrations fir
 3. Open the **Guest Booking Simulator**. Book a Deluxe room for three guests and point out the ₹800 nightly extra-person fee. In **Live Bookings**, cancel the reservation and confirm the Guest tab recovers availability.
 4. Open today's Standard row in **AI Rate Explainability**. Show how **Conflict Override** reduces event pressure when pickup is behind pace and how the ₹1,950 floor bounds the recommendation.
 
-Two clean-checkout browser runs took **23.9 seconds each** after fixture preparation, without narration, using disposable PostgreSQL and five-second refresh polling. The [stage timings and verification notes](MASTER_BUILD.md#phase-4--integration-and-presentation) include the test scope.
+Before the V2 pricing update, two clean-checkout browser runs took **23.9 seconds each** after fixture preparation, without narration, using disposable PostgreSQL and five-second refresh polling. The [stage timings and verification notes](MASTER_BUILD.md#phase-4--integration-and-presentation) include the test scope.
+
+The Guest pricing calendar uses the same published rates and availability as Booking Summary. Select check-in and an exclusive checkout date, or use the lowest-priced available three-night window. The booking summary adds the applicable per-night extra-guest charge. The calendar can also be queried at `GET /api/calendar-prices?tier=Deluxe`.
+
+The optional local MCP server provides quote, rate-explanation and confirmed-booking tools through the same FastAPI instance. Install the `mcp` Python SDK in the MCP environment and start `python -m backend.mcp_server` as a stdio server. Use a trusted local client, and confirm the exact quote before submitting a booking. FastAPI retains the server credentials.
 
 ## Pricing and verification
 
 Physical availability equals capacity minus booked rooms. Effective occupancy discounts booked rooms by each tier's cancellation estimate. Rate recommendations add the signed demand, pace, competitor and event adjustments to the base rate, then apply tier bounds. Auto-Pilot and Sync All skip locked rows, use a ₹50 minimum change and cap each step at 15%. Guest quotes use published rates and confirmed bookings preserve the quoted nightly rate. Revenue projections add contracted revenue to expected remaining room revenue. RevPAR divides projected room revenue by available room-nights.
 
 **Export CSV** uses the selected room tier and What-If slider values. Sum the nightly revenue and uplift columns for the displayed period. Scenario RevPAR is total scenario revenue divided by the sum of nightly capacity.
+
+The V2 forecast smooths booking velocity and applies room-tier gaps to recommendations. Publication still applies the individual row lock, bounds and 15% limit. **Model forecast factors** in the explainability drawer shows SHAP contributions in rooms. The rupee breakdown shows the separate rate adjustments.
 
 For model reproduction, run the commands below from the project root. The synthetic forecast's festival dates are illustrative. Download the historical sample in Admin or from [the CSV endpoint](http://127.0.0.1:8000/api/sample-csv). Uploads use `date,room_type,occupancy,price`, with occupancy as a percentage and at least 90 dates per tier.
 

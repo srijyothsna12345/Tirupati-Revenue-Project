@@ -223,6 +223,47 @@ def availability():
     }
 
 
+@app.get("/api/calendar-prices", tags=["Bookings"])
+def calendar_prices(
+    tier: str = "Standard",
+    start: date | None = None,
+    days: Annotated[int, Query(ge=1, le=30)] = 30,
+):
+    if tier not in TIERS:
+        raise HTTPException(422, "Unknown room tier.")
+    source = current_forecast()
+    today = date.fromisoformat(source["as_of"])
+    first = start or today
+    if not today <= first < today + timedelta(days=30):
+        raise HTTPException(422, "Choose a date in the 30-day IST booking window.")
+    end = min(first + timedelta(days=days), today + timedelta(days=30))
+    prices = []
+    for row in source["rows"]:
+        if row["tier"] != tier or not first.isoformat() <= row["date"] < end.isoformat():
+            continue
+        available = row["available"]
+        rate = row["live_rate"]
+        band = ("sold_out" if not available else "low" if rate < row["base_rate"]
+                else "peak" if rate > row["base_rate"] else "mid")
+        prices.append({"date": row["date"], "tier": tier, "live_rate": rate,
+                       "base_rate": row["base_rate"], "available": available, "band": band,
+                       "tags": (["local_event"] if row.get("event_boost_pct", 0) else [])
+                       + (["low_stock"] if 0 < available <= 4 else [])})
+    prices.sort(key=lambda row: row["date"])
+    best_value = None
+    for index in range(len(prices) - 2):
+        window = prices[index:index + 3]
+        check_in = date.fromisoformat(window[0]["date"])
+        if any(not row["available"] or row["date"] != (check_in + timedelta(days=offset)).isoformat()
+               for offset, row in enumerate(window)):
+            continue
+        total = sum(row["live_rate"] for row in window)
+        if best_value is None or total < best_value["room_total"]:
+            best_value = {"check_in": check_in, "check_out": check_in + timedelta(days=3), "room_total": total}
+    return {"tier": tier, "days": prices, "best_value_window": best_value,
+            "inventory_source": source["inventory_source"]}
+
+
 @app.post("/api/pricing/apply", tags=["Pricing"])
 def apply_price(request: ApplyPricingRequest):
     if request.tier not in TIERS:
