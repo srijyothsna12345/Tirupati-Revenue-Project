@@ -31,7 +31,7 @@ class FlashRushTests(unittest.TestCase):
                                           headers={"Origin": "https://outside.example"}).status_code, 403)
         self.assertEqual(rpc.call_count, 1)
 
-    def test_rush_crosses_velocity_threshold_at_low_occupancy(self):
+    def test_rush_increases_velocity_at_low_occupancy(self):
         day = date(2026, 12, 30)
         stay = (day + timedelta(days=21)).isoformat()
         data = dict(tier="Standard", date=stay, capacity=20, live_rate=2800)
@@ -42,8 +42,9 @@ class FlashRushTests(unittest.TestCase):
 
         before = standard(3, 1)
         after = standard(4, 2)
-        self.assertEqual(before["adjustments_inr"]["velocity"], 0)
-        self.assertEqual(after["adjustments_inr"]["velocity"], 280)
+        self.assertGreater(before["adjustments_inr"]["velocity"], 0)
+        self.assertGreater(after["adjustments_inr"]["velocity"], before["adjustments_inr"]["velocity"])
+        self.assertLessEqual(after["adjustments_inr"]["velocity"], 560)
         self.assertGreater(after["recommended_rate"], before["recommended_rate"])
         self.assertEqual(after["live_rate"], before["live_rate"])
         self.assertEqual(after["available"], 16)

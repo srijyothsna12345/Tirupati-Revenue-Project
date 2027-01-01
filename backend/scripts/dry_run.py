@@ -13,7 +13,7 @@ import pandas as pd
 import shap
 from xgboost import Booster
 
-from backend.app.services.pricing import PricingSnapshot, TIERS, inventory, recommend
+from backend.app.services.pricing import PricingSnapshot, TIERS, enforce_price_ladder, inventory, recommend
 from backend.ml.snapshots import LEADS, signals, snapshots
 
 PACE_LEADS = (*LEADS, 30, 36)
@@ -112,6 +112,14 @@ def forecast(as_of, directory, live_snapshot=None):
                      "shap_base": float(effects.base_values[index]),
                      "shap_rooms": dict(zip(columns, effects.values[index].astype(float).tolist())),
                      "base_rate": tier.base, "recommended_rate": price, "adjustments_inr": ledger})
+    for start in range(0, len(rows), len(TIERS)):
+        same_date = rows[start:start + len(TIERS)]
+        ladder = enforce_price_ladder({row["tier"]: row["recommended_rate"] for row in same_date})
+        for row in same_date:
+            rate = ladder[row["tier"]]
+            if rate != row["recommended_rate"]:
+                row["adjustments_inr"]["tier_ladder"] = rate - row["recommended_rate"]
+                row["recommended_rate"] = rate
     return {"as_of": as_of.isoformat(), "timezone": "Asia/Kolkata",
             "model_version": metadata.get("version", "synthetic-seed"),
             "inventory_source": "supabase" if live_snapshot is not None else "offline", "rows": rows}

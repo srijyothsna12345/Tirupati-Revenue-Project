@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/api/:resource(health|pricing|availability|bookings|audit-logs|events|competitors|calendar-prices|overview|export[.]csv|quotes)", "destination": "/api/demo?resource=:resource" },
+    { "source": "/api/admin/pricing-mode", "destination": "/api/demo?resource=pricing-mode" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/book", "destination": "/index.html" }
+  ]
+}

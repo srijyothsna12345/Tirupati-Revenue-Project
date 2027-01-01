@@ -91,3 +91,22 @@ class DemoBoundaryTests(unittest.TestCase):
         self.assertEqual(len(list(csv.DictReader(io.StringIO(self.client.get("/api/export.csv").text)))), 3)
         for invalid in ({"tier": "unknown"}, {"competitor_delta": -21}, {"event_boost": 41}):
             self.assertEqual(self.client.get("/api/export.csv", params=invalid).status_code, 422)
+
+    @patch("backend.app.main.current_forecast")
+    def test_calendar_uses_published_rates_and_excludes_sold_out_or_nonconsecutive_windows(self, forecast):
+        dates = [("01", 20, 1950), ("02", 0, 1950), ("03", 20, 1950), ("05", 20, 2800),
+                 ("06", 3, 3100), ("07", 20, 2800)]
+        forecast.return_value = {"as_of": "2027-01-01", "inventory_source": "supabase", "rows": [
+            dict(tier="Standard", date=f"2027-01-{day}", available=left, live_rate=rate,
+                 base_rate=2800, recommended_rate=3200) for day, left, rate in dates
+        ]}
+        response = self.client.get("/api/calendar-prices?tier=Standard&days=7")
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual(result["days"][0]["live_rate"], 1950)
+        self.assertEqual(result["days"][1]["band"], "sold_out")
+        self.assertEqual(result["days"][4]["tags"], ["low_stock"])
+        self.assertEqual(result["best_value_window"], {
+            "check_in": "2027-01-05", "check_out": "2027-01-08", "room_total": 8700,
+        })
+        self.assertEqual(self.client.get("/api/calendar-prices?start=2026-12-31").status_code, 422)

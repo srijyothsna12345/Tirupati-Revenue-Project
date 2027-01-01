@@ -48,6 +48,8 @@ function compile(file, page) {
     mark([children(help.parentNode)[0]], 'help-panel');
   }
   if (page === 'guest') {
+    const checkIn = by('id', 'checkin-date')[0];
+    mark([checkIn.parentNode.parentNode], 'guest-date-controls');
     const hasClass = (node, name) => attr(node, 'class')?.split(/\s+/).includes(name);
     const cards = find(body, node => hasClass(node, 'room-card'));
     mark(cards, 'room');
@@ -63,12 +65,16 @@ function compile(file, page) {
     mark(by('aria-label', 'Scroll photos down'), 'gallery-down');
     mark(tag('li', children(help.parentNode)[0]), 'help-step');
     mark(action('simulateBooking'), 'book');
-    mark(tag('img', by('id', 'room-gallery-strip')[0]).slice(0, 1), 'gallery-hero');
-    mark(tag('span', by('id', 'room-gallery-strip')[0]).slice(0, 1), 'gallery-hero-label');
+    const gallery = by('id', 'room-gallery-strip')[0];
+    mark(children(gallery), 'gallery-item');
+    mark(tag('img', gallery), 'gallery-photo');
+    mark(tag('span', gallery), 'gallery-caption');
   } else if (page === 'admin') {
     const pricing = by('aria-label', '30-Day Dynamic Pricing Table')[0];
     const guardrails = by('aria-label', 'Room Tier Guardrails')[0];
     mark(tag('tbody', pricing), 'pricing-rows');
+    mark([tag('table', pricing)[0].parentNode], 'pricing-scroll');
+    mark(tag('thead', pricing), 'pricing-head');
     mark(tag('tbody', guardrails), 'guardrail-rows');
     mark(tag('span', tag('header', guardrails)[0]), 'guardrail-fee');
     mark(children(tag('header', pricing)[0]).filter(node => node.tagName === 'span'), 'tier-picker');
@@ -99,6 +105,7 @@ function compile(file, page) {
   } else if (page === 'calendar') {
     by('id', 'checkin-roster-body')[0].childNodes = [];
     mark(action('filterByDate'), 'calendar-day');
+    mark(tag('button', by('id', 'floating-toast')[0]), 'close-arrival-toast');
   } else if (page === 'overview') {
     mark(action('exportCsvNotice').map(node => node.parentNode), 'overview-actions');
     mark(action('export'), 'export');
@@ -120,10 +127,13 @@ function compile(file, page) {
     mark(tag('text', chart).slice(4), 'chart-x');
   } else if (page === 'drawer') {
     const drawer = by('role', 'dialog')[0];
+    mark([drawer], 'rate-drawer');
+    mark(by('aria-label', 'Primary navigation'), 'drawer-background-nav');
     const backdropRows = tag('span', tag('main')[0]);
     mark(backdropRows, 'drawer-background-value');
     const header = tag('header', drawer)[0];
     const content = children(drawer).find(node => node.tagName === 'div');
+    mark([content], 'drawer-content');
     const [summary, peak, trough] = children(content);
     const [summaryHeader, summaryBar, summaryTotals, conflict] = children(summary);
     mark(tag('span', summaryHeader).slice(1), 'net-delta');
